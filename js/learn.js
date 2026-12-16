@@ -255,8 +255,56 @@
       '<div class="v5ph"><span class="e">' + ico("bell") + '</span><div><b>Напоминание в Telegram</b><p>Раз в день, только если не было раунда</p></div></div>' +
       '<div class="v5rem-grid" id="v5remChips"></div><p class="v5st" id="v5remSt"></p>');
     box.id = "v5prof";
+    var homeRow = E("div", "v5prof-item v3fz",
+      '<span class="e" aria-hidden="true">' + ico("phone") + '</span>' +
+      '<div class="v3fz-txt"><b>Ярлык на экран телефона</b><p>Запуск Lingo Brain в 1 тап, как приложение</p></div>' +
+      '<button type="button" class="v3fz-btn" id="v5homeBtn">Добавить</button>');
+    homeRow.id = "v5homeRow";
+    homeRow.style.display = "none";
     setGroup.insertBefore(lvlBox, setGroup.firstChild);
     setGroup.insertBefore(box, lvlBox.nextSibling);
+    setGroup.appendChild(homeRow);
+  }
+  var homeChecked = false, homeEvBound = false;
+  function checkHomeScreen() {
+    var row = $("v5homeRow"), btn = $("v5homeBtn");
+    if (!row || !btn) return;
+    var tw = window.tg || (window.Telegram && window.Telegram.WebApp);
+    if (!tw || typeof tw.addToHomeScreen !== "function" || !(window.ver && window.ver("8.0"))) {
+      row.style.display = "none";
+      return;
+    }
+    if (!homeEvBound) {
+      homeEvBound = true;
+      btn.onclick = function () {
+        hap("medium");
+        trk("home_screen_prompt", {});
+        try { tw.addToHomeScreen(); } catch (e) {}
+      };
+      try {
+        if (tw.onEvent) {
+          tw.onEvent("homeScreenAdded", function () {
+            row.style.display = "none";
+            hap("success");
+            trk("home_screen_added", {});
+            msg("Ярлык добавлен на экран телефона");
+          });
+        }
+      } catch (e) {}
+    }
+    if (homeChecked) return;
+    homeChecked = true;
+    if (typeof tw.checkHomeScreenStatus === "function") {
+      try {
+        tw.checkHomeScreenStatus(function (st) {
+          row.style.display = (st === "missed" || st === "unknown") ? "" : "none";
+        });
+      } catch (e) {
+        row.style.display = "none";
+      }
+    } else {
+      row.style.display = "";
+    }
   }
   function renderLvlBox() {
     var lc = $("v5langChips"), vc = $("v5lvlChips");
@@ -290,6 +338,7 @@
   function renderProf() {
     renderLvlBox();
     renderRem();
+    checkHomeScreen();
     var n = friendsN(), s = $("v5pFrS"); if (s) s.textContent = n ? n + " " + plural(n, "друг", "друга", "друзей") + " · рейтинг недели" : "Позови друзей и соревнуйтесь по XP";
     try { var wc = V3().wCounts(); if (wc && wc.learned != null) $("v5pWS").textContent = "Учу: " + (wc.learning || 0) + " · выучено: " + wc.learned; } catch (e) {}
   }

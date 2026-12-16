@@ -518,6 +518,99 @@
               "file": "topics/es/work/quit.json"
             }
           ]
+        },
+        {
+          "id": "es.modern",
+          "title": "Цифровая жизнь в Испании",
+          "emoji": "📱",
+          "order": 6,
+          "levelRange": "A1–B1",
+          "topics": [
+            {
+              "id": "es.modern.digital",
+              "title": "Цифровой сертификат и Cl@ve",
+              "emoji": "🪪",
+              "level": "A1",
+              "tags": [
+                "v9.0",
+                "modern"
+              ],
+              "status": "ready",
+              "file": "topics/es/modern/digital.json"
+            },
+            {
+              "id": "es.modern.delivery",
+              "title": "Доставка, Glovo и возвраты",
+              "emoji": "📦",
+              "level": "A1",
+              "tags": [
+                "v9.0",
+                "modern"
+              ],
+              "status": "ready",
+              "file": "topics/es/modern/delivery.json"
+            },
+            {
+              "id": "es.modern.gym",
+              "title": "Спортзал, фитнес и абонемент",
+              "emoji": "🏋️",
+              "level": "A1",
+              "tags": [
+                "v9.0",
+                "modern"
+              ],
+              "status": "ready",
+              "file": "topics/es/modern/gym.json"
+            },
+            {
+              "id": "es.modern.autonomo",
+              "title": "Autónomo, счета и налоги",
+              "emoji": "🧾",
+              "level": "A2",
+              "tags": [
+                "v9.0",
+                "modern"
+              ],
+              "status": "ready",
+              "file": "topics/es/modern/autonomo.json"
+            },
+            {
+              "id": "es.modern.dating",
+              "title": "Знакомства и приглашение на кофе",
+              "emoji": "💘",
+              "level": "A2",
+              "tags": [
+                "v9.0",
+                "modern"
+              ],
+              "status": "ready",
+              "file": "topics/es/modern/dating.json"
+            },
+            {
+              "id": "es.modern.slang",
+              "title": "Живой сленг: vale, guay, qué fuerte",
+              "emoji": "🗣️",
+              "level": "A2",
+              "tags": [
+                "v9.0",
+                "modern"
+              ],
+              "status": "ready",
+              "file": "topics/es/modern/slang.json"
+            },
+            {
+              "id": "es.modern.ai",
+              "title": "ИИ, гаджеты и техподдержка",
+              "emoji": "🤖",
+              "level": "B1",
+              "tags": [
+                "v9.0",
+                "modern"
+              ],
+              "status": "ready",
+              "file": "topics/es/modern/ai.json"
+            }
+          ]
         }
       ]
     },
@@ -1038,6 +1131,99 @@
               ],
               "status": "ready",
               "file": "topics/en/debate/compromise.json"
+            }
+          ]
+        },
+        {
+          "id": "en.modern",
+          "title": "AI, Tech & Modern Remote",
+          "emoji": "🤖",
+          "order": 6,
+          "levelRange": "B1–C1",
+          "topics": [
+            {
+              "id": "en.modern.ai",
+              "title": "AI, промпты и работа с инструментами",
+              "emoji": "🤖",
+              "level": "B2",
+              "tags": [
+                "v9.0",
+                "modern"
+              ],
+              "status": "ready",
+              "file": "topics/en/modern/ai.json"
+            },
+            {
+              "id": "en.modern.pr",
+              "title": "Code Review, PR и демо в Slack",
+              "emoji": "💻",
+              "level": "B2",
+              "tags": [
+                "v9.0",
+                "modern"
+              ],
+              "status": "ready",
+              "file": "topics/en/modern/pr.json"
+            },
+            {
+              "id": "en.modern.burnout",
+              "title": "Границы, СДВГ-фокус и выгорание",
+              "emoji": "🔋",
+              "level": "B2",
+              "tags": [
+                "v9.0",
+                "modern"
+              ],
+              "status": "ready",
+              "file": "topics/en/modern/burnout.json"
+            },
+            {
+              "id": "en.modern.freelance",
+              "title": "Фриланс, ставки и scope creep",
+              "emoji": "💼",
+              "level": "B2",
+              "tags": [
+                "v9.0",
+                "modern"
+              ],
+              "status": "ready",
+              "file": "topics/en/modern/freelance.json"
+            },
+            {
+              "id": "en.modern.networking",
+              "title": "Митапы, конференции и LinkedIn",
+              "emoji": "🤝",
+              "level": "B1",
+              "tags": [
+                "v9.0",
+                "modern"
+              ],
+              "status": "ready",
+              "file": "topics/en/modern/networking.json"
+            },
+            {
+              "id": "en.modern.pitch",
+              "title": "Питч пет-проекта за 60 секунд",
+              "emoji": "🎤",
+              "level": "C1",
+              "tags": [
+                "v9.0",
+                "modern"
+              ],
+              "status": "ready",
+              "file": "topics/en/modern/pitch.json"
+            },
+            {
+              "id": "en.modern.relocation",
+              "title": "Релокация, визы и digital nomad",
+              "emoji": "✈️",
+              "level": "B2",
+              "tags": [
+                "v9.0",
+                "modern"
+              ],
+              "status": "ready",
+              "file": "topics/en/modern/relocation.json"
             }
           ]
         }

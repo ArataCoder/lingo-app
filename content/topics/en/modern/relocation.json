@@ -1,0 +1,299 @@
+{
+  "id": "en.modern.relocation",
+  "track": "en",
+  "level": "B2",
+  "title": "Релокация, визы и digital nomad",
+  "emoji": "✈️",
+  "estMinutes": 4,
+  "cheatsheet": [
+    {
+      "term": "digital nomad visa",
+      "tr": "виза цифрового кочевника",
+      "ex": "Spain's digital nomad visa lets remote workers live there legally."
+    },
+    {
+      "term": "cost of living",
+      "tr": "стоимость жизни",
+      "ex": "The cost of living in Lisbon went up, especially for rent."
+    },
+    {
+      "term": "residency permit",
+      "tr": "вид на жительство (ВНЖ)",
+      "ex": "My residency permit was approved in just four weeks."
+    },
+    {
+      "term": "tax residency",
+      "tr": "налоговое резидентство",
+      "ex": "If you stay over six months, you usually trigger tax residency."
+    },
+    {
+      "term": "time zone overlap",
+      "tr": "пересечение по часовым поясам",
+      "ex": "We need at least four hours of time zone overlap with New York."
+    },
+    {
+      "term": "coworking space",
+      "tr": "коворкинг",
+      "ex": "Working from a coworking space helps me separate work and home."
+    },
+    {
+      "term": "to settle in",
+      "tr": "обжиться / освоиться на новом месте",
+      "ex": "It took a couple of months to settle in after the move."
+    },
+    {
+      "term": "paperwork",
+      "tr": "бумажная волокита / оформление документов",
+      "ex": "The visa paperwork looks scary, so hiring a local lawyer really helps."
+    }
+  ],
+  "cards": [
+    {
+      "id": "c1",
+      "type": "choice",
+      "energy": "low",
+      "q": "Что означает «time zone overlap» в описании удалённой вакансии?",
+      "options": [
+        "Частые командировки в разные часовые пояса",
+        "Общие рабочие часы, когда вы с командой онлайн одновременно",
+        "Доплата за ночные смены"
+      ],
+      "answer": 1,
+      "explain": "<b>time zone overlap</b> = часы пересечения, чтобы успевать проводить созвоны и быстро отвечать друг другу."
+    },
+    {
+      "id": "c2",
+      "type": "choice",
+      "energy": "low",
+      "q": "Как естественно сказать «я всё ещё обживаюсь после переезда»?",
+      "options": [
+        "I'm still sitting down in this city.",
+        "I'm still building my flat life.",
+        "I'm still settling in after the move."
+      ],
+      "answer": 2,
+      "explain": "<b>to settle in</b> = привыкнуть к новому городу, дому или работе."
+    },
+    {
+      "id": "c3",
+      "type": "flash",
+      "energy": "low",
+      "front": "tax residency",
+      "back": "налоговое резидентство"
+    },
+    {
+      "id": "c4",
+      "type": "listen",
+      "energy": "normal",
+      "audio": {
+        "text": "The paperwork for my residency permit took two months, so I worked from a coworking space while waiting.",
+        "lang": "en-US",
+        "rate": 0.85
+      },
+      "q": "Что делал собеседник, пока ждал ВНЖ?",
+      "options": [
+        "Работал из коворкинга, пока два месяца шло оформление",
+        "Уехал обратно домой",
+        "Не мог работать вообще два месяца"
+      ],
+      "answer": 0,
+      "explain": "<b>residency permit</b> = ВНЖ; <b>paperwork</b> = оформление документов."
+    },
+    {
+      "id": "c5",
+      "type": "listen",
+      "energy": "normal",
+      "audio": {
+        "text": "Moving to Valencia gave me a lower cost of living and five hours of time zone overlap with my US team.",
+        "lang": "en-US",
+        "rate": 0.85
+      },
+      "q": "Какие два плюса переезда назвал собеседник?",
+      "options": [
+        "Бесплатное жильё и отсутствие налогов",
+        "Ниже стоимость жизни и 5 часов пересечения с командой из США",
+        "Короткий перелёт в США и местный офис"
+      ],
+      "answer": 1,
+      "explain": "<b>cost of living</b> = стоимость жизни (аренда, еда, транспорт)."
+    },
+    {
+      "id": "c6",
+      "type": "build",
+      "energy": "normal",
+      "prompt": "Нам нужно четыре часа пересечения по часовым поясам.",
+      "tokens": [
+        "We",
+        "need",
+        "four",
+        "hours",
+        "of",
+        "time",
+        "zone",
+        "overlap."
+      ],
+      "distractors": [
+        "overlaps",
+        "clock"
+      ],
+      "pattern": "We need + [сколько] + of time zone overlap."
+    },
+    {
+      "id": "c7",
+      "type": "build",
+      "energy": "normal",
+      "prompt": "Оформление документов на визу цифрового кочевника заняло месяц.",
+      "tokens": [
+        "The",
+        "digital",
+        "nomad",
+        "visa",
+        "paperwork",
+        "took",
+        "a",
+        "month."
+      ],
+      "distractors": [
+        "papers",
+        "spend"
+      ],
+      "pattern": "The + [что] + paperwork took + [время]."
+    },
+    {
+      "id": "c8",
+      "type": "speak",
+      "energy": "normal",
+      "text": "Once my residency permit comes through, I'll look for a quiet coworking space near the beach.",
+      "tr": "Как только одобрят мой ВНЖ, я поищу тихий коворкинг рядом с пляжем.",
+      "lang": "en-US"
+    },
+    {
+      "id": "c9",
+      "type": "build",
+      "energy": "boost",
+      "prompt": "Проверь правила налогового резидентства, прежде чем оставаться больше шести месяцев.",
+      "tokens": [
+        "Check",
+        "the",
+        "tax",
+        "residency",
+        "rules",
+        "before",
+        "staying",
+        "over",
+        "six",
+        "months."
+      ],
+      "distractors": [
+        "stay",
+        "taxes"
+      ],
+      "pattern": "Check the + [какие] + rules before + [глагол + -ing]."
+    }
+  ],
+  "scenarios": [
+    {
+      "id": "en.modern.relocation.s1",
+      "title": "Переезд в Европу и удалёнка",
+      "emoji": "✈️",
+      "userRole": "Ты",
+      "botRole": "People Ops Lead",
+      "voice": "en-US",
+      "start": "n1",
+      "nodes": {
+        "n1": {
+          "say": "Hey! Excited to hear you're planning to relocate to Spain. How are you handling the visa side?",
+          "tr": "Привет! Круто слышать, что ты планируешь переехать в Испанию. Как решаешь вопрос с визой?",
+          "choices": [
+            {
+              "text": "I'm applying for the digital nomad visa with a local lawyer to speed up the paperwork.",
+              "next": "n2a",
+              "score": 2,
+              "feedback": "Легально, продумано и спокойно — HR это обожает 🔥"
+            },
+            {
+              "text": "I was thinking of just going on a tourist visa for a year.",
+              "next": "n2b",
+              "score": 1,
+              "feedback": "Осторожно: с туристической визой легко нарушить миграционные и налоговые правила."
+            },
+            {
+              "text": "I haven't checked visa rules yet, I'll figure it out at the airport.",
+              "next": "n2b",
+              "score": 0,
+              "feedback": "Так лучше не делать — компании важно, чтобы ты работал легально."
+            }
+          ]
+        },
+        "n2a": {
+          "say": "Smart move! Have you checked how tax residency works once your residency permit is approved?",
+          "tr": "Умный шаг! Ты уже проверил, как работает налоговое резидентство после одобрения ВНЖ?",
+          "choices": [
+            {
+              "text": "Yes, I already booked a local tax advisor so everything stays compliant from day one.",
+              "next": "n3",
+              "score": 2,
+              "feedback": "Максимальная зрелость и готовность 👍"
+            },
+            {
+              "text": "Not yet, I'll ask around in a chat group later.",
+              "next": "n3",
+              "score": 1,
+              "feedback": "Чаты полезны для опыта, но налоги лучше уточнять у специалиста."
+            }
+          ]
+        },
+        "n2b": {
+          "say": "Careful: working long-term on a tourist visa can create legal and tax residency headaches. Would you consider a digital nomad visa instead?",
+          "tr": "Осторожно: долгая работа по туристической визе может создать юридические и налоговые проблемы. Рассмотришь визу цифрового кочевника?",
+          "choices": [
+            {
+              "text": "Good point! I'll apply for the digital nomad visa and get my residency permit properly.",
+              "next": "n3",
+              "score": 2,
+              "feedback": "Отлично, что сразу взял курс на легальное оформление 💪"
+            },
+            {
+              "text": "Paperwork sounds boring, I'll just risk it.",
+              "next": "n3",
+              "score": 0,
+              "feedback": "Компания не сможет одобрить такой риск для удалённого сотрудника."
+            }
+          ]
+        },
+        "n3": {
+          "say": "Awesome. Last thing: how will your hours work with our New York team, and where will you work while you settle in?",
+          "tr": "Супер. И последнее: как состыкуются часы с командой в Нью-Йорке, и откуда ты будешь работать, пока обживаешься?",
+          "choices": [
+            {
+              "text": "I'll have five hours of time zone overlap with New York, and I already picked a reliable coworking space for my first month.",
+              "next": "n4",
+              "score": 2,
+              "feedback": "Продуман и график, и стабильный интернет — блестяще 🔥"
+            },
+            {
+              "text": "My afternoons overlap cleanly with New York mornings, and a lower cost of living lets me rent a quiet home office.",
+              "next": "n4",
+              "score": 2,
+              "feedback": "Отлично объяснил и пересечение по времени, и рабочие условия 👍"
+            },
+            {
+              "text": "I'll probably work from random cafes whenever I wake up.",
+              "next": "n4",
+              "score": 1,
+              "feedback": "Для команды важны предсказуемый overlap и стабильная связь на созвонах."
+            }
+          ]
+        },
+        "n4": {
+          "say": "Sounds super well thought out! Let me know if you need an employment letter for the paperwork.",
+          "tr": "Звучит отлично продуманно! Напиши, если понадобится справка с работы для документов.",
+          "end": true
+        }
+      },
+      "ai": {
+        "enabled": false
+      }
+    }
+  ]
+}

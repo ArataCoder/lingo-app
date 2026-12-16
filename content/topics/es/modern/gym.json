@@ -1,0 +1,297 @@
+{
+  "id": "es.modern.gym",
+  "track": "es",
+  "level": "A1",
+  "title": "Спортзал, фитнес и абонемент",
+  "emoji": "🏋️",
+  "estMinutes": 4,
+  "cheatsheet": [
+    {
+      "term": "la cuota mensual",
+      "tr": "ежемесячная оплата / абонемент",
+      "ex": "La cuota mensual cuesta treinta y cinco euros."
+    },
+    {
+      "term": "darse de baja",
+      "tr": "отменить подписку / отписаться",
+      "ex": "Quiero darme de baja el mes que viene."
+    },
+    {
+      "term": "la taquilla",
+      "tr": "шкафчик в раздевалке",
+      "ex": "¿Necesito candado para la taquilla?"
+    },
+    {
+      "term": "la clase dirigida",
+      "tr": "групповая тренировка",
+      "ex": "Hoy voy a una clase dirigida de yoga."
+    },
+    {
+      "term": "el monitor / la monitora",
+      "tr": "тренер, инструктор",
+      "ex": "El monitor explica los ejercicios muy bien."
+    },
+    {
+      "term": "calentar",
+      "tr": "разминаться",
+      "ex": "Siempre hay que calentar diez minutos antes."
+    },
+    {
+      "term": "estirar",
+      "tr": "делать растяжку",
+      "ex": "Al terminar, me gusta estirar bien."
+    },
+    {
+      "term": "sin permanencia",
+      "tr": "без обязательного срока контракта",
+      "ex": "Este gimnasio es sin permanencia."
+    }
+  ],
+  "cards": [
+    {
+      "id": "c1",
+      "type": "choice",
+      "energy": "low",
+      "q": "Что означает «sin permanencia» в условиях спортзала?",
+      "options": [
+        "Без раздевалки и душа",
+        "Без минимального срока контракта (можно уйти в любой месяц)",
+        "Вход только по утрам"
+      ],
+      "answer": 1,
+      "explain": "<b>Sin permanencia</b> = нет привязки на год. Можно спокойно отменить подписку в любой момент."
+    },
+    {
+      "id": "c2",
+      "type": "choice",
+      "energy": "low",
+      "q": "Как сказать «Я хочу отменить абонемент»?",
+      "options": [
+        "Quiero darme de baja.",
+        "Quiero abrir una taquilla.",
+        "Quiero calentar ahora."
+      ],
+      "answer": 0,
+      "explain": "<b>Darse de baja</b> работает везде: в спортзале, у мобильного оператора, в сервисах подписок."
+    },
+    {
+      "id": "c3",
+      "type": "flash",
+      "energy": "low",
+      "front": "la taquilla",
+      "back": "шкафчик в раздевалке"
+    },
+    {
+      "id": "c4",
+      "type": "listen",
+      "energy": "normal",
+      "audio": {
+        "text": "La cuota mensual son treinta y nueve euros, sin permanencia y con todas las clases dirigidas incluidas.",
+        "lang": "es-ES",
+        "rate": 0.85
+      },
+      "q": "Что входит в абонемент за 39 €?",
+      "options": [
+        "Только тренажёры и шкафчик",
+        "Все групповые занятия, и нет привязки к сроку",
+        "Персональный тренер каждый день"
+      ],
+      "answer": 1,
+      "explain": "<b>Clases dirigidas</b> = групповые тренировки (пилатес, спиннинг, зумба, йога)."
+    },
+    {
+      "id": "c5",
+      "type": "listen",
+      "energy": "normal",
+      "audio": {
+        "text": "Antes de empezar con las pesas, recuerda calentar cinco minutos y al final estirar.",
+        "lang": "es-ES",
+        "rate": 0.85
+      },
+      "q": "Что советует тренер?",
+      "options": [
+        "Сразу брать тяжёлый вес",
+        "Не пить воду во время тренировки",
+        "Размяться 5 минут до и потянуться после"
+      ],
+      "answer": 2,
+      "explain": "<b>Calentar</b> = разминаться, <b>estirar</b> = тянуться (растяжка)."
+    },
+    {
+      "id": "c6",
+      "type": "build",
+      "energy": "normal",
+      "prompt": "Нужен ли мне замок для шкафчика?",
+      "tokens": [
+        "¿Necesito",
+        "candado",
+        "para",
+        "la",
+        "taquilla?"
+      ],
+      "distractors": [
+        "el",
+        "necesitas"
+      ],
+      "pattern": "¿Necesito + [что] + para + [чего]?"
+    },
+    {
+      "id": "c7",
+      "type": "build",
+      "energy": "normal",
+      "prompt": "Я хочу записаться на групповое занятие.",
+      "tokens": [
+        "Quiero",
+        "apuntarme",
+        "a",
+        "una",
+        "clase",
+        "dirigida"
+      ],
+      "distractors": [
+        "en",
+        "un"
+      ],
+      "pattern": "Quiero apuntarme a + [что]"
+    },
+    {
+      "id": "c8",
+      "type": "speak",
+      "energy": "normal",
+      "text": "Hola, ¿cuánto es la cuota mensual y hay matrícula?",
+      "tr": "Привет, сколько стоит ежемесячный абонемент и есть ли вступительный взнос?",
+      "lang": "es-ES"
+    },
+    {
+      "id": "c9",
+      "type": "build",
+      "energy": "boost",
+      "prompt": "Я хочу отменить абонемент в этом месяце.",
+      "tokens": [
+        "Quiero",
+        "darme",
+        "de",
+        "baja",
+        "este",
+        "mes"
+      ],
+      "distractors": [
+        "alta",
+        "en",
+        "esta"
+      ],
+      "pattern": "Quiero darme de baja + [когда]"
+    }
+  ],
+  "scenarios": [
+    {
+      "id": "es.modern.gym.s1",
+      "title": "Записываемся в спортзал",
+      "emoji": "🏋️",
+      "userRole": "Ты",
+      "botRole": "Recepcionista",
+      "voice": "es-ES",
+      "start": "n1",
+      "nodes": {
+        "n1": {
+          "say": "¡Hola, bienvenido! ¿Vienes a entrenar o quieres información para apuntarte?",
+          "tr": "Привет, добро пожаловать! Ты на тренировку или узнать, как записаться?",
+          "choices": [
+            {
+              "text": "Hola, quiero información sobre la cuota mensual.",
+              "next": "n2",
+              "score": 2,
+              "feedback": "Чётко и уверенно! Сразу к делу."
+            },
+            {
+              "text": "Quiero apuntarme al gimnasio. ¿Es sin permanencia?",
+              "next": "n2",
+              "score": 2,
+              "feedback": "Супер! Сразу спросил самое важное про отсутствие привязки."
+            },
+            {
+              "text": "Información, por favor.",
+              "next": "n2",
+              "score": 1,
+              "feedback": "Поймут! С «quiero información sobre…» звучит естественнее."
+            }
+          ]
+        },
+        "n2": {
+          "say": "Tenemos una cuota mensual de treinta y cinco euros, sin permanencia. Incluye sala de máquinas y clases dirigidas.",
+          "tr": "У нас абонемент 35 евро в месяц, без привязки к сроку. Включён зал тренажёров и групповые занятия.",
+          "choices": [
+            {
+              "text": "¡Genial! ¿Y cómo funciona si algún día quiero darme de baja?",
+              "next": "n3",
+              "score": 2,
+              "feedback": "Золотой вопрос в Испании — всегда уточняй правила отмены!"
+            },
+            {
+              "text": "¿Las clases dirigidas hay que reservarlas por la app?",
+              "next": "n2b",
+              "score": 2,
+              "feedback": "Очень практичный вопрос: во многих залах нужна бронь в приложении."
+            },
+            {
+              "text": "Vale, me parece bien.",
+              "next": "n3",
+              "score": 1,
+              "feedback": "Хорошо, но полезно заранее узнать, как потом отписаться."
+            }
+          ]
+        },
+        "n2b": {
+          "say": "Sí, reservas tu plaza en la app un día antes. Y siempre hay un monitor en sala para ayudarte.",
+          "tr": "Да, бронируешь место в приложении за день. И в зале всегда есть тренер, чтобы помочь.",
+          "choices": [
+            {
+              "text": "Perfecto. ¿Y para darme de baja hay que avisar antes?",
+              "next": "n3",
+              "score": 2,
+              "feedback": "Отлично перешёл к условиям отмены 👍"
+            },
+            {
+              "text": "Genial, eso me gusta.",
+              "next": "n3",
+              "score": 1,
+              "feedback": "Хорошо!"
+            }
+          ]
+        },
+        "n3": {
+          "say": "Para darte de baja solo avisas desde la app antes del día veinte. ¿Tienes alguna duda sobre las taquillas o el horario?",
+          "tr": "Чтобы отписаться, просто сообщаешь в приложении до 20-го числа. Есть вопросы про шкафчики или расписание?",
+          "choices": [
+            {
+              "text": "Sí, ¿necesito traer candado para la taquilla?",
+              "next": "n4",
+              "score": 2,
+              "feedback": "Топ! В Испании почти везде нужен свой замок (candado) или браслет."
+            },
+            {
+              "text": "Todo claro, quiero apuntarme hoy mismo.",
+              "next": "n4",
+              "score": 2,
+              "feedback": "Решительно! «Hoy mismo» = прямо сегодня 💪"
+            },
+            {
+              "text": "No, gracias.",
+              "next": "n4",
+              "score": 1,
+              "feedback": "Ок, коротко и ясно."
+            }
+          ]
+        },
+        "n4": {
+          "say": "Las taquillas funcionan con tu pulsera, no hace falta candado. ¡Bienvenido al gimnasio y a entrenar!",
+          "tr": "Шкафчики работают от браслета, замок не нужен. Добро пожаловать в зал и удачных тренировок!",
+          "end": true
+        }
+      },
+      "ai": {
+        "enabled": false
+      }
+    }
+  ]
+}

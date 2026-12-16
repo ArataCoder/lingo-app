@@ -1,0 +1,288 @@
+{
+  "id": "es.modern.slang",
+  "track": "es",
+  "level": "A2",
+  "title": "Живой сленг: vale, guay, qué fuerte",
+  "emoji": "🗣️",
+  "estMinutes": 4,
+  "cheatsheet": [
+    {
+      "term": "¡Qué fuerte!",
+      "tr": "жесть! / ну ничего себе!",
+      "ex": "¿Se mudó a Japón ayer? ¡Qué fuerte!"
+    },
+    {
+      "term": "mola mucho",
+      "tr": "очень круто / дико нравится",
+      "ex": "Tu chaqueta nueva mola mucho."
+    },
+    {
+      "term": "ni idea",
+      "tr": "понятия не имею",
+      "ex": "¿Dónde están las llaves? Ni idea."
+    },
+    {
+      "term": "porfa",
+      "tr": "пожалуйста (разговорное «плиз»)",
+      "ex": "Pásame el agua, porfa."
+    },
+    {
+      "term": "tío / tía",
+      "tr": "чувак / подруга (обращение к друзьям)",
+      "ex": "Oye, tío, ¿vienes hoy al cine?"
+    },
+    {
+      "term": "estar a tope",
+      "tr": "быть в завале / на максимальных оборотах",
+      "ex": "Esta semana estoy a tope de trabajo."
+    },
+    {
+      "term": "qué pereza",
+      "tr": "как же лень",
+      "ex": "Llueve muchísimo… ¡qué pereza salir!"
+    },
+    {
+      "term": "dar igual",
+      "tr": "быть всё равно (не принципиально)",
+      "ex": "¿Pizza o tacos? A mí me da igual."
+    }
+  ],
+  "cards": [
+    {
+      "id": "c1",
+      "type": "choice",
+      "energy": "low",
+      "q": "Друг рассказывает безумную новость. Как отреагировать по-испански?",
+      "options": [
+        "¡Qué pereza!",
+        "¡Qué fuerte!",
+        "Me da igual."
+      ],
+      "answer": 1,
+      "explain": "<b>¡Qué fuerte!</b> — универсальная реакция «жесть! / офигеть! / ну ничего себе!»."
+    },
+    {
+      "id": "c2",
+      "type": "choice",
+      "energy": "low",
+      "q": "Что значит «Esta chaqueta mola mucho»?",
+      "options": [
+        "Эта куртка слишком дорогая",
+        "Эта куртка очень крутая",
+        "Эта куртка промокла"
+      ],
+      "answer": 1,
+      "explain": "Глагол <b>molar</b> (круто / нравится) — хит живого испанского. Так говорят почти все!"
+    },
+    {
+      "id": "c3",
+      "type": "flash",
+      "energy": "low",
+      "front": "qué pereza",
+      "back": "как же лень"
+    },
+    {
+      "id": "c4",
+      "type": "listen",
+      "energy": "normal",
+      "audio": {
+        "text": "Oye, tía, esta semana estoy a tope en la oficina, pero el sábado quedamos seguro.",
+        "lang": "es-ES",
+        "rate": 0.85
+      },
+      "q": "Почему подруга не может встретиться сейчас?",
+      "options": [
+        "Ей просто лень выходить",
+        "У неё завал на работе на этой неделе",
+        "Она уехала в отпуск"
+      ],
+      "answer": 1,
+      "explain": "<b>Estar a tope</b> = быть в завале / на максимуме (а ещё «на подъёме», зависит от контекста)."
+    },
+    {
+      "id": "c5",
+      "type": "listen",
+      "energy": "normal",
+      "audio": {
+        "text": "¿A qué hora abre el sitio? Ni idea, pero si quieres lo miramos luego, me da igual.",
+        "lang": "es-ES",
+        "rate": 0.85
+      },
+      "q": "Что ответил друг про время открытия?",
+      "options": [
+        "Понятия не имеет, ему не принципиально",
+        "Точно знает — в восемь вечера",
+        "Место сегодня закрыто"
+      ],
+      "answer": 0,
+      "explain": "<b>Ni idea</b> = без понятия. <b>Me da igual</b> = мне всё равно (дружелюбно, без негатива!)."
+    },
+    {
+      "id": "c6",
+      "type": "build",
+      "energy": "normal",
+      "prompt": "Скинь мне фото, плиз.",
+      "tokens": [
+        "Mándame",
+        "la",
+        "foto,",
+        "porfa"
+      ],
+      "distractors": [
+        "el",
+        "mando"
+      ],
+      "pattern": "[Глагол] + [что], porfa"
+    },
+    {
+      "id": "c7",
+      "type": "build",
+      "energy": "normal",
+      "prompt": "Мне всё равно, выбирай ты.",
+      "tokens": [
+        "Me",
+        "da",
+        "igual,",
+        "elige",
+        "tú"
+      ],
+      "distractors": [
+        "doy",
+        "yo"
+      ],
+      "pattern": "Me da igual + [добавка]"
+    },
+    {
+      "id": "c8",
+      "type": "speak",
+      "energy": "normal",
+      "text": "¡Qué guay, tío! Ese plan mola mucho.",
+      "tr": "Как круто, чувак! Этот план очень классный.",
+      "lang": "es-ES"
+    },
+    {
+      "id": "c9",
+      "type": "choice",
+      "energy": "boost",
+      "q": "На улице ливень, а тебя зовут ехать через весь город в бар. Как естественно ответить другу?",
+      "options": [
+        "Señor, no tengo autorización para salir hoy.",
+        "¡Qué fuerte! El agua es muy simpática.",
+        "Uf, con esta lluvia qué pereza… ¿Quedamos mejor mañana?"
+      ],
+      "answer": 2,
+      "explain": "<b>Qué pereza</b> (как лень) — одна из самых частых фраз в Испании, когда совсем не хочется куда-то тащиться."
+    }
+  ],
+  "scenarios": [
+    {
+      "id": "es.modern.slang.s1",
+      "title": "Пятничный чат с другом",
+      "emoji": "🗣️",
+      "userRole": "Ты",
+      "botRole": "Álvaro",
+      "voice": "es-ES",
+      "start": "n1",
+      "nodes": {
+        "n1": {
+          "say": "¡Ey, tío! ¿Qué tal? Por fin viernes. ¿Qué planes tienes hoy?",
+          "tr": "Эй, чувак! Как дела? Наконец-то пятница. Какие планы на сегодня?",
+          "choices": [
+            {
+              "text": "¡Buenas! Esta semana he estado a tope, así que hoy toca desconectar.",
+              "next": "n2",
+              "score": 2,
+              "feedback": "Живой испанский! «He estado a tope» + «toca desconectar» (пора перезагрузиться) 🔥"
+            },
+            {
+              "text": "Ni idea todavía. ¿Tú vas a hacer algo?",
+              "next": "n2",
+              "score": 2,
+              "feedback": "Естественно и легко — «ni idea» работает идеально."
+            },
+            {
+              "text": "Hola, bien. Sin planes.",
+              "next": "n2",
+              "score": 1,
+              "feedback": "Ок, понятно! С «ni idea» или «a tope» звучит куда живее."
+            }
+          ]
+        },
+        "n2": {
+          "say": "Han abierto un sitio nuevo de tapas en el centro. Dicen que mola mucho. ¿Te apuntas?",
+          "tr": "В центре открыли новое место с тапас. Говорят, там очень круто. Ты с нами?",
+          "choices": [
+            {
+              "text": "¡Vale, guay! Pásame la ubicación, porfa.",
+              "next": "n3",
+              "score": 2,
+              "feedback": "100% как в испанском WhatsApp: «¡Vale, guay!» + «porfa»!"
+            },
+            {
+              "text": "Uf, ir hasta el centro hoy… qué pereza. ¿No hay algo más cerca?",
+              "next": "n2b",
+              "score": 2,
+              "feedback": "Супер! Честно, по-дружески и с идеальным «qué pereza»."
+            },
+            {
+              "text": "Me da igual, no me importa nada.",
+              "next": "n2b",
+              "score": 0,
+              "feedback": "Осторожно: просто «me da igual» ок, а с «no me importa nada» звучит обиженно 😅"
+            }
+          ]
+        },
+        "n2b": {
+          "say": "Jaja, vale, tienes razón. Hay un bar de tacos aquí al lado que también mola mucho. ¿Mejor?",
+          "tr": "Ха-ха, ладно, ты прав. Тут рядом есть бар с тако, который тоже классный. Так лучше?",
+          "choices": [
+            {
+              "text": "¡Eso mola mucho más! A las nueve me viene genial.",
+              "next": "n3",
+              "score": 2,
+              "feedback": "Отлично! «Me viene genial» = мне суперски подходит."
+            },
+            {
+              "text": "¡Vale, perfecto! Mándame el nombre, porfa.",
+              "next": "n3",
+              "score": 2,
+              "feedback": "Чётко и дружелюбно 👍"
+            }
+          ]
+        },
+        "n3": {
+          "say": "¡Genial! Oye, por cierto, ¿sabes que Marta dejó el trabajo ayer para viajar un año?",
+          "tr": "Класс! Слушай, кстати, ты знаешь, что Марта вчера уволилась, чтобы год путешествовать?",
+          "choices": [
+            {
+              "text": "¿En serio? ¡Qué fuerte! Luego me cuentas todo.",
+              "next": "n4",
+              "score": 2,
+              "feedback": "Идеальная реакция на сюрприз! «Luego me cuentas» = потом расскажешь."
+            },
+            {
+              "text": "¡Qué fuerte, tío! Qué valiente es.",
+              "next": "n4",
+              "score": 2,
+              "feedback": "Живо и искренне 🔥 «Valiente» = смелая."
+            },
+            {
+              "text": "Oh, interesante.",
+              "next": "n4",
+              "score": 1,
+              "feedback": "Сдержанно 🙂 По-испански тут прямо просится «¡Qué fuerte!»."
+            }
+          ]
+        },
+        "n4": {
+          "say": "¡Total! A las nueve nos vemos y te cuento todo. ¡Hasta luego!",
+          "tr": "Ещё бы! Увидимся в девять, и я всё расскажу. До встречи!",
+          "end": true
+        }
+      },
+      "ai": {
+        "enabled": false
+      }
+    }
+  ]
+}

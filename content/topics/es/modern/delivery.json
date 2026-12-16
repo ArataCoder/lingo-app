@@ -1,0 +1,322 @@
+{
+  "id": "es.modern.delivery",
+  "track": "es",
+  "level": "A1",
+  "title": "Доставка, Glovo и возвраты",
+  "emoji": "📦",
+  "estMinutes": 4,
+  "cheatsheet": [
+    {
+      "term": "el repartidor / la repartidora",
+      "tr": "курьер",
+      "ex": "El repartidor llega en cinco minutos."
+    },
+    {
+      "term": "el punto de recogida",
+      "tr": "пункт выдачи посылок",
+      "ex": "Prefiero pedir al punto de recogida del barrio."
+    },
+    {
+      "term": "devolver un paquete",
+      "tr": "вернуть посылку",
+      "ex": "Quiero devolver un paquete en esta tienda."
+    },
+    {
+      "term": "el reembolso",
+      "tr": "возврат денег",
+      "ex": "El reembolso tarda tres días."
+    },
+    {
+      "term": "el número de seguimiento",
+      "tr": "трек-номер",
+      "ex": "Aquí tienes el número de seguimiento."
+    },
+    {
+      "term": "el timbre no funciona",
+      "tr": "домофон / звонок не работает",
+      "ex": "El timbre no funciona, llámame al llegar."
+    },
+    {
+      "term": "dejar en portería",
+      "tr": "оставить у консьержа",
+      "ex": "Si no estoy, lo puedes dejar en portería."
+    },
+    {
+      "term": "el pedido equivocado",
+      "tr": "перепутанный заказ",
+      "ex": "Me ha llegado el pedido equivocado."
+    }
+  ],
+  "cards": [
+    {
+      "id": "c1",
+      "type": "choice",
+      "energy": "low",
+      "q": "«El punto de recogida» — это…",
+      "options": [
+        "Пункт выдачи посылок",
+        "Склад возвратов за городом",
+        "Адрес отправителя"
+      ],
+      "answer": 0,
+      "explain": "В Испании пункты выдачи часто находятся в обычных магазинчиках, киосках или табачных лавках (<b>estancos</b>)."
+    },
+    {
+      "id": "c2",
+      "type": "choice",
+      "energy": "low",
+      "q": "Как написать курьеру, что домофон не работает?",
+      "options": [
+        "La puerta es muy alta.",
+        "El timbre no funciona.",
+        "El paquete no funciona."
+      ],
+      "answer": 1,
+      "explain": "<b>El timbre</b> = звонок / домофон (в разговоре также часто говорят <b>el telefonillo</b>)."
+    },
+    {
+      "id": "c3",
+      "type": "flash",
+      "energy": "low",
+      "front": "el reembolso",
+      "back": "возврат денег"
+    },
+    {
+      "id": "c4",
+      "type": "listen",
+      "energy": "normal",
+      "audio": {
+        "text": "Hola, soy el repartidor de Glovo. Estoy abajo en el portal, pero el timbre no funciona.",
+        "lang": "es-ES",
+        "rate": 0.85
+      },
+      "q": "Что случилось?",
+      "options": [
+        "Курьер перепутал город",
+        "Курьер внизу у подъезда, звонок не работает",
+        "Ресторан отменил заказ"
+      ],
+      "answer": 1,
+      "explain": "<b>El portal</b> = подъезд. <b>Abajo</b> = внизу. Классический звонок от курьера в Испании!"
+    },
+    {
+      "id": "c5",
+      "type": "listen",
+      "energy": "normal",
+      "audio": {
+        "text": "Puedes devolver el paquete en el punto de recogida sin imprimir etiqueta.",
+        "lang": "es-ES",
+        "rate": 0.85
+      },
+      "q": "Как можно вернуть посылку?",
+      "options": [
+        "Отнести в пункт выдачи, печатать этикетку не нужно",
+        "Вызвать курьера за 10 евро",
+        "Отправить только с бумажной этикеткой"
+      ],
+      "answer": 0,
+      "explain": "<b>Sin imprimir etiqueta</b> = без печати этикетки — достаточно показать QR-код на телефоне."
+    },
+    {
+      "id": "c6",
+      "type": "build",
+      "energy": "normal",
+      "prompt": "Я хочу вернуть посылку.",
+      "tokens": [
+        "Quiero",
+        "devolver",
+        "un",
+        "paquete"
+      ],
+      "distractors": [
+        "una",
+        "tengo"
+      ],
+      "pattern": "Quiero devolver + [что]"
+    },
+    {
+      "id": "c7",
+      "type": "build",
+      "energy": "normal",
+      "prompt": "Можешь оставить это у консьержа?",
+      "tokens": [
+        "¿Puedes",
+        "dejarlo",
+        "en",
+        "portería?"
+      ],
+      "distractors": [
+        "puedo",
+        "sobre"
+      ],
+      "pattern": "¿Puedes dejarlo en + [где]?"
+    },
+    {
+      "id": "c8",
+      "type": "speak",
+      "energy": "normal",
+      "text": "Hola, creo que me ha llegado el pedido equivocado.",
+      "tr": "Привет, кажется, мне пришёл перепутанный заказ.",
+      "lang": "es-ES"
+    },
+    {
+      "id": "c9",
+      "type": "choice",
+      "energy": "boost",
+      "q": "Посылка задерживается, и ты пишешь в поддержку. Что лучше отправить?",
+      "options": [
+        "Hola, quiero un punto de recogida gratis.",
+        "Hola, el timbre es muy caro hoy.",
+        "Hola, mi paquete no ha llegado. Aquí tienes el número de seguimiento."
+      ],
+      "answer": 2,
+      "explain": "<b>Número de seguimiento</b> (трек-номер) сразу экономит 10 минут переписки с поддержкой!"
+    }
+  ],
+  "scenarios": [
+    {
+      "id": "es.modern.delivery.s1",
+      "title": "Звонок курьера у подъезда",
+      "emoji": "🛵",
+      "userRole": "Ты",
+      "botRole": "Repartidor",
+      "voice": "es-ES",
+      "start": "n1",
+      "nodes": {
+        "n1": {
+          "say": "¡Hola! Soy el repartidor. Tengo un paquete para ti, pero toco el timbre y no funciona.",
+          "tr": "Привет! Я курьер. У меня посылка для тебя, но я звоню в домофон, а он не работает.",
+          "choices": [
+            {
+              "text": "¡Perdón! Es que el timbre no funciona bien. Bajo ahora mismo.",
+              "next": "n2",
+              "score": 2,
+              "feedback": "Идеально! «Bajo ahora mismo» = сейчас же спускаюсь."
+            },
+            {
+              "text": "No estoy en casa ahora. ¿Lo puedes dejar en portería?",
+              "next": "n2b",
+              "score": 2,
+              "feedback": "Супер! Очень частая и удобная просьба в Испании."
+            },
+            {
+              "text": "Un momento, bajo.",
+              "next": "n2",
+              "score": 1,
+              "feedback": "Коротко и понятно! С «¡Perdón!» звучит дружелюбнее."
+            }
+          ]
+        },
+        "n2": {
+          "say": "¡Vale, te espero aquí en el portal! Oye, es una caja grande, ¿eh?",
+          "tr": "Ладно, жду тебя у подъезда! Слушай, это большая коробка, ага?",
+          "choices": [
+            {
+              "text": "Sí, es un pedido mío. Ya estoy bajando por las escaleras.",
+              "next": "n3",
+              "score": 2,
+              "feedback": "Естественно на 100%! «Ya estoy bajando» = уже спускаюсь."
+            },
+            {
+              "text": "¿Una caja grande? Espera, ¿puedes comprobar el número de seguimiento?",
+              "next": "n3b",
+              "score": 2,
+              "feedback": "Умная проверка, чтобы не получить чужой заказ 👍"
+            },
+            {
+              "text": "Vale, voy.",
+              "next": "n3",
+              "score": 1,
+              "feedback": "Быстро и понятно!"
+            }
+          ]
+        },
+        "n2b": {
+          "say": "Es que el portero no está ahora. ¿Te lo dejo en el punto de recogida de la esquina?",
+          "tr": "Консьержа сейчас нет. Оставить в пункте выдачи на углу?",
+          "choices": [
+            {
+              "text": "Sí, genial. ¿Me llega el código por correo?",
+              "next": "n3c",
+              "score": 2,
+              "feedback": "Отлично: сразу уточнил, как потом забирать посылку!"
+            },
+            {
+              "text": "Vale, perfecto, gracias.",
+              "next": "n3c",
+              "score": 1,
+              "feedback": "Хорошо! Не забудь потом проверить уведомление с кодом."
+            }
+          ]
+        },
+        "n3b": {
+          "say": "A ver… sí, pone tu nombre y tu dirección. Todo correcto.",
+          "tr": "Так… да, указаны твоё имя и адрес. Всё верно.",
+          "choices": [
+            {
+              "text": "¡Perfecto, gracias por comprobarlo! Bajo ya.",
+              "next": "n3",
+              "score": 2,
+              "feedback": "Вежливо и чётко 🔥"
+            },
+            {
+              "text": "Vale, ya bajo.",
+              "next": "n3",
+              "score": 1,
+              "feedback": "Хорошо!"
+            }
+          ]
+        },
+        "n3": {
+          "say": "Aquí tienes el paquete. Necesito tu firma aquí en la pantalla, por favor.",
+          "tr": "Вот твоя посылка. Мне нужна твоя подпись здесь на экране, пожалуйста.",
+          "choices": [
+            {
+              "text": "Listo, ya está. ¡Muchas gracias y buen día!",
+              "next": "n4",
+              "score": 2,
+              "feedback": "«Listo, ya está» — любимая испанская фраза «готово»!"
+            },
+            {
+              "text": "Gracias, adiós.",
+              "next": "n4",
+              "score": 1,
+              "feedback": "Вежливо и по делу."
+            }
+          ]
+        },
+        "n3c": {
+          "say": "Sí, en diez minutos te llega un mensaje con el código para recogerlo. ¿Necesitas algo más?",
+          "tr": "Да, через 10 минут придёт сообщение с кодом для получения. Нужно что-нибудь ещё?",
+          "choices": [
+            {
+              "text": "No, nada más. ¡Muchas gracias por avisar!",
+              "next": "n4b",
+              "score": 2,
+              "feedback": "Тепло и по-испански! «Gracias por avisar» = спасибо, что предупредил."
+            },
+            {
+              "text": "Todo perfecto, gracias.",
+              "next": "n4b",
+              "score": 1,
+              "feedback": "Чётко и вежливо."
+            }
+          ]
+        },
+        "n4": {
+          "say": "¡Gracias a ti! Que tengas buen día. ¡Hasta luego!",
+          "tr": "Тебе спасибо! Хорошего дня. Пока!",
+          "end": true
+        },
+        "n4b": {
+          "say": "¡De nada! Te lo dejo allí ahora mismo. ¡Buen día!",
+          "tr": "Пожалуйста! Сейчас же оставлю его там. Хорошего дня!",
+          "end": true
+        }
+      },
+      "ai": {
+        "enabled": false
+      }
+    }
+  ]
+}

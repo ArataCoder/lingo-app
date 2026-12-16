@@ -1,0 +1,313 @@
+{
+  "id": "es.modern.digital",
+  "track": "es",
+  "level": "A1",
+  "title": "Цифровой сертификат и Cl@ve",
+  "emoji": "🪪",
+  "estMinutes": 4,
+  "cheatsheet": [
+    {
+      "term": "el certificado digital",
+      "tr": "цифровой сертификат (электронная подпись)",
+      "ex": "Con el certificado digital hago casi todo desde casa."
+    },
+    {
+      "term": "Cl@ve PIN",
+      "tr": "временный код Cl@ve для входа в госуслуги",
+      "ex": "Entro en la sede electrónica con Cl@ve PIN."
+    },
+    {
+      "term": "la sede electrónica",
+      "tr": "электронный портал госуслуг",
+      "ex": "El trámite se hace en la sede electrónica."
+    },
+    {
+      "term": "firmar un documento",
+      "tr": "подписать документ",
+      "ex": "Tengo que firmar un documento con Autofirma."
+    },
+    {
+      "term": "pedir cita online",
+      "tr": "записаться на приём онлайн",
+      "ex": "Quiero pedir cita online en el ayuntamiento."
+    },
+    {
+      "term": "descargar el justificante",
+      "tr": "скачать подтверждение / квитанцию",
+      "ex": "Al terminar, recuerda descargar el justificante."
+    },
+    {
+      "term": "la Carpeta Ciudadana",
+      "tr": "личный кабинет гражданина (госуслуги)",
+      "ex": "En la Carpeta Ciudadana veo todas mis citas."
+    },
+    {
+      "term": "el código SMS",
+      "tr": "код из СМС",
+      "ex": "Me ha llegado el código SMS al móvil."
+    }
+  ],
+  "cards": [
+    {
+      "id": "c1",
+      "type": "choice",
+      "energy": "low",
+      "q": "«Descargar el justificante» — что нужно сделать?",
+      "options": [
+        "Удалить черновик заявки",
+        "Скачать подтверждение подачи",
+        "Позвонить в офис утром"
+      ],
+      "answer": 1,
+      "explain": "<b>El justificante</b> — PDF-подтверждение, что вы подали заявку. В Испании его всегда стоит сохранять."
+    },
+    {
+      "id": "c2",
+      "type": "choice",
+      "energy": "low",
+      "q": "Как сказать «Мне нужно подписать документ»?",
+      "options": [
+        "Necesito firmar un documento.",
+        "Necesito cerrar un documento.",
+        "Necesito mirar una cita."
+      ],
+      "answer": 0,
+      "explain": "<b>Firmar</b> = подписывать. Для цифровой подписи в Испании часто используют программу <b>Autofirma</b>."
+    },
+    {
+      "id": "c3",
+      "type": "flash",
+      "energy": "low",
+      "front": "la sede electrónica",
+      "back": "электронный портал госуслуг"
+    },
+    {
+      "id": "c4",
+      "type": "listen",
+      "energy": "normal",
+      "audio": {
+        "text": "Primero tiene que pedir cita online en la sede electrónica.",
+        "lang": "es-ES",
+        "rate": 0.85
+      },
+      "q": "Что нужно сделать сначала?",
+      "options": [
+        "Прийти без записи к открытию",
+        "Отправить бумажное письмо",
+        "Записаться онлайн на портале"
+      ],
+      "answer": 2,
+      "explain": "<b>Pedir cita online</b> = записаться онлайн. В госорганах Испании почти всё работает по <b>cita previa</b>."
+    },
+    {
+      "id": "c5",
+      "type": "listen",
+      "energy": "normal",
+      "audio": {
+        "text": "Le hemos enviado un código SMS al móvil. Caduca en diez minutos.",
+        "lang": "es-ES",
+        "rate": 0.85
+      },
+      "q": "Что важно знать про код из СМС?",
+      "options": [
+        "Он действует 10 минут",
+        "Он придёт только завтра",
+        "Его нужно распечатать"
+      ],
+      "answer": 0,
+      "explain": "<b>Caduca en diez minutos</b> = истекает через 10 минут. Одноразовые коды действуют недолго."
+    },
+    {
+      "id": "c6",
+      "type": "build",
+      "energy": "normal",
+      "prompt": "Я хочу записаться на приём онлайн.",
+      "tokens": [
+        "Quiero",
+        "pedir",
+        "cita",
+        "online"
+      ],
+      "distractors": [
+        "tengo",
+        "citas"
+      ],
+      "pattern": "Quiero pedir + [что]"
+    },
+    {
+      "id": "c7",
+      "type": "build",
+      "energy": "normal",
+      "prompt": "Я могу подписать документ из дома.",
+      "tokens": [
+        "Puedo",
+        "firmar",
+        "el",
+        "documento",
+        "desde",
+        "casa"
+      ],
+      "distractors": [
+        "la",
+        "puedes"
+      ],
+      "pattern": "Puedo + [действие] + desde casa"
+    },
+    {
+      "id": "c8",
+      "type": "speak",
+      "energy": "normal",
+      "text": "Buenos días, vengo a confirmar mi identidad para el certificado digital.",
+      "tr": "Доброе утро, я пришёл подтвердить личность для цифрового сертификата.",
+      "lang": "es-ES"
+    },
+    {
+      "id": "c9",
+      "type": "build",
+      "energy": "boost",
+      "prompt": "Где я могу скачать подтверждение?",
+      "tokens": [
+        "¿Dónde",
+        "puedo",
+        "descargar",
+        "el",
+        "justificante?"
+      ],
+      "distractors": [
+        "cuándo",
+        "la",
+        "firmar"
+      ],
+      "pattern": "¿Dónde puedo + [действие]?"
+    }
+  ],
+  "scenarios": [
+    {
+      "id": "es.modern.digital.s1",
+      "title": "Подтверждаем сертификат в офисе",
+      "emoji": "🪪",
+      "userRole": "Ты",
+      "botRole": "Funcionaria",
+      "voice": "es-ES",
+      "start": "n1",
+      "nodes": {
+        "n1": {
+          "say": "¡Hola, buenos días! ¿Tiene cita previa?",
+          "tr": "Здравствуйте! У вас есть предварительная запись?",
+          "choices": [
+            {
+              "text": "Sí, pedí cita online. Vengo por el certificado digital.",
+              "next": "n2",
+              "score": 2,
+              "feedback": "Чётко: сразу сказал и про запись, и про цель визита!"
+            },
+            {
+              "text": "Sí, tengo cita. Certificado.",
+              "next": "n2",
+              "score": 1,
+              "feedback": "Поймут! С «vengo por…» звучит намного естественнее."
+            },
+            {
+              "text": "No, pero solo son dos minutos.",
+              "next": "n1b",
+              "score": 0,
+              "feedback": "В Испании без cita previa почти не принимают, но иногда помогают записаться 😅"
+            }
+          ]
+        },
+        "n1b": {
+          "say": "Lo siento, aquí solo atendemos con cita online. ¿Quiere que le ayude a pedirla para hoy?",
+          "tr": "Извините, здесь принимаем только по онлайн-записи. Помочь записаться на сегодня?",
+          "choices": [
+            {
+              "text": "Sí, por favor. Ya tengo el código de solicitud.",
+              "next": "n2",
+              "score": 2,
+              "feedback": "Отлично выкрутился! Код заявки (código de solicitud) — ровно то, что нужно."
+            },
+            {
+              "text": "Vale, muchas gracias.",
+              "next": "n2",
+              "score": 1,
+              "feedback": "Вежливо! Хорошо ещё добавить, что код заявки уже с собой."
+            }
+          ]
+        },
+        "n2": {
+          "say": "Muy bien. ¿Me da su NIE y el código que recibió por correo?",
+          "tr": "Хорошо. Дадите ваш NIE и код, который пришёл на почту?",
+          "choices": [
+            {
+              "text": "Sí, aquí tiene el NIE y el código en el móvil.",
+              "next": "n3",
+              "score": 2,
+              "feedback": "Идеально! Показывать код с экрана телефона — обычная практика."
+            },
+            {
+              "text": "Perdón, ¿puede repetir más despacio, por favor?",
+              "next": "n2b",
+              "score": 2,
+              "feedback": "Правильно: в госорганах лучше переспросить, чем гадать 👍"
+            },
+            {
+              "text": "Aquí tiene mi NIE.",
+              "next": "n3",
+              "score": 1,
+              "feedback": "Ок, но не забудь ещё код заявки из письма."
+            }
+          ]
+        },
+        "n2b": {
+          "say": "Claro, sin problema. Necesito su NIE y el código de nueve cifras de su correo.",
+          "tr": "Конечно, без проблем. Нужен ваш NIE и девятизначный код из письма.",
+          "choices": [
+            {
+              "text": "Ah, vale. Aquí tiene todo.",
+              "next": "n3",
+              "score": 2,
+              "feedback": "Супер, всё нашлось 💪"
+            },
+            {
+              "text": "Un momento, abro el correo.",
+              "next": "n3",
+              "score": 1,
+              "feedback": "Хорошо! «Un momento» всегда выручает."
+            }
+          ]
+        },
+        "n3": {
+          "say": "Perfecto, ya está validado. Ahora le llega un enlace para descargar el certificado. ¿Quiere activar también Cl@ve?",
+          "tr": "Отлично, уже подтверждено. Сейчас придёт ссылка для скачивания сертификата. Хотите также активировать Cl@ve?",
+          "choices": [
+            {
+              "text": "Sí, por favor. Así puedo entrar también en la Carpeta Ciudadana.",
+              "next": "n4",
+              "score": 2,
+              "feedback": "Уровень про! Иметь и сертификат, и Cl@ve — золотой стандарт в Испании 🔥"
+            },
+            {
+              "text": "De momento solo el certificado, gracias. ¿Me da el justificante?",
+              "next": "n4",
+              "score": 2,
+              "feedback": "Отлично: не забыл попросить подтверждение (justificante)!"
+            },
+            {
+              "text": "Vale, gracias.",
+              "next": "n4",
+              "score": 1,
+              "feedback": "Ок, но полезно всегда уточнить про justificante."
+            }
+          ]
+        },
+        "n4": {
+          "say": "Aquí tiene su justificante. En una hora ya puede descargar el certificado y firmar documentos online. ¡Buen día!",
+          "tr": "Вот ваша квитанция. Через час уже можно скачать сертификат и подписывать документы онлайн. Хорошего дня!",
+          "end": true
+        }
+      },
+      "ai": {
+        "enabled": false
+      }
+    }
+  ]
+}

@@ -152,7 +152,45 @@ const SKIP_ONB = `try { if (!localStorage.getItem('lingo_p')) localStorage.setIt
     await r.ctx.close();
   }
 
-  // 3. Reduced motion is respected
+  // 3. v9.0: 94 topics, strict ADHD sequential unlock, Lingo Plus modal, VIP perks & ?topic= deep link
+  {
+    const DONE_ONB = `try { if (!localStorage.getItem('lingo_p')) localStorage.setItem('lingo_p', JSON.stringify({ onb: 1, lang: 'es', lvl: { es: 1 }, seen: {}, rem: { on: false, hour: 19 } })); } catch (e) {}`;
+    const r = await open(br, { seed: DONE_ONB });
+    const adhd = await r.p.evaluate(() => {
+      const cat = window.__v3 && window.__v3.V && window.__v3.V.cat;
+      if (!cat) return { total: 0, blocks: 0, bad: ['no cat'] };
+      let total = 0, blocks = 0, bad = [];
+      for (const tr of cat.tracks) for (const b of tr.blocks) {
+        blocks++;
+        b.topics.forEach((tp, idx) => {
+          total++;
+          const op = window.__v3.isOpen(tp.id);
+          if (idx === 0 && !op) bad.push(tp.id + ':closed');
+          if (idx > 0 && op) bad.push(tp.id + ':leaked');
+        });
+      }
+      return { total, blocks, bad };
+    });
+    ok(adhd.total === 94 && adhd.blocks === 12 && adhd.bad.length === 0, 'v9.0: 94 topics across 12 blocks with strict sequential ADHD unlock', JSON.stringify(adhd));
+    await r.p.evaluate(() => window.lbOpenPlus('test')); await r.p.waitForTimeout(250);
+    ok(await r.p.isVisible('#lbPlusModal') && await r.p.isVisible('#plusClose'), 'v9.0: Lingo Plus showcase modal opens cleanly');
+    await r.p.click('#plusClose'); await r.p.waitForTimeout(150);
+    await r.p.evaluate(() => window.lbToggleDemo()); await r.p.waitForTimeout(250);
+    const vip = await r.p.evaluate(() => {
+      const cat = window.__v3.V.cat;
+      let openN = 0;
+      for (const tr of cat.tracks) for (const b of tr.blocks) for (const tp of b.topics) if (window.__v3.isOpen(tp.id)) openN++;
+      show('profile');
+      return { openN, fz: document.getElementById('v3fzBuy')?.textContent || '' };
+    });
+    ok(vip.openN === 94 && /0 XP/.test(vip.fz), 'v9.0: Lingo Plus unlocks all 94 topics & 0 XP streak shield', JSON.stringify(vip));
+    await r.p.goto(BASE + '/index.html?topic=en.modern.ai'); await r.p.waitForTimeout(2200);
+    const dl = await r.p.evaluate(() => ({ cur: window.current, title: document.getElementById('v3tTitle')?.textContent || '' }));
+    ok(dl.cur === 'topic' && /AI/.test(dl.title) && r.errs.length === 0, 'v9.0: ?topic= deep link opens target topic directly', JSON.stringify(dl));
+    await r.ctx.close();
+  }
+
+  // 4. Reduced motion is respected
   {
     const ctx2 = await br.newContext({ reducedMotion: 'reduce' }); const p2 = await ctx2.newPage();
     await p2.route('https://telegram.org/js/telegram-web-app.js', r => r.fulfill({ status: 200, contentType: 'application/javascript', body: tgMock('ok') }));

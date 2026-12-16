@@ -1,0 +1,287 @@
+{
+  "id": "en.modern.freelance",
+  "track": "en",
+  "level": "B2",
+  "title": "Фриланс, ставки и scope creep",
+  "emoji": "💼",
+  "estMinutes": 4,
+  "cheatsheet": [
+    {
+      "term": "scope creep",
+      "tr": "расползание объёма задач без доплаты",
+      "ex": "A clear contract is the best defense against scope creep."
+    },
+    {
+      "term": "retainer",
+      "tr": "ежемесячная абонентская оплата за выделенные часы",
+      "ex": "After launch, they kept me on a monthly retainer for updates."
+    },
+    {
+      "term": "hourly rate",
+      "tr": "почасовая ставка",
+      "ex": "My hourly rate is eighty dollars for consulting work."
+    },
+    {
+      "term": "upfront deposit",
+      "tr": "предоплата перед стартом",
+      "ex": "I require a fifty percent upfront deposit before we kick off."
+    },
+    {
+      "term": "deliverables",
+      "tr": "конкретные результаты работы к сдаче",
+      "ex": "Let's list all deliverables in writing so there are no surprises."
+    },
+    {
+      "term": "out of scope",
+      "tr": "вне оговорённого объёма работ",
+      "ex": "Building a mobile app is out of scope for this contract."
+    },
+    {
+      "term": "turnaround time",
+      "tr": "срок выполнения задачи",
+      "ex": "My usual turnaround time for design revisions is two business days."
+    },
+    {
+      "term": "to send an invoice",
+      "tr": "выставить счёт на оплату",
+      "ex": "I'll send an invoice as soon as you approve the final files."
+    }
+  ],
+  "cards": [
+    {
+      "id": "c1",
+      "type": "choice",
+      "energy": "low",
+      "q": "Что такое «scope creep» во фрилансе?",
+      "options": [
+        "Постепенное добавление новых задач сверх договора без доплаты",
+        "Резкое повышение почасовой ставки",
+        "Задержка оплаты счёта клиентом"
+      ],
+      "answer": 0,
+      "explain": "<b>scope creep</b> = «расползание» объёма работы, когда к проекту незаметно прилипают лишние задачи."
+    },
+    {
+      "id": "c2",
+      "type": "choice",
+      "energy": "low",
+      "q": "Как вежливо сказать клиенту, что новая просьба не входит в текущий бюджет?",
+      "options": [
+        "This is outside my head and money.",
+        "That's out of scope for this phase, but I can quote it separately.",
+        "You cannot ask for extra work ever."
+      ],
+      "answer": 1,
+      "explain": "<b>out of scope</b> + <b>quote it separately</b> (оценить отдельно) — профессиональный и дружелюбный ответ."
+    },
+    {
+      "id": "c3",
+      "type": "flash",
+      "energy": "low",
+      "front": "upfront deposit",
+      "back": "предоплата перед началом работы"
+    },
+    {
+      "id": "c4",
+      "type": "listen",
+      "energy": "normal",
+      "audio": {
+        "text": "My standard turnaround time is three business days, and I ask for a fifty percent upfront deposit to lock in the schedule.",
+        "lang": "en-US",
+        "rate": 0.85
+      },
+      "q": "На каких условиях работает фрилансер?",
+      "options": [
+        "Срок 3 рабочих дня и 50% предоплата для брони слота",
+        "Срок 3 недели и оплата только после сдачи",
+        "Почасовая оплата без фиксированного срока"
+      ],
+      "answer": 0,
+      "explain": "<b>turnaround time</b> = срок готовности; <b>lock in the schedule</b> = забронировать время в графике."
+    },
+    {
+      "id": "c5",
+      "type": "listen",
+      "energy": "normal",
+      "audio": {
+        "text": "Instead of billing my hourly rate every time a small tweak comes up, we could switch to a monthly retainer.",
+        "lang": "en-US",
+        "rate": 0.85
+      },
+      "q": "Что предлагает фрилансер клиенту?",
+      "options": [
+        "Поднять почасовую ставку вдвое",
+        "Перестать делать мелкие правки",
+        "Перейти на ежемесячный абонемент (retainer)"
+      ],
+      "answer": 2,
+      "explain": "<b>monthly retainer</b> = фиксированная ежемесячная оплата за регулярную поддержку."
+    },
+    {
+      "id": "c6",
+      "type": "build",
+      "energy": "normal",
+      "prompt": "Эта функция выходит за рамки договора.",
+      "tokens": [
+        "This",
+        "feature",
+        "is",
+        "out",
+        "of",
+        "scope."
+      ],
+      "distractors": [
+        "from",
+        "outside"
+      ],
+      "pattern": "[Что] + is out of scope."
+    },
+    {
+      "id": "c7",
+      "type": "build",
+      "energy": "normal",
+      "prompt": "Я выставлю счёт на предоплату сегодня.",
+      "tokens": [
+        "I'll",
+        "send",
+        "an",
+        "invoice",
+        "for",
+        "the",
+        "deposit",
+        "today."
+      ],
+      "distractors": [
+        "bill",
+        "a"
+      ],
+      "pattern": "I'll send an invoice for + [что]."
+    },
+    {
+      "id": "c8",
+      "type": "speak",
+      "energy": "normal",
+      "text": "Once we agree on the deliverables, I'll send an invoice for the fifty percent upfront deposit.",
+      "tr": "Как только согласуем список результатов, я выставлю счёт на пятидесятипроцентную предоплату.",
+      "lang": "en-US"
+    },
+    {
+      "id": "c9",
+      "type": "choice",
+      "energy": "boost",
+      "q": "В середине проекта клиент пишет: «Заодно перерисуй ещё три экрана, это же быстро». Как остановить scope creep без конфликта?",
+      "options": [
+        "Happy to help! Those extra screens are out of scope for our current agreement, so I can add them at my hourly rate or quote a quick add-on.",
+        "Okay, I will do them for free even though I have no time.",
+        "That is scope creep and it is forbidden in freelance."
+      ],
+      "answer": 0,
+      "explain": "Формула профи: <b>Happy to help</b> + <b>out of scope</b> + два понятных платных варианта."
+    }
+  ],
+  "scenarios": [
+    {
+      "id": "en.modern.freelance.s1",
+      "title": "Переговоры с клиентом и scope creep",
+      "emoji": "💼",
+      "userRole": "Ты",
+      "botRole": "Startup Founder",
+      "voice": "en-US",
+      "start": "n1",
+      "nodes": {
+        "n1": {
+          "say": "We love your portfolio! We need a landing page redesign in two weeks. How do you usually get started?",
+          "tr": "Нам очень нравится твоё портфолио! Нужен редизайн лендинга за две недели. Как ты обычно стартуешь?",
+          "choices": [
+            {
+              "text": "First, we lock in the deliverables in writing. Once the fifty percent upfront deposit lands, I reserve the two weeks.",
+              "next": "n2a",
+              "score": 2,
+              "feedback": "Чёткий процесс: deliverables + предоплата вызывают доверие 🔥"
+            },
+            {
+              "text": "I can start right away, and we can figure out the budget later.",
+              "next": "n2b",
+              "score": 1,
+              "feedback": "Опасно начинать без зафиксированных условий — легко попасть в спор об оплате."
+            },
+            {
+              "text": "Just wire me the full payment today and trust me.",
+              "next": "n2b",
+              "score": 0,
+              "feedback": "Без списка deliverables клиент вряд ли согласится на 100% вперёд."
+            }
+          ]
+        },
+        "n2a": {
+          "say": "Makes sense! Oh, while you're in Figma, could you also design our pitch deck and ten ad banners for the same price?",
+          "tr": "Логично! О, пока ты в Figma, сможешь заодно сделать наш питч-дек и десять рекламных баннеров за ту же цену?",
+          "choices": [
+            {
+              "text": "I'd love to help with those, though they're out of scope for the landing page. I can quote them separately or bill my hourly rate.",
+              "next": "n3",
+              "score": 2,
+              "feedback": "Мастер-класс против scope creep: тепло, уверенно и с выбором вариантов 💪"
+            },
+            {
+              "text": "Sure, I guess I can throw them in for free.",
+              "next": "n3",
+              "score": 1,
+              "feedback": "Так начинается scope creep — лучше сразу обозначать границы объёма."
+            }
+          ]
+        },
+        "n2b": {
+          "say": "Actually, I prefer clear numbers upfront so there are no surprises. What's your hourly rate, and what deliverables are included?",
+          "tr": "Честно говоря, я предпочитаю понятные цифры на берегу, без сюрпризов. Какая у тебя почасовая ставка и что входит в результат?",
+          "choices": [
+            {
+              "text": "Totally fair! My hourly rate is ninety dollars, or three thousand fixed for the landing page deliverables with a fifty percent upfront deposit.",
+              "next": "n3",
+              "score": 2,
+              "feedback": "Отлично выровнял переговоры: ясные цифры и два прозрачных формата 👍"
+            },
+            {
+              "text": "Whatever feels fair to you, I don't really list deliverables.",
+              "next": "n3",
+              "score": 0,
+              "feedback": "Без чёткого списка результатов клиент не понимает, за что платит."
+            }
+          ]
+        },
+        "n3": {
+          "say": "Great, let's stick to the landing page first. If we need ongoing tweaks next month, what's your turnaround time?",
+          "tr": "Отлично, тогда сначала только лендинг. Если в следующем месяце понадобятся регулярные правки, какой у тебя срок выполнения?",
+          "choices": [
+            {
+              "text": "My turnaround time is two business days, and we can set up a monthly retainer if you expect regular updates. I'll send an invoice for the deposit today!",
+              "next": "n4",
+              "score": 2,
+              "feedback": "Закрыл вопрос сроков, предложил retainer и сразу перешёл к счёту 🔥"
+            },
+            {
+              "text": "Usually forty-eight hours. Let's start with this phase, and I'll send an invoice with the written scope this afternoon.",
+              "next": "n4",
+              "score": 2,
+              "feedback": "Чётко, быстро и по делу 👍"
+            },
+            {
+              "text": "Whenever I have some free time, maybe a week or two.",
+              "next": "n4",
+              "score": 1,
+              "feedback": "Слишком расплывчато — бизнесу важен предсказуемый turnaround time."
+            }
+          ]
+        },
+        "n4": {
+          "say": "Super clear and easy to work with. Send over the invoice and let's kick off Monday!",
+          "tr": "Очень понятно и приятно работать. Присылай счёт, и стартуем в понедельник!",
+          "end": true
+        }
+      },
+      "ai": {
+        "enabled": false
+      }
+    }
+  ]
+}

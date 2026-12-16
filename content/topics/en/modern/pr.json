@@ -1,0 +1,297 @@
+{
+  "id": "en.modern.pr",
+  "track": "en",
+  "level": "B2",
+  "title": "Code Review, PR и демо в Slack",
+  "emoji": "💻",
+  "estMinutes": 4,
+  "cheatsheet": [
+    {
+      "term": "nit / nitpick",
+      "tr": "мелкое необязательное замечание в ревью",
+      "ex": "Nit: we could rename this helper to make it clearer."
+    },
+    {
+      "term": "looks good to me (LGTM)",
+      "tr": "выглядит отлично, можно мержить",
+      "ex": "Left one tiny nit, otherwise looks good to me!"
+    },
+    {
+      "term": "blocking issue",
+      "tr": "критичная проблема (блокер для мержа)",
+      "ex": "This auth bug is a blocking issue, so let's fix it before merging."
+    },
+    {
+      "term": "edge case",
+      "tr": "крайний случай / нестандартный сценарий",
+      "ex": "Did we handle the edge case where the user has an empty cart?"
+    },
+    {
+      "term": "quick demo",
+      "tr": "быстрое демо (видео или показ на 1–2 минуты)",
+      "ex": "I recorded a quick demo of the new search filter."
+    },
+    {
+      "term": "to drop a thread",
+      "tr": "закинуть тред в Slack",
+      "ex": "I'll drop a thread in the engineering channel with the rollout plan."
+    },
+    {
+      "term": "follow-up ticket",
+      "tr": "отдельная задача на потом",
+      "ex": "Good catch, let's open a follow-up ticket so we don't block this PR."
+    },
+    {
+      "term": "merge conflict",
+      "tr": "конфликт слияния веток",
+      "ex": "I just rebased on main and resolved the merge conflict."
+    }
+  ],
+  "cards": [
+    {
+      "id": "c1",
+      "type": "choice",
+      "energy": "low",
+      "q": "В ревью написали «Nit: rename this variable». Что это значит?",
+      "options": [
+        "PR точно нельзя мержить без этой правки",
+        "Код сломал сборку в продакшене",
+        "Мелкое пожелание по стилю, не критично"
+      ],
+      "answer": 2,
+      "explain": "<b>nit</b> (от <b>nitpick</b>) = небольшая придирка по стилю. Обычно автор может поправить по желанию или пропустить."
+    },
+    {
+      "id": "c2",
+      "type": "choice",
+      "energy": "low",
+      "q": "Как предложить вынести рефакторинг в отдельную задачу, чтобы не тормозить текущий PR?",
+      "options": [
+        "Let's open a follow-up ticket for that.",
+        "Let's make a next paper after.",
+        "Let's push a future problem ticket."
+      ],
+      "answer": 0,
+      "explain": "<b>open / create a follow-up ticket</b> = завести задачу на доработку, не блокируя текущий релиз."
+    },
+    {
+      "id": "c3",
+      "type": "flash",
+      "energy": "low",
+      "front": "edge case",
+      "back": "крайний случай / редкий нестандартный сценарий"
+    },
+    {
+      "id": "c4",
+      "type": "listen",
+      "energy": "normal",
+      "audio": {
+        "text": "I found one blocking issue with expired tokens, plus two tiny nits. Once that bug is fixed, it looks good to me.",
+        "lang": "en-US",
+        "rate": 0.85
+      },
+      "q": "Что обязательно нужно исправить до мержа?",
+      "options": [
+        "Баг с просроченными токенами",
+        "Переписать весь PR с нуля",
+        "Только поменять названия переменных"
+      ],
+      "answer": 0,
+      "explain": "<b>blocking issue</b> = проблема, без исправления которой PR нельзя вливать."
+    },
+    {
+      "id": "c5",
+      "type": "listen",
+      "energy": "normal",
+      "audio": {
+        "text": "I resolved the merge conflict and dropped a thread in Slack with a quick demo video.",
+        "lang": "en-US",
+        "rate": 0.85
+      },
+      "q": "Что сделал разработчик?",
+      "options": [
+        "Попросил перенести демо на завтра",
+        "Решил конфликт слияния и выложил в Slack тред с коротким демо",
+        "Закрыл PR без слияния"
+      ],
+      "answer": 1,
+      "explain": "<b>resolve the merge conflict</b> = решить конфликт веток; <b>drop a thread</b> = запостить тред в Slack."
+    },
+    {
+      "id": "c6",
+      "type": "build",
+      "energy": "normal",
+      "prompt": "Мы обработали этот крайний случай?",
+      "tokens": [
+        "Did",
+        "we",
+        "handle",
+        "this",
+        "edge",
+        "case?"
+      ],
+      "distractors": [
+        "handled",
+        "border"
+      ],
+      "pattern": "Did we handle + [что]?"
+    },
+    {
+      "id": "c7",
+      "type": "build",
+      "energy": "normal",
+      "prompt": "Давай заведём отдельную задачу на потом.",
+      "tokens": [
+        "Let's",
+        "create",
+        "a",
+        "follow-up",
+        "ticket",
+        "for",
+        "later."
+      ],
+      "distractors": [
+        "following",
+        "after"
+      ],
+      "pattern": "Let's create a follow-up ticket + [для чего]."
+    },
+    {
+      "id": "c8",
+      "type": "speak",
+      "energy": "normal",
+      "text": "I left two small nits, otherwise looks good to me. Ready to merge!",
+      "tr": "Я оставил два мелких замечания, а в остальном всё отлично. Можно мержить!",
+      "lang": "en-US"
+    },
+    {
+      "id": "c9",
+      "type": "build",
+      "energy": "boost",
+      "prompt": "Как только решу конфликт слияния, запишу короткое демо.",
+      "tokens": [
+        "Once",
+        "I",
+        "resolve",
+        "the",
+        "merge",
+        "conflict,",
+        "I'll",
+        "record",
+        "a",
+        "quick",
+        "demo."
+      ],
+      "distractors": [
+        "solve",
+        "fast"
+      ],
+      "pattern": "Once I + [сделаю X], I'll + [сделаю Y]."
+    }
+  ],
+  "scenarios": [
+    {
+      "id": "en.modern.pr.s1",
+      "title": "Ревью PR перед релизом",
+      "emoji": "💻",
+      "userRole": "Ты",
+      "botRole": "Senior Engineer",
+      "voice": "en-US",
+      "start": "n1",
+      "nodes": {
+        "n1": {
+          "say": "Hey, I just reviewed your PR. Nice clean code! Quick question: did you test the edge case where the API times out?",
+          "tr": "Привет, я только что посмотрел твой PR. Чистый код! Быстрый вопрос: ты проверил крайний случай, когда API отвечает с таймаутом?",
+          "choices": [
+            {
+              "text": "Good catch! I missed that edge case. I'll add a fallback and a unit test right now.",
+              "next": "n2a",
+              "score": 2,
+              "feedback": "«Good catch» + сразу конкретное действие — идеальная реакция на ревью 🔥"
+            },
+            {
+              "text": "Not yet, I assumed the API is always fast.",
+              "next": "n2b",
+              "score": 1,
+              "feedback": "Честно, но в продакшене сеть ненадёжна — коллега сейчас пояснит, почему это важно."
+            },
+            {
+              "text": "That never happens, so we don't need to test it.",
+              "next": "n2b",
+              "score": 0,
+              "feedback": "Защитная реакция в ревью тормозит команду. Лучше спокойно обсудить риск."
+            }
+          ]
+        },
+        "n2a": {
+          "say": "Awesome, thanks! Also, I left one nit about refactoring the search helper, though it's not a blocking issue.",
+          "tr": "Супер, спасибо! Ещё я оставил мелкое замечание по рефакторингу хелпера поиска, но это не блокер.",
+          "choices": [
+            {
+              "text": "Makes sense! Let's open a follow-up ticket so we can ship this fix today.",
+              "next": "n3",
+              "score": 2,
+              "feedback": "Отлично держишь фокус PR и не раздуваешь правки 👍"
+            },
+            {
+              "text": "Okay, I'll rewrite the entire search module inside this PR.",
+              "next": "n3",
+              "score": 1,
+              "feedback": "Не стоит мешать большой рефакторинг в срочный PR — лучше follow-up ticket."
+            }
+          ]
+        },
+        "n2b": {
+          "say": "Timeouts happen a lot on mobile networks, so that's a blocking issue for this release. Can we add a quick fallback?",
+          "tr": "В мобильных сетях таймауты бывают часто, так что для релиза это блокер. Сможем добавить быстрый fallback?",
+          "choices": [
+            {
+              "text": "Totally fair. I'll handle that edge case now and push an update in twenty minutes.",
+              "next": "n3",
+              "score": 2,
+              "feedback": "Спокойно принял аргумент и назвал понятный срок 💪"
+            },
+            {
+              "text": "Fine, I guess I'll look at it sometime next week.",
+              "next": "n3",
+              "score": 0,
+              "feedback": "Если это blocking issue для релиза, откладывать на следующую неделю нельзя."
+            }
+          ]
+        },
+        "n3": {
+          "say": "Great! Once you resolve the merge conflict with main, it looks good to me. How should we share the update with the team?",
+          "tr": "Отлично! Как только решишь конфликт слияния с main, с моей стороны LGTM. Как расскажем команде об обновлении?",
+          "choices": [
+            {
+              "text": "I'll record a quick demo and drop a thread in the product channel.",
+              "next": "n4",
+              "score": 2,
+              "feedback": "Короткое демо + тред в Slack — идеально для удалённой команды 🔥"
+            },
+            {
+              "text": "Right after CI turns green, I'll merge it and drop a thread with before-and-after screenshots.",
+              "next": "n4",
+              "score": 2,
+              "feedback": "Чётко, наглядно и асинхронно 👍"
+            },
+            {
+              "text": "I'll just merge it quietly without telling anyone.",
+              "next": "n4",
+              "score": 1,
+              "feedback": "Видимость работы важна: короткий пост в Slack сэкономит всем вопросы."
+            }
+          ]
+        },
+        "n4": {
+          "say": "Love it! Ping me when the thread is up and I'll leave a reaction.",
+          "tr": "Класс! Пингани меня, когда выложишь тред, я поставлю реакцию.",
+          "end": true
+        }
+      },
+      "ai": {
+        "enabled": false
+      }
+    }
+  ]
+}

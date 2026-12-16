@@ -1,0 +1,297 @@
+{
+  "id": "en.modern.networking",
+  "track": "en",
+  "level": "B1",
+  "title": "Митапы, конференции и LinkedIn",
+  "emoji": "🤝",
+  "estMinutes": 4,
+  "cheatsheet": [
+    {
+      "term": "What brings you here?",
+      "tr": "что привело тебя сюда?",
+      "ex": "Hey! Great talk, right? What brings you here today?"
+    },
+    {
+      "term": "to grab a coffee",
+      "tr": "пересечься на кофе",
+      "ex": "Are you free to grab a coffee after the next session?"
+    },
+    {
+      "term": "to stay in touch",
+      "tr": "оставаться на связи",
+      "ex": "It was awesome meeting you, let's stay in touch!"
+    },
+    {
+      "term": "to reach out on LinkedIn",
+      "tr": "написать / добавиться в LinkedIn",
+      "ex": "Feel free to reach out on LinkedIn anytime."
+    },
+    {
+      "term": "side project",
+      "tr": "пет-проект (проект в свободное время)",
+      "ex": "I'm building an AI language app as a side project."
+    },
+    {
+      "term": "warm intro",
+      "tr": "тёплое знакомство (через общего контакта)",
+      "ex": "She offered to make a warm intro to their design lead."
+    },
+    {
+      "term": "to bounce ideas off",
+      "tr": "покрутить и обсудить идеи вместе",
+      "ex": "I'd love to bounce a few product ideas off you sometime."
+    },
+    {
+      "term": "to pick your brain",
+      "tr": "посоветоваться / задать пару экспертных вопросов",
+      "ex": "Could I pick your brain about remote hiring over coffee?"
+    }
+  ],
+  "cards": [
+    {
+      "id": "c1",
+      "type": "choice",
+      "energy": "low",
+      "q": "Что означает «Can I pick your brain about this?»?",
+      "options": [
+        "Можно я проверю твой код на ошибки?",
+        "Можно с тобой посоветоваться как с экспертом?",
+        "Можно я поспорю с твоим мнением?"
+      ],
+      "answer": 1,
+      "explain": "<b>pick someone's brain</b> = задать пару вопросов человеку, который хорошо разбирается в теме."
+    },
+    {
+      "id": "c2",
+      "type": "choice",
+      "energy": "low",
+      "q": "Как легко и естественно начать разговор на митапе?",
+      "options": [
+        "Why did you come to this room?",
+        "Tell me your job title right now.",
+        "Hey! What brings you here today?"
+      ],
+      "answer": 2,
+      "explain": "<b>What brings you here?</b> — самый естественный и дружелюбный вопрос на любом мероприятии."
+    },
+    {
+      "id": "c3",
+      "type": "flash",
+      "energy": "low",
+      "front": "warm intro",
+      "back": "тёплое знакомство (через общего знакомого)"
+    },
+    {
+      "id": "c4",
+      "type": "listen",
+      "energy": "normal",
+      "audio": {
+        "text": "I loved hearing about your side project. Let's stay in touch and grab a coffee next week.",
+        "lang": "en-US",
+        "rate": 0.85
+      },
+      "q": "Что предлагает собеседник?",
+      "options": [
+        "Оставаться на связи и выпить кофе на следующей неделе",
+        "Купить пет-проект прямо сейчас",
+        "Уволиться и работать вместе с завтрашнего дня"
+      ],
+      "answer": 0,
+      "explain": "<b>grab a coffee</b> = коротко встретиться на кофе; <b>stay in touch</b> = оставаться на связи."
+    },
+    {
+      "id": "c5",
+      "type": "listen",
+      "energy": "normal",
+      "audio": {
+        "text": "Reach out on LinkedIn tomorrow, and I'll make a warm intro to my friend on the hiring team.",
+        "lang": "en-US",
+        "rate": 0.85
+      },
+      "q": "Чем готов помочь новый знакомый?",
+      "options": [
+        "Отредактировать резюме за деньги",
+        "Познакомить со своим другом из команды найма после сообщения в LinkedIn",
+        "Подарить билет на следующую конференцию"
+      ],
+      "answer": 1,
+      "explain": "<b>reach out on LinkedIn</b> = написать в LinkedIn; <b>make a warm intro</b> = представить общему контакту."
+    },
+    {
+      "id": "c6",
+      "type": "build",
+      "energy": "normal",
+      "prompt": "Давай оставаться на связи в LinkedIn!",
+      "tokens": [
+        "Let's",
+        "stay",
+        "in",
+        "touch",
+        "on",
+        "LinkedIn!"
+      ],
+      "distractors": [
+        "keep",
+        "at"
+      ],
+      "pattern": "Let's stay in touch + [где]."
+    },
+    {
+      "id": "c7",
+      "type": "build",
+      "energy": "normal",
+      "prompt": "Хочешь сходить за кофе после доклада?",
+      "tokens": [
+        "Want",
+        "to",
+        "grab",
+        "a",
+        "coffee",
+        "after",
+        "the",
+        "talk?"
+      ],
+      "distractors": [
+        "take",
+        "drinks"
+      ],
+      "pattern": "Want to grab a coffee + [когда]?"
+    },
+    {
+      "id": "c8",
+      "type": "speak",
+      "energy": "normal",
+      "text": "I'd love to bounce a few ideas off you if you're free to grab a coffee this week.",
+      "tr": "Я бы с радостью покрутил с тобой пару идей, если ты свободен пересечься на кофе на этой неделе.",
+      "lang": "en-US"
+    },
+    {
+      "id": "c9",
+      "type": "build",
+      "energy": "boost",
+      "prompt": "Напиши мне в LinkedIn, и я сделаю тёплое знакомство.",
+      "tokens": [
+        "Reach",
+        "out",
+        "on",
+        "LinkedIn,",
+        "and",
+        "I'll",
+        "make",
+        "a",
+        "warm",
+        "intro."
+      ],
+      "distractors": [
+        "write",
+        "hot"
+      ],
+      "pattern": "Reach out on LinkedIn, and I'll + [действие]."
+    }
+  ],
+  "scenarios": [
+    {
+      "id": "en.modern.networking.s1",
+      "title": "Кофе-брейк на IT-митапе",
+      "emoji": "🤝",
+      "userRole": "Ты",
+      "botRole": "Conference Attendee",
+      "voice": "en-US",
+      "start": "n1",
+      "nodes": {
+        "n1": {
+          "say": "Hey! That AI demo was pretty cool. What brings you here today?",
+          "tr": "Привет! Демо с ИИ было классным. Что привело тебя сюда сегодня?",
+          "choices": [
+            {
+              "text": "Right? I'm a developer building a side project in edtech, and I wanted to meet other builders.",
+              "next": "n2a",
+              "score": 2,
+              "feedback": "Сразу дал интересный крючок для разговора — легко продолжить 🔥"
+            },
+            {
+              "text": "Just free snacks and looking around.",
+              "next": "n2b",
+              "score": 1,
+              "feedback": "С юмором, но пока не ясно, чем ты занимаешься."
+            },
+            {
+              "text": "Nothing special.",
+              "next": "n2b",
+              "score": 0,
+              "feedback": "Слишком закрытый ответ — собеседнику тяжело подхватить диалог."
+            }
+          ]
+        },
+        "n2a": {
+          "say": "Oh nice, edtech! I actually used to lead product at a language startup. What are you building?",
+          "tr": "О, здорово, edtech! Я раньше руководил продуктом в языковом стартапе. Что ты делаешь?",
+          "choices": [
+            {
+              "text": "Short micro-lessons for busy adults. I'd love to pick your brain about onboarding if you have a minute!",
+              "next": "n3",
+              "score": 2,
+              "feedback": "Отличное попадание: коротко про проект + уважительный интерес к опыту 👍"
+            },
+            {
+              "text": "Just an app. Anyway, nice to meet you.",
+              "next": "n3",
+              "score": 1,
+              "feedback": "Не сворачивай так быстро! У собеседника ровно тот опыт, который тебе полезен."
+            }
+          ]
+        },
+        "n2b": {
+          "say": "Haha, fair enough! Are you working on anything fun lately, or exploring new roles?",
+          "tr": "Ха-ха, понимаю! Работаешь сейчас над чем-то интересным или присматриваешь новые роли?",
+          "choices": [
+            {
+              "text": "I'm actually building a small side project on weekends, and I'd love to bounce ideas off people in the space.",
+              "next": "n3",
+              "score": 2,
+              "feedback": "Здорово оживил разговор и показал открытость 💪"
+            },
+            {
+              "text": "Not really, I just want to go home.",
+              "next": "n3",
+              "score": 0,
+              "feedback": "Если устал, лучше вежливо попрощаться: «It was nice meeting you!»."
+            }
+          ]
+        },
+        "n3": {
+          "say": "That sounds awesome! My friend runs a tiny founder group here, and I could make a warm intro. How should we connect?",
+          "tr": "Звучит круто! Мой друг ведёт здесь небольшое сообщество основателей, могу сделать тёплое знакомство. Как нам связаться?",
+          "choices": [
+            {
+              "text": "That would be amazing! Let's stay in touch. I'll reach out on LinkedIn tonight, and maybe we can grab a coffee next week.",
+              "next": "n4",
+              "score": 2,
+              "feedback": "Благодарность + конкретный следующий шаг = идеальный нетворкинг 🔥"
+            },
+            {
+              "text": "I'd really appreciate a warm intro! Let me scan your LinkedIn QR so we can stay in touch.",
+              "next": "n4",
+              "score": 2,
+              "feedback": "Быстро и современно — контакт сразу сохранится 👍"
+            },
+            {
+              "text": "Sure, maybe I'll find you online later.",
+              "next": "n4",
+              "score": 1,
+              "feedback": "«Когда-нибудь найду» часто теряется — лучше обменяться LinkedIn сразу."
+            }
+          ]
+        },
+        "n4": {
+          "say": "Here's my LinkedIn! Really nice meeting you, talk soon!",
+          "tr": "Вот мой LinkedIn! Очень приятно познакомиться, до связи!",
+          "end": true
+        }
+      },
+      "ai": {
+        "enabled": false
+      }
+    }
+  ]
+}

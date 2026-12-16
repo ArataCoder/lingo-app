@@ -1,4 +1,4 @@
-/* Lingo Brain v7.0 mascot (start / error / win / tired / focus) + 1-step onboarding.
+/* Lingo Brain v9.0 mascot (start / error / win / tired / focus / vip) + 1-step onboarding.
    Loaded after js/shell.js and js/mascot-img.js. Styles live in css/app.css. */
 (function () {
   "use strict";
@@ -9,14 +9,15 @@
   function trk(ev, p) { try { if (window.lbTrack) window.lbTrack(ev, p || {}); } catch (e) {} }
   function E(tag, cls, html) { var e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; }
 
-  // ---------- 1. Маскот (5 поз: start / error / win / tired / focus) ----------
-  var HV = "2", HI = {};
+  // ---------- 1. Маскот (6 поз: start / error / win / tired / focus / vip) ----------
+  var HV = "3", HI = {};
   var POSE = {
     start: { fb: "🧠", cls: "st", lines: ["Поехали! Пара минут — и готово.", "Одна карточка за раз. Я рядом.", "Начинаем с лёгкого, не спеши."] },
     error: { fb: "🧠", cls: "err", lines: ["Почти! Давай закрепим эти карточки.", "Ошибки — это и есть учёба. Ещё разок!", "Ничего, сейчас запомнится 🌱"] },
     win:   { fb: "🏆", cls: "win", lines: ["Красава! Мозг прокачан.", "Вот это да! XP засчитаны.", "Супер! Так и запоминается."] },
     tired: { fb: "☕", cls: "tired", lines: ["Нет сил? Норм. 3 лёгкие карточки — и серия цела.", "Медленно и с кофе. Минута — и свободен.", "Сегодня без подвигов. Просто тапай."] },
-    focus: { fb: "⚡", cls: "focus", lines: ["Гиперфокус включён! Все карточки и XP ×1.5.", "Наушники на месте — разбираем всю тему целиком!", "Полный заряд! Прокачаем мозг на максимум."] }
+    focus: { fb: "⚡", cls: "focus", lines: ["Гиперфокус включён! Все карточки и XP ×1.5.", "Наушники на месте — разбираем всю тему целиком!", "Полный заряд! Прокачаем мозг на максимум."] },
+    vip:   { fb: "👑", cls: "vip", lines: ["Lingo Plus активен — все 94 темы открыты!", "Щит серии готов, мозг в потоке ✨", "С тобой проект растёт. Поехали!"] }
   };
   var okImg = {};
   function hiUrl(pose) { return "assets/mascot/hd/" + pose + ".webp?v=" + HV; }
@@ -36,7 +37,7 @@
     if (okImg[pose] !== false) {
       var img = new Image(); img.alt = ""; img.decoding = "async"; img.width = 120; img.height = 120;
       img.src = HI[pose] === true ? hiUrl(pose) : ((window.LB_MASCOT || {})[pose] || hiUrl(pose));
-      if (HI[pose] !== true) preloadHi(pose, function (ok) { if (ok) img.src = hiUrl(pose); });
+      if (HI[pose] !== true) preloadHi(pose, function (ok) { if (ok && img.getAttribute("src") !== hiUrl(pose)) img.src = hiUrl(pose); });
       img.onload = function () { okImg[pose] = true; };
       img.onerror = function () { okImg[pose] = false; pic.innerHTML = '<span class="fb">' + p.fb + "</span>"; };
       pic.appendChild(img);
@@ -45,13 +46,13 @@
     w.appendChild(pic); w.appendChild(say);
     return w;
   }
-  ["start", "error", "win", "tired", "focus"].forEach(function (k) {
+  ["start", "error", "win", "tired", "focus", "vip"].forEach(function (k) {
     var i = new Image();
     i.onload = function () { okImg[k] = true; };
     i.onerror = function () { okImg[k] = false; };
     i.src = (window.LB_MASCOT || {})[k] || hiUrl(k);
   });
-  function warmHi() { ["start", "error", "win", "tired", "focus"].forEach(function (k) { preloadHi(k); }); }
+  function warmHi() { ["start", "error", "win", "tired", "focus", "vip"].forEach(function (k) { preloadHi(k); }); }
   if (document.readyState === "complete") setTimeout(warmHi, 1200); else window.addEventListener("load", function () { setTimeout(warmHi, 1200); });
 
   function plural(n, a, b, c) { n = Math.abs(n) % 100; var m = n % 10; if (n > 10 && n < 20) return c; if (m > 1 && m < 5) return b; if (m === 1) return a; return c; }

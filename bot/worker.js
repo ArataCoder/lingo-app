@@ -7,7 +7,7 @@
 // Binding D1 (имя DB): база lingo-brain-db
 // Настройка одним кликом: открой https://<твой-воркер>.workers.dev/setup?key=<SETUP_KEY>
 
-const WORKER_VERSION = "v7.0";
+const WORKER_VERSION = "v9.0";
 const APP_URL = "https://lingo-brain-app.lingobrain.workers.dev/";
 const APP_URL_FALLBACK = "https://aratacoder.github.io/lingo-app/";
 const BOT_USERNAME = "LingoBrainBOT";
@@ -22,7 +22,7 @@ const EVENTS = [
   "mistake_review"
 ];
 const TRACK_NAME = { es: "🇪🇸 Испанский", en: "🇬🇧 Английский" };
-const VALID_FRAMES = ["default", "fire", "emerald", "neon", "gold"];
+const VALID_FRAMES = ["default", "fire", "emerald", "neon", "gold", "aurora", "founder"];
 const NL = String.fromCharCode(10);
 const FEEDBACK_MARK = "📝 Отзыв";
 const SEC_HEADERS = { "X-Content-Type-Options": "nosniff" };
@@ -34,9 +34,31 @@ const PREMIUM = {
   stars: 150,
   period: 2592000,
   title: "Lingo Brain Плюс",
-  description: "Поддержка проекта ⭐ Золотая рамка и значок «⭐» в рейтинге друзей, эксклюзивные темы для Карточки игрока и тёплая благодарность от автора. Все 80 тем обучения всегда бесплатны! Подписка на 30 дней."
+  description: "Lingo Plus ⭐ Мгновенный доступ ко всем 94 темам в любом порядке + бесплатные заморозки серии + коллекционные рамки Nano Banana, VIP-маскот и стили карточки игрока. Все 94 темы бесплатны в СДВГ-порядке шаг за шагом!"
 };
-const SUPPORT_TIERS = [50, 150, 500];
+const SUPPORT_TIERS = [75, 150, 350];
+const LEGACY_SUPPORT_TIERS = [50, 500];
+const TIER_META = {
+  75: {
+    id: "coffee",
+    label: "Кофе автору",
+    title: "Кофе автору · Lingo Brain (75 ⭐)",
+    description: "Спасибо автору + золотая рамка Nano Banana и титул «Меценат» навсегда 💛"
+  },
+  150: {
+    id: "plus",
+    label: "Lingo Plus Навсегда",
+    title: "Lingo Plus Навсегда (150 ⭐)",
+    description: "Все 94 темы открыты сразу без ожидания + бесплатные заморозки серии + рамки Золото и Аврора + 6 стилей карточки с маскотом навсегда ⭐"
+  },
+  350: {
+    id: "founder",
+    label: "Основатель Lingo",
+    title: "Основатель Lingo Brain (350 ⭐)",
+    description: "Всё из Lingo Plus + легендарная рамка «Основатель», эксклюзивный титул «Основатель» и вечный статус в рейтинге друзей 👑"
+  }
+};
+const TIER_RANK = { free: 0, coffee: 1, plus: 2, founder: 3 };
 const WEBHOOK_UPDATES = ["message", "pre_checkout_query", "callback_query"];
 const BOT_URL = "https://lingo-brain-bot.lingobrain.workers.dev";
 
@@ -84,22 +106,24 @@ const BOT = {
     { command: "start", description: "🚀 Начать" },
     { command: "app", description: "📱 Открыть приложение" },
     { command: "streak", description: "🔥 Моя серия и прогресс" },
+    { command: "plus", description: "⭐ Lingo Plus и поддержка" },
     { command: "remind", description: "⏰ Напоминания" },
     { command: "help", description: "❓ Как это работает" },
     { command: "feedback", description: "📝 Написать отзыв" },
     { command: "paysupport", description: "⭐ Вопросы по оплате" }
   ],
   description: [
-    "🧠 Lingo Brain: языки для СДВГ-мозга.",
+    "🧠 Lingo Brain: языки для СДВГ-мозга · 94 темы.",
     "",
     "🇪🇸 Испанский с нуля до A2/B1",
-    "🇬🇧 Английский B1 → C1: разговор, собеседования, бизнес",
+    "🇬🇧 Английский B1 → C1: разговор, работа, бизнес",
     "",
-    "⏱ Раунды по 2 минуты (или 45 секунд, когда нет сил)",
-    "🎙 Говоришь вслух и проживаешь сценарии: полиция, аренда, собеседование",
-    "🧊 Пропустил день? Серия замораживается, без чувства вины",
+    "⏱ Раунды по 2 минуты (или 45 сек, когда нет сил)",
+    "🎙 Говоришь вслух и проживаешь реальные сценарии",
+    "🧊 Заморозка серии без чувства вины",
     "",
-    "Бесплатно. Жми «Начать» 👇"
+    "Все 94 темы бесплатны по порядку. Lingo Plus открывает все темы сразу, бесплатные заморозки и косметику Nano Banana ⭐",
+    "Жми «Начать» 👇"
   ].join(NL),
   shortDescription: "Испанский и английский для СДВГ-мозга: раунды по 2 минуты, говоришь вслух, без зубрёжки 🧠"
 };
@@ -129,7 +153,7 @@ const TEXT = {
     "🎁 Surprise Box: случайный вопрос или мем",
     "🎙 Говори вслух, так мозг запоминает быстрее",
     "",
-    "/app приложение · /streak серия · /remind напоминания · /feedback отзыв"
+    "/app приложение · /streak серия · /plus Lingo Plus · /remind напоминания · /feedback отзыв"
   ].join(NL),
   app: "Поехали! Одна кнопка, и ты в деле 👇",
   feedbackAsk: FEEDBACK_MARK + ": что улучшить или что сломалось? Ответь на это сообщение 👇",
@@ -137,8 +161,11 @@ const TEXT = {
   paysupport: [
     "<b>Вопросы по оплате</b> ⭐",
     "",
-    "Все 80 тем в Lingo Brain 100% бесплатны.",
-    "Разовая поддержка звёздами Telegram (50 / 150 / 500 ⭐) открывает VIP-рамку, титул «Меценат» и все стили карточки игрока навсегда — без автосписаний.",
+    "Все 94 темы в Lingo Brain можно пройти бесплатно в СДВГ-порядке шаг за шагом.",
+    "Разовая покупка звёздами Telegram (75 / 150 / 350 ⭐) — навсегда, без автосписаний:",
+    "• <b>75 ⭐ Кофе автору</b> — золотая рамка Nano Banana и титул «Меценат».",
+    "• <b>150 ⭐ Lingo Plus</b> — все 94 темы сразу в любом порядке, бесплатные заморозки серии, рамки Золото и Аврора + 6 стилей карточки с маскотом.",
+    "• <b>350 ⭐ Основатель</b> — всё из Lingo Plus + легендарная рамка и титул «Основатель» в рейтинге друзей.",
     "Если подключена ежемесячная подписка, отменить её можно в: Настройки Telegram → Мои звёзды → Lingo Brain.",
     "",
     "Если что-то пошло не так с оплатой или нужен возврат — напиши /feedback, разберёмся лично."
@@ -222,7 +249,7 @@ async function ensureSchema(env) {
       env.DB.prepare("CREATE TABLE IF NOT EXISTS friends (a INTEGER, b INTEGER, ts INTEGER, PRIMARY KEY (a, b))"),
       env.DB.prepare("CREATE TABLE IF NOT EXISTS cards (id TEXT PRIMARY KEY, user_id INTEGER, data TEXT, ts INTEGER)"),
       env.DB.prepare("CREATE TABLE IF NOT EXISTS meta (k TEXT PRIMARY KEY, v TEXT)"),
-      env.DB.prepare("CREATE TABLE IF NOT EXISTS subs (user_id INTEGER PRIMARY KEY, until INTEGER, charge_id TEXT, updated INTEGER)"),
+      env.DB.prepare("CREATE TABLE IF NOT EXISTS subs (user_id INTEGER PRIMARY KEY, until INTEGER, charge_id TEXT, updated INTEGER, tier TEXT)"),
       env.DB.prepare("CREATE TABLE IF NOT EXISTS payments (charge_id TEXT PRIMARY KEY, user_id INTEGER, amount INTEGER, payload TEXT, until INTEGER, recurring INTEGER, refunded INTEGER DEFAULT 0, ts INTEGER)"),
       env.DB.prepare("CREATE TABLE IF NOT EXISTS remind (user_id INTEGER PRIMARY KEY, enabled INTEGER DEFAULT 1, hour INTEGER, tz INTEGER, last_sent TEXT, last_round INTEGER, blocked INTEGER DEFAULT 0)"),
       env.DB.prepare("CREATE TABLE IF NOT EXISTS app_logs (id INTEGER PRIMARY KEY AUTOINCREMENT, ts INTEGER, kind TEXT, tg_id INTEGER, message TEXT, source TEXT, lineno INTEGER, build TEXT)")
@@ -230,6 +257,7 @@ async function ensureSchema(env) {
     try { await env.DB.prepare("ALTER TABLE payments ADD COLUMN refunded INTEGER DEFAULT 0").run(); } catch (e) {}
     try { await env.DB.prepare("ALTER TABLE players ADD COLUMN frame TEXT").run(); } catch (e) {}
     try { await env.DB.prepare("ALTER TABLE players ADD COLUMN title TEXT").run(); } catch (e) {}
+    try { await env.DB.prepare("ALTER TABLE subs ADD COLUMN tier TEXT").run(); } catch (e) {}
     schemaReady = true;
   } catch (e) {
     console.log("d1 schema error", e && e.message);
@@ -421,21 +449,36 @@ function parseRef(v) {
   return /^[0-9]{3,15}$/.test(d) ? Number(d) : 0;
 }
 
+function parseTopicParam(v) {
+  const s = String(v || "").trim();
+  if (!s.startsWith("topic_")) return null;
+  const id = s.slice(6);
+  if (!id || id.length > 48) return null;
+  return /^[a-z]{2}\.[a-z0-9_]+\.[a-z0-9_]+$/.test(id) ? id : null;
+}
+
 async function ensurePlayer(env, u) {
   await dbRun(env, "INSERT OR IGNORE INTO players (id, name, username, xp, week_key, week_base, streak, learned, rounds, updated) VALUES (?1, ?2, ?3, 0, NULL, 0, 0, 0, 0, ?4)",
     [u.id, cleanName(u), u.username || null, now()]);
 }
 
-function sanitizeCosmetics(st, isVip) {
+function sanitizeCosmetics(st, prem) {
+  const active = typeof prem === "boolean" ? prem : !!(prem && prem.active);
+  const tier = typeof prem === "boolean" ? (prem ? "plus" : "free") : (active ? ((prem && prem.tier) || "plus") : "free");
+  const hasPlus = active && (tier === "plus" || tier === "founder");
+  const isFounder = active && tier === "founder";
   let frame = typeof st.frame === "string" ? st.frame.trim().slice(0, 24) : null;
   if (frame && VALID_FRAMES.indexOf(frame) < 0) frame = null;
-  if (frame === "gold" && !isVip) frame = null;
+  if (frame === "gold" && !active) frame = null;
+  if (frame === "aurora" && !hasPlus) frame = null;
+  if (frame === "founder" && !isFounder) frame = null;
   let title = typeof st.title === "string" && st.title.trim() ? st.title.trim().slice(0, 40) : null;
-  if (title && /меценат|vip/i.test(title) && !isVip) title = null;
+  if (title && /основатель|founder/i.test(title) && !isFounder) title = null;
+  if (title && /меценат|vip|plus/i.test(title) && !active) title = null;
   return { frame, title };
 }
 
-async function upsertPlayer(env, u, st, isVip) {
+async function upsertPlayer(env, u, st, prem) {
   const wk = weekKey();
   const old = await dbFirst(env, "SELECT xp, week_key, week_base, rounds, learned FROM players WHERE id = ?1", [u.id]);
   let xp = clampInt(st.xp, 100000000);
@@ -452,7 +495,7 @@ async function upsertPlayer(env, u, st, isVip) {
   else if (old.week_key !== wk) base = old.xp || 0;
   else base = old.week_base || 0;
   if (base > xp) base = xp;
-  const cos = sanitizeCosmetics(st, !!isVip);
+  const cos = sanitizeCosmetics(st, prem);
   await dbRun(env,
     "INSERT INTO players (id, name, username, xp, week_key, week_base, streak, learned, rounds, updated, frame, title) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12) " +
     "ON CONFLICT(id) DO UPDATE SET name = excluded.name, username = excluded.username, xp = excluded.xp, week_key = excluded.week_key, " +
@@ -483,15 +526,21 @@ async function link(env, a, b) {
 async function listFriends(env, id) {
   const wk = weekKey(), t = now();
   try {
-    const r = await env.DB.prepare("SELECT p.id, p.name, p.xp, p.week_key, p.week_base, p.streak, p.learned, p.rounds, p.updated, p.frame, p.title, s.until FROM players p LEFT JOIN subs s ON s.user_id = p.id WHERE p.id = ?1 OR p.id IN (SELECT b FROM friends WHERE a = ?1) LIMIT 201").bind(id).all();
-    const rows = ((r && r.results) || []).map((p) => ({
-      id: p.id, name: p.name || "Игрок", xp: p.xp || 0,
-      week: p.week_key === wk ? Math.max(0, (p.xp || 0) - (p.week_base || 0)) : 0,
-      streak: p.streak || 0, learned: p.learned || 0, rounds: p.rounds || 0, me: p.id === id, seen: p.updated || 0,
-      plus: (p.until || 0) > t,
-      frame: p.frame || null,
-      title: p.title || null
-    }));
+    const r = await env.DB.prepare("SELECT p.id, p.name, p.xp, p.week_key, p.week_base, p.streak, p.learned, p.rounds, p.updated, p.frame, p.title, s.until, s.tier FROM players p LEFT JOIN subs s ON s.user_id = p.id WHERE p.id = ?1 OR p.id IN (SELECT b FROM friends WHERE a = ?1) LIMIT 201").bind(id).all();
+    const rows = ((r && r.results) || []).map((p) => {
+      const active = (p.until || 0) > t;
+      const tier = active ? (p.tier || "plus") : "free";
+      const cos = sanitizeCosmetics({ frame: p.frame, title: p.title }, { active, tier });
+      return {
+        id: p.id, name: p.name || "Игрок", xp: p.xp || 0,
+        week: p.week_key === wk ? Math.max(0, (p.xp || 0) - (p.week_base || 0)) : 0,
+        streak: p.streak || 0, learned: p.learned || 0, rounds: p.rounds || 0, me: p.id === id, seen: p.updated || 0,
+        plus: active,
+        tier: tier,
+        frame: cos.frame,
+        title: cos.title
+      };
+    });
     rows.sort((a, b) => (b.week - a.week) || (b.xp - a.xp));
     return rows;
   } catch (e) {
@@ -535,7 +584,7 @@ async function onSync(request, env) {
   if (!user) { await noteMeta(env, "last_sync_err", { t: now(), e: "auth", d: await diagInit(body && body.initData, env) }); return json({ ok: false, error: "auth" }, 401); }
   if (!(await ensureSchema(env))) return json({ ok: false, error: "db" }, 503);
   const prem = await premiumState(env, user.id);
-  if (body.stats && typeof body.stats === "object") await upsertPlayer(env, user, body.stats, prem.active);
+  if (body.stats && typeof body.stats === "object") await upsertPlayer(env, user, body.stats, prem);
   else await ensurePlayer(env, user);
   const tz = typeof body.tz === "number" ? body.tz : NaN;
   if (Number.isFinite(tz) && Math.abs(tz) <= 14 * 60) {
@@ -570,28 +619,58 @@ async function onSync(request, env) {
 }
 
 // ---------- Premium & Support (Telegram Stars) ----------
-async function premiumState(env, userId) {
-  const row = await dbFirst(env, "SELECT until FROM subs WHERE user_id = ?1", [userId]);
-  const until = (row && row.until) || 0;
-  return { enabled: PREMIUM.enabled, active: until > now(), until: until, stars: PREMIUM.stars, tiers: SUPPORT_TIERS };
+function tierRank(t) {
+  return Object.prototype.hasOwnProperty.call(TIER_RANK, t) ? TIER_RANK[t] : 0;
 }
 
-// POST /api/invoice {initData, tier?: 50|150|500} -> {ok, url}: link for Telegram.WebApp.openInvoice
+function tierFromAmount(amount, isRecurring) {
+  const a = Number(amount) || 0;
+  if (a >= 350) return "founder";
+  if (a >= 150 || isRecurring) return "plus";
+  return "coffee";
+}
+
+async function premiumState(env, userId) {
+  const row = await dbFirst(env, "SELECT until, tier FROM subs WHERE user_id = ?1", [userId]);
+  const until = (row && row.until) || 0;
+  const active = until > now();
+  const tier = active ? ((row && row.tier) || "plus") : "free";
+  const hasPlus = active && (tier === "plus" || tier === "founder");
+  return {
+    enabled: PREMIUM.enabled,
+    active,
+    until,
+    stars: PREMIUM.stars,
+    tiers: SUPPORT_TIERS,
+    tier,
+    perks: {
+      unlockAll: hasPlus,
+      freeFreezes: hasPlus,
+      allCosmetics: active,
+      founder: active && tier === "founder"
+    }
+  };
+}
+
+// POST /api/invoice {initData, tier?: 75|150|350} -> {ok, url}: link for Telegram.WebApp.openInvoice
 async function onInvoice(request, env) {
   let body;
   try { const raw = await request.text(); if (raw.length > 8192) return json({ ok: false, error: "too big" }, 413); body = JSON.parse(raw); }
   catch (e) { return json({ ok: false, error: "bad json" }, 400); }
-  const tier = body && SUPPORT_TIERS.indexOf(Number(body.tier)) >= 0 ? Number(body.tier) : 0;
+  const hasTier = body && body.tier != null && body.tier !== "";
+  const tier = hasTier && SUPPORT_TIERS.indexOf(Number(body.tier)) >= 0 ? Number(body.tier) : 0;
+  if (hasTier && !tier) return json({ ok: false, error: "invalid_tier" }, 400);
   if (!tier && !PREMIUM.enabled) return json({ ok: false, error: "disabled" }, 404);
   const user = await verifyInitData(body && body.initData, env);
   if (!user) return json({ ok: false, error: "auth" }, 401);
-  const req = tier ? {
-    title: "Поддержка Lingo Brain (" + tier + " ⭐)",
-    description: "Разовый донат на развитие бесплатного приложения + VIP-рамка, титул «Меценат» и все стили карточки навсегда 💛",
+  const meta = tier ? TIER_META[tier] : null;
+  const req = meta ? {
+    title: meta.title,
+    description: meta.description,
     payload: "support:" + user.id + ":" + tier,
     provider_token: "",
     currency: "XTR",
-    prices: [{ label: "Поддержка Lingo Brain", amount: tier }]
+    prices: [{ label: meta.label, amount: tier }]
   } : {
     title: PREMIUM.title,
     description: PREMIUM.description,
@@ -609,7 +688,10 @@ async function onInvoice(request, env) {
 // Telegram waits ~10 s for this answer, otherwise the payment fails.
 async function onPreCheckout(q, env) {
   const p = String(q.invoice_payload || ""), uid = q.from && q.from.id;
-  const isSup = /^support:[0-9]+:(50|150|500)$/.test(p) && p === "support:" + uid + ":" + q.total_amount;
+  const allowedTiers = SUPPORT_TIERS.concat(LEGACY_SUPPORT_TIERS);
+  const supM = /^support:([0-9]+):([0-9]+)$/.exec(p);
+  const supAmt = supM ? Number(supM[2]) : 0;
+  const isSup = !!supM && Number(supM[1]) === uid && allowedTiers.indexOf(supAmt) >= 0 && q.total_amount === supAmt;
   const isPrem = PREMIUM.enabled && q.total_amount === PREMIUM.stars && p === "premium:" + uid;
   const good = q.currency === "XTR" && (isSup || isPrem);
   if (!good) {
@@ -645,20 +727,35 @@ async function onPayment(m, env) {
       console.error("[STARS_PAYMENT_DUP] duplicate charge_id skipped", { uid, chId });
       return; // duplicate webhook delivery: do not extend subscription or re-send thanks
     }
-    const old = await env.DB.prepare("SELECT until FROM subs WHERE user_id = ?1").bind(uid).first();
-    const base = Math.max(now(), (old && old.until) || 0);
+    const old = await env.DB.prepare("SELECT until, tier FROM subs WHERE user_id = ?1").bind(uid).first();
+    const t = now();
+    const base = Math.max(t, (old && old.until) || 0);
     const isSup = String(sp.invoice_payload || "").startsWith("support:");
-    const until = isSup ? (now() + 100 * 365 * 86400) : (Number(sp.subscription_expiration_date) || base + PREMIUM.period);
+    const until = isSup ? (t + 100 * 365 * 86400) : (Number(sp.subscription_expiration_date) || base + PREMIUM.period);
+    const amount = Number(sp.total_amount) || 0;
+    const paidTier = tierFromAmount(amount, !!sp.is_recurring);
+    const oldTier = (old && old.until > t) ? (old.tier || "plus") : "free";
+    const nextTier = tierRank(paidTier) >= tierRank(oldTier) ? paidTier : oldTier;
     // Every payment is kept (charge id is needed for refunds and for editUserStarSubscription).
     await env.DB.batch([
       env.DB.prepare("INSERT INTO payments (charge_id, user_id, amount, payload, until, recurring, refunded, ts) VALUES (?1, ?2, ?3, ?4, ?5, ?6, 0, ?7)")
-        .bind(chId, uid, Number(sp.total_amount) || 0, String(sp.invoice_payload || "").slice(0, 128), until, sp.is_recurring ? 1 : 0, now()),
-      env.DB.prepare("INSERT INTO subs (user_id, until, charge_id, updated) VALUES (?1, ?2, ?3, ?4) ON CONFLICT(user_id) DO UPDATE SET until = MAX(subs.until, excluded.until), charge_id = excluded.charge_id, updated = excluded.updated")
-        .bind(uid, until, chId, now())
+        .bind(chId, uid, amount, String(sp.invoice_payload || "").slice(0, 128), until, sp.is_recurring ? 1 : 0, t),
+      env.DB.prepare("INSERT INTO subs (user_id, until, charge_id, updated, tier) VALUES (?1, ?2, ?3, ?4, ?5) ON CONFLICT(user_id) DO UPDATE SET until = MAX(subs.until, excluded.until), charge_id = excluded.charge_id, updated = excluded.updated, tier = excluded.tier")
+        .bind(uid, until, chId, t, nextTier)
     ]);
-    const msg = isSup
-      ? ("💛 <b>Огромное спасибо за поддержку Lingo Brain!</b>" + NL + NL + "Золотая VIP-рамка, титул «⭐ Меценат» и все стили карточки игрока открыты для тебя навсегда!")
-      : TEXT.premiumThanks(until);
+    let msg;
+    if (!isSup) {
+      msg = TEXT.premiumThanks(until);
+    } else if (paidTier === "founder") {
+      msg = "👑 <b>Добро пожаловать в клуб Основателей Lingo Brain!</b>" + NL + NL +
+        "Все 94 темы открыты сразу, бесплатные заморозки серии активны, а легендарная рамка и титул «👑 Основатель» навсегда твои — включая рейтинг друзей!";
+    } else if (paidTier === "plus") {
+      msg = "⭐ <b>Lingo Plus активирован навсегда!</b>" + NL + NL +
+        "Все 94 темы открыты сразу без ожидания, заморозки серии бесплатны, а рамки Золото и Аврора + 6 стилей карточки с маскотом уже ждут тебя в приложении!";
+    } else {
+      msg = "☕ <b>Спасибо за кофе и поддержку Lingo Brain!</b>" + NL + NL +
+        "Золотая рамка Nano Banana и титул «⭐ Меценат» открыты для тебя навсегда 💛";
+    }
     if (!sp.is_recurring || sp.is_first_recurring) await send(env, m.chat.id, msg, { reply_markup: appKeyboard("🚀 Открыть Lingo Brain") });
   } catch (e) {
     console.error("[STARS_PAYMENT_ERR] failed processing payment", { uid, chId, err: (e && (e.stack || e.message)) || String(e) });
@@ -673,13 +770,30 @@ async function onRefund(m, env) {
   const chId = String(rp.telegram_payment_charge_id || "");
   if (!chId) return;
   if (!(await ensureSchema(env))) throw new Error("db schema failed");
+  const refundedRow = await env.DB.prepare("SELECT payload, recurring FROM payments WHERE charge_id = ?1").bind(chId).first();
   await env.DB.prepare("UPDATE payments SET refunded = 1 WHERE charge_id = ?1").bind(chId).run();
-  // Keep lifetime VIP only if another non-refunded one-time support payment still exists
-  const keepSup = await env.DB.prepare("SELECT charge_id, until FROM payments WHERE user_id = ?1 AND refunded = 0 AND payload LIKE 'support:%' ORDER BY until DESC LIMIT 1").bind(uid).first();
-  if (keepSup && keepSup.until > now()) {
-    await env.DB.prepare("UPDATE subs SET until = ?2, charge_id = ?3, updated = ?4 WHERE user_id = ?1").bind(uid, keepSup.until, keepSup.charge_id, now()).run();
+  const t = now();
+  const isSubRefund = (refundedRow && (refundedRow.recurring === 1 || String(refundedRow.payload || "").startsWith("premium:")))
+    || String(rp.invoice_payload || "").startsWith("premium:");
+  const remSql = isSubRefund
+    ? "SELECT charge_id, amount, until, recurring FROM payments WHERE user_id = ?1 AND refunded = 0 AND until > ?2 AND payload LIKE 'support:%'"
+    : "SELECT charge_id, amount, until, recurring FROM payments WHERE user_id = ?1 AND refunded = 0 AND until > ?2";
+  const rem = await env.DB.prepare(remSql).bind(uid, t).all();
+  const rows = (rem && rem.results) || [];
+  let best = null;
+  for (const row of rows) {
+    const tr = tierFromAmount(row.amount, !!row.recurring);
+    const rank = tierRank(tr);
+    if (!best || rank > best.rank || (rank === best.rank && (row.until || 0) > best.until)) {
+      best = { tier: tr, rank, until: row.until || 0, charge_id: row.charge_id };
+    }
+  }
+  if (best && best.until > t) {
+    await env.DB.prepare("UPDATE subs SET until = ?2, charge_id = ?3, tier = ?4, updated = ?5 WHERE user_id = ?1")
+      .bind(uid, best.until, best.charge_id, best.tier, t).run();
   } else {
-    await env.DB.prepare("UPDATE subs SET until = 0, updated = ?2 WHERE user_id = ?1 AND charge_id = ?3").bind(uid, now(), chId).run();
+    await env.DB.prepare("UPDATE subs SET until = 0, tier = 'free', updated = ?2 WHERE user_id = ?1")
+      .bind(uid, t).run();
   }
 }
 
@@ -871,8 +985,49 @@ async function onStreakCmd(m, env) {
   return send(env, m.chat.id, lines.join(NL), { reply_markup: appKeyboard(doneToday ? "⚡ Сыграть ещё раунд" : "🚀 Закрыть цель дня") });
 }
 
+async function onPlusCmd(m, env) {
+  const lines = [
+    "⭐ <b>Lingo Plus — раз и навсегда</b>",
+    "",
+    "Все 94 темы бесплатны в СДВГ-порядке шаг за шагом. Lingo Plus убирает ожидание и открывает всё сразу:",
+    "",
+    "🔓 <b>Все 94 темы сразу</b> — свободный выбор любой темы без очереди",
+    "🧊 <b>Бесплатные заморозки серии</b> — щит без потери огонька",
+    "🍌 <b>Коллекция Nano Banana</b> — рамки Золото и Аврора, VIP-маскот и 6 стилей карточки игрока",
+    "💛 <b>Без подписок и автосписаний</b> — один раз в звёздах Telegram и навсегда",
+    "",
+    "Выбери уровень поддержки 👇"
+  ];
+  const kb = {
+    inline_keyboard: [
+      [{ text: "⭐ Lingo Plus · 150 ⭐ (Хит)", callback_data: "plus:150" }],
+      [{ text: "☕ Кофе · 75 ⭐", callback_data: "plus:75" }, { text: "👑 Основатель · 350 ⭐", callback_data: "plus:350" }],
+      [{ text: "📱 Примерить в приложении", web_app: { url: APP_URL } }]
+    ]
+  };
+  return send(env, m.chat.id, lines.join(NL), { reply_markup: kb });
+}
+
 async function onCallback(q, env) {
   const data = String(q.data || ""), uid = q.from && q.from.id, msg = q.message;
+  if (data.startsWith("plus:") && uid) {
+    const tier = Number(data.slice(5));
+    const meta = SUPPORT_TIERS.indexOf(tier) >= 0 ? TIER_META[tier] : null;
+    if (!meta) return tg(env, "answerCallbackQuery", { callback_query_id: q.id, text: "Тариф недоступен" });
+    const inv = await tg(env, "sendInvoice", {
+      chat_id: uid,
+      title: meta.title,
+      description: meta.description,
+      payload: "support:" + uid + ":" + tier,
+      provider_token: "",
+      currency: "XTR",
+      prices: [{ label: meta.label, amount: tier }]
+    });
+    return tg(env, "answerCallbackQuery", {
+      callback_query_id: q.id,
+      text: inv && inv.ok ? "Счёт в звёздах отправлен ⭐" : "Не удалось открыть счёт, попробуй позже 🙏"
+    });
+  }
   if (!data.startsWith("rm:") || !uid || !(await ensureSchema(env))) return tg(env, "answerCallbackQuery", { callback_query_id: q.id });
   const v = data.slice(3);
   if (v === "test") {
@@ -1025,22 +1180,22 @@ async function onLogsCmd(m, env) {
   return send(env, m.chat.id, lines.join(NL));
 }
 
-// /gift: бесплатное переключение Плюс-косметики для админа (или /gift off)
+// /gift: бесплатное переключение тестовых уровней для админа (/gift, /gift plus, /gift coffee, /gift off)
 async function onGift(m, env) {
   if (!isAdminUser(m, env)) {
     return send(env, m.chat.id, TEXT.fallback, { reply_markup: appKeyboard() });
   }
   if (!env.DB || !(await ensureSchema(env))) return send(env, m.chat.id, "⚠️ База не подключена.");
-  const arg = String(m.text || "").trim().split(/\s+/)[1] || "";
-  const cur = await dbFirst(env, "SELECT until FROM subs WHERE user_id = ?1", [m.from.id]);
-  const isAct = cur && cur.until > now();
-  const turnOff = arg === "off" || (arg !== "on" && isAct);
+  const arg = (String(m.text || "").trim().split(/\s+/)[1] || "").toLowerCase();
+  const turnOff = arg === "off";
+  const tier = turnOff ? "free" : (arg === "coffee" ? "coffee" : (arg === "plus" ? "plus" : "founder"));
   const until = turnOff ? 0 : now() + PREMIUM.period;
-  await dbRun(env, "INSERT INTO subs (user_id, until, charge_id, updated) VALUES (?1, ?2, 'gift', ?3) ON CONFLICT(user_id) DO UPDATE SET until = excluded.until, charge_id = excluded.charge_id, updated = excluded.updated",
-    [m.from.id, until, now()]);
+  await dbRun(env, "INSERT INTO subs (user_id, until, charge_id, updated, tier) VALUES (?1, ?2, 'gift', ?3, ?4) ON CONFLICT(user_id) DO UPDATE SET until = excluded.until, charge_id = excluded.charge_id, updated = excluded.updated, tier = excluded.tier",
+    [m.from.id, until, now(), tier]);
+  const tierLabel = tier === "founder" ? "👑 Основатель (founder)" : tier === "plus" ? "⭐ Lingo Plus (plus)" : "☕ Кофе автору (coffee)";
   return send(env, m.chat.id, turnOff
-    ? "🔕 Тестовый статус Плюс <b>выключен</b>. Открой приложение (или напиши /gift снова, чтобы включить)."
-    : "🎁 Тестовый статус <b>Lingo Brain Плюс</b> включён на 30 дней! Открой приложение — рамка, значок ⭐ и все 4 стиля карточки уже работают 👇",
+    ? "🔕 Тестовый статус <b>выключен</b>. Напиши /gift, /gift plus или /gift coffee, чтобы включить снова."
+    : "🎁 Тестовый статус <b>" + tierLabel + "</b> включён на 30 дней! Все перки и косметика уровня уже работают 👇" + NL + "<i>Переключение: /gift · /gift plus · /gift coffee · /gift off</i>",
     { reply_markup: appKeyboard("🚀 Проверить косметику") });
 }
 
@@ -1083,10 +1238,27 @@ async function onUpdate(update, env) {
   if (cmd === "stats") return onStats(m, env);
   if (cmd === "logs") return onLogsCmd(m, env);
   if (cmd === "gift") return onGift(m, env);
+  if (cmd === "plus") return onPlusCmd(m, env);
   if (cmd === "streak" || cmd === "today") return onStreakCmd(m, env);
   if (cmd === "start") {
+    const arg = text.split(/\s+/)[1] || "";
+    const topicId = parseTopicParam(arg);
+    if (topicId) {
+      const trackBadge = topicId.startsWith("es.") ? "🇪🇸 Испанский" : topicId.startsWith("en.") ? "🇬🇧 Английский" : "🧠 Lingo Brain";
+      const msg = [
+        "Привет, <b>" + name + "</b>! 👋",
+        "",
+        "Тебе отправили тему в <b>Lingo Brain</b> (" + trackBadge + ") 🎯",
+        "⏱ Один раунд — всего 2 минуты. Жми кнопку, чтобы открыть её сразу 👇"
+      ].join(NL);
+      return send(env, chatId, msg, {
+        reply_markup: {
+          inline_keyboard: [[{ text: "🎯 Открыть тему", web_app: { url: APP_URL + "?topic=" + encodeURIComponent(topicId) } }]]
+        }
+      });
+    }
     let extra = "";
-    const ref = parseRef(text.split(" ")[1]);
+    const ref = parseRef(arg);
     if (ref && m.from && m.from.id && ref !== m.from.id && (await ensureSchema(env))) {
       await ensurePlayer(env, m.from);
       if (await link(env, m.from.id, ref)) {

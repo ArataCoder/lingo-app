@@ -1,0 +1,289 @@
+{
+  "id": "en.modern.burnout",
+  "track": "en",
+  "level": "B2",
+  "title": "Границы, СДВГ-фокус и выгорание",
+  "emoji": "🔋",
+  "estMinutes": 4,
+  "cheatsheet": [
+    {
+      "term": "at capacity",
+      "tr": "на пределе загрузки (больше задач не влезет)",
+      "ex": "I'm at capacity this week, so I can't take on another project."
+    },
+    {
+      "term": "deep work",
+      "tr": "глубокий фокус без отвлечений",
+      "ex": "I block two hours every morning for deep work."
+    },
+    {
+      "term": "context switching",
+      "tr": "постоянное переключение между задачами",
+      "ex": "Constant context switching drains my energy by noon."
+    },
+    {
+      "term": "to push back on a deadline",
+      "tr": "обоснованно попросить сдвинуть дедлайн",
+      "ex": "We need to push back on the Friday deadline if we want quality."
+    },
+    {
+      "term": "to take a mental health day",
+      "tr": "взять день отдыха для восстановления",
+      "ex": "I'm feeling burned out, so I'm going to take a mental health day tomorrow."
+    },
+    {
+      "term": "to protect my focus",
+      "tr": "беречь свой фокус",
+      "ex": "I mute Slack notifications to protect my focus."
+    },
+    {
+      "term": "bandwidth",
+      "tr": "ресурс (время и ментальные силы)",
+      "ex": "I don't have the bandwidth to review that deck today."
+    },
+    {
+      "term": "to recharge",
+      "tr": "перезагрузиться / восстановить силы",
+      "ex": "I unplug on weekends so I can properly recharge."
+    }
+  ],
+  "cards": [
+    {
+      "id": "c1",
+      "type": "choice",
+      "energy": "low",
+      "q": "Что означает фраза «I don't have the bandwidth right now»?",
+      "options": [
+        "У меня сейчас медленный домашний интернет",
+        "У меня сейчас нет ресурса (времени и сил) на эту задачу",
+        "Я не умею делать такую работу"
+      ],
+      "answer": 1,
+      "explain": "В рабочей речи <b>bandwidth</b> = твой запас времени и ментальной энергии."
+    },
+    {
+      "id": "c2",
+      "type": "choice",
+      "energy": "low",
+      "q": "Как профессионально сказать, что твоя неделя уже полностью забита?",
+      "options": [
+        "My head is full and closed.",
+        "I'm completely full of jobs.",
+        "I'm at capacity this week."
+      ],
+      "answer": 2,
+      "explain": "<b>I'm at capacity</b> — спокойная и деловая формулировка, без оправданий и чувства вины."
+    },
+    {
+      "id": "c3",
+      "type": "flash",
+      "energy": "low",
+      "front": "context switching",
+      "back": "переключение между задачами (сильно сжигает фокус)"
+    },
+    {
+      "id": "c4",
+      "type": "listen",
+      "energy": "normal",
+      "audio": {
+        "text": "I mute Slack from nine to eleven so I can protect my focus and get some real deep work done.",
+        "lang": "en-US",
+        "rate": 0.85
+      },
+      "q": "Зачем коллега выключает уведомления в Slack утром?",
+      "options": [
+        "Чтобы защитить фокус и спокойно поработать над сложной задачей",
+        "Потому что у него сломался Slack",
+        "Потому что его рабочий день начинается в одиннадцать"
+      ],
+      "answer": 0,
+      "explain": "<b>protect my focus</b> = беречь концентрацию; <b>deep work</b> = глубокая работа без отвлечений."
+    },
+    {
+      "id": "c5",
+      "type": "listen",
+      "energy": "normal",
+      "audio": {
+        "text": "Between three client calls and six bugs, the context switching wiped me out, so I'm taking a mental health day on Friday.",
+        "lang": "en-US",
+        "rate": 0.85
+      },
+      "q": "Что планирует сделать коллега в пятницу?",
+      "options": [
+        "Починить ещё шесть багов",
+        "Провести три созвона с клиентами",
+        "Взять день отдыха для восстановления"
+      ],
+      "answer": 2,
+      "explain": "<b>take a mental health day</b> — нормальная практика в современных командах, когда нужно перезагрузиться."
+    },
+    {
+      "id": "c6",
+      "type": "build",
+      "energy": "normal",
+      "prompt": "У меня нет ресурса для ещё одной задачи.",
+      "tokens": [
+        "I",
+        "don't",
+        "have",
+        "the",
+        "bandwidth",
+        "for",
+        "another",
+        "task."
+      ],
+      "distractors": [
+        "internet",
+        "having"
+      ],
+      "pattern": "I don't have the bandwidth for + [что]."
+    },
+    {
+      "id": "c7",
+      "type": "build",
+      "energy": "normal",
+      "prompt": "Давай попросим сдвинуть дедлайн на этой неделе.",
+      "tokens": [
+        "Let's",
+        "push",
+        "back",
+        "on",
+        "the",
+        "deadline",
+        "this",
+        "week."
+      ],
+      "distractors": [
+        "pull",
+        "about"
+      ],
+      "pattern": "Let's push back on + [что]."
+    },
+    {
+      "id": "c8",
+      "type": "speak",
+      "energy": "normal",
+      "text": "I'm at capacity right now, so if this is urgent, let's reprioritize my current tasks.",
+      "tr": "Я сейчас на пределе загрузки, так что если это срочно, давай пересмотрим приоритеты моих текущих задач.",
+      "lang": "en-US"
+    },
+    {
+      "id": "c9",
+      "type": "choice",
+      "energy": "boost",
+      "q": "Тебя позвали на четвёртый внеплановый созвон за день, и ты чувствуешь, что теряешь фокус. Как мягко и чётко отказать?",
+      "options": [
+        "Could we handle this async? Too much context switching makes it hard to protect my focus on the release.",
+        "Stop calling me all day, I have no energy and I hate meetings.",
+        "I cannot talk because my brain is turned off today."
+      ],
+      "answer": 0,
+      "explain": "<b>handle this async</b> + объяснение через <b>protect my focus</b> — уверенная граница, которая помогает делу."
+    }
+  ],
+  "scenarios": [
+    {
+      "id": "en.modern.burnout.s1",
+      "title": "Отстоять границы с менеджером",
+      "emoji": "🔋",
+      "userRole": "Ты",
+      "botRole": "Engineering Manager",
+      "voice": "en-US",
+      "start": "n1",
+      "nodes": {
+        "n1": {
+          "say": "Hey! Marketing just asked for an extra landing page by Thursday. Do you have the bandwidth to squeeze it in?",
+          "tr": "Привет! Маркетинг попросил ещё один лендинг к четвергу. Есть ресурс втиснуть его в эту неделю?",
+          "choices": [
+            {
+              "text": "I'm at capacity with the checkout launch. If this is higher priority, what should we move out?",
+              "next": "n2a",
+              "score": 2,
+              "feedback": "Идеальная граница: без конфликта переводишь разговор в выбор приоритетов 🔥"
+            },
+            {
+              "text": "I'm really exhausted, but maybe I can work late tonight.",
+              "next": "n2b",
+              "score": 1,
+              "feedback": "Осторожно: переработки быстро ведут к выгоранию. Попробуй обозначать загрузку прямо."
+            },
+            {
+              "text": "No way, I refuse to do anything for marketing.",
+              "next": "n2b",
+              "score": 0,
+              "feedback": "Звучит резко. Вместо отказа людям лучше обсудить загрузку и сроки."
+            }
+          ]
+        },
+        "n2a": {
+          "say": "Good question, checkout comes first. Would it help if we push back on marketing's deadline to next Tuesday?",
+          "tr": "Хороший вопрос, чекаут важнее. Поможет, если мы сдвинем дедлайн маркетинга на следующий вторник?",
+          "choices": [
+            {
+              "text": "Next Tuesday works well, especially if I can block two mornings for deep work.",
+              "next": "n3",
+              "score": 2,
+              "feedback": "Сразу закрепляешь блоки для deep work — супер 👍"
+            },
+            {
+              "text": "Tuesday is fine, as long as nobody messages me at all.",
+              "next": "n3",
+              "score": 1,
+              "feedback": "Идея верная, но «block mornings for deep work» звучит конструктивнее."
+            }
+          ]
+        },
+        "n2b": {
+          "say": "Wait, I don't want you burning out or working late. Let's look at your workload: what's draining your energy most this week?",
+          "tr": "Стой, я не хочу, чтобы ты выгорел или сидел по ночам. Давай посмотрим на нагрузку: что больше всего выматывает тебя на этой неделе?",
+          "choices": [
+            {
+              "text": "Honestly, constant context switching between calls and bugs. I need clear blocks to protect my focus.",
+              "next": "n3",
+              "score": 2,
+              "feedback": "Честно и конкретно назвал причину — менеджер реально сможет помочь 💪"
+            },
+            {
+              "text": "Everything is fine, I'll just drink more coffee.",
+              "next": "n3",
+              "score": 0,
+              "feedback": "Маскировать усталость кофе не работает — лучше говорить о нагрузке заранее."
+            }
+          ]
+        },
+        "n3": {
+          "say": "Got it. Let's push back on the landing page to next week and drop two status calls. How are you feeling for the rest of the sprint?",
+          "tr": "Понял. Сдвинем лендинг на следующую неделю и уберём два статус-созвона. Как по силам на остаток спринта?",
+          "choices": [
+            {
+              "text": "Much better, thanks! I'd also like to take a mental health day next Monday to recharge.",
+              "next": "n4",
+              "score": 2,
+              "feedback": "Прозрачно, спокойно и заботливо к себе 🔥"
+            },
+            {
+              "text": "Way lighter already. Having deep work mornings will help me stay sustainable.",
+              "next": "n4",
+              "score": 2,
+              "feedback": "Отличная позитивная обратная связь 👍"
+            },
+            {
+              "text": "I'll just push through and hope I survive until next month.",
+              "next": "n4",
+              "score": 1,
+              "feedback": "Не доводи до «выживания» — день на перезагрузку экономит недели выгорания."
+            }
+          ]
+        },
+        "n4": {
+          "say": "Absolutely, put it on the calendar. Thanks for flagging your bandwidth early!",
+          "tr": "Конечно, ставь в календарь. Спасибо, что заранее предупредил о загрузке!",
+          "end": true
+        }
+      },
+      "ai": {
+        "enabled": false
+      }
+    }
+  ]
+}

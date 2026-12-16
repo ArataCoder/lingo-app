@@ -10,7 +10,7 @@
   "use strict";
   var hooks = {}, handlers = {}, seen = {}, sent = 0;
   var LOG_URL = "https://lingo-brain-bot.lingobrain.workers.dev/api/client-log";
-  var BUILD = "v8.0";
+  var BUILD = "v9.0";
 
   var ICONS = {
     home: '<path d="M3.5 10.5 12 3.5l8.5 7"/><path d="M5.5 9.5v9.5a1.5 1.5 0 0 0 1.5 1.5h10a1.5 1.5 0 0 0 1.5-1.5V9.5"/><path d="M9.5 20.5v-5.5a1 1 0 0 1 1-1h3a1 1 0 0 1 1 1v5.5"/>',
@@ -48,7 +48,11 @@
     swap: '<path d="M7 7h13l-3-3"/><path d="M17 17H4l3 3"/>',
     seed: '<path d="M12 21v-9"/><path d="M12 12C12 7.5 8.5 5 4.5 5.5 4.5 9.5 7 12.5 12 12z"/><path d="M12 14c0-4 3-6.5 7.5-6-.2 4-2.8 6.5-7.5 6z"/>',
     rocket: '<path d="M5 19c1.5-1.5 2-4 2-4l2 2s-2.5.5-4 2z"/><path d="M14.5 4.5c2.2-1 4.5-1 5-1s0 2.8-1 5c-1.3 2.8-4.5 6-7.5 7.5l-3-3c1.5-3 4.7-6.2 7.5-7.5z"/><circle cx="14.5" cy="9.5" r="1.3"/>',
-    dice: '<rect x="4" y="4" width="16" height="16" rx="3"/><circle cx="9" cy="9" r="1" fill="currentColor" stroke="none"/><circle cx="15" cy="9" r="1" fill="currentColor" stroke="none"/><circle cx="9" cy="15" r="1" fill="currentColor" stroke="none"/><circle cx="15" cy="15" r="1" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1" fill="currentColor" stroke="none"/>'
+    dice: '<rect x="4" y="4" width="16" height="16" rx="3"/><circle cx="9" cy="9" r="1" fill="currentColor" stroke="none"/><circle cx="15" cy="9" r="1" fill="currentColor" stroke="none"/><circle cx="9" cy="15" r="1" fill="currentColor" stroke="none"/><circle cx="15" cy="15" r="1" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1" fill="currentColor" stroke="none"/>',
+    shield: '<path d="M12 3l7 3v5.5c0 4.5-3 7.8-7 9.5-4-1.7-7-5-7-9.5V6l7-3z"/><path d="M9.5 12l1.8 1.8 3.5-3.8"/>',
+    phone: '<rect x="6.5" y="2.5" width="11" height="19" rx="2.5"/><path d="M10.5 18h3"/><path d="M12 8v4M10 10h4"/>',
+    star: '<path d="M12 3.5l2.6 5.3 5.9.8-4.3 4.1 1 5.8L12 16.7 6.8 19.5l1-5.8-4.3-4.1 5.9-.8L12 3.5z"/>',
+    diamond: '<path d="M6.5 4.5h11l3 5.2-8.5 10.3L3.5 9.7l3-5.2z"/><path d="M3.5 9.7h17"/>'
   };
 
   function icon(name, cls) {

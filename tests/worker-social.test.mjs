@@ -215,13 +215,22 @@ ok("missing tz keeps the stored one", db.prepare("SELECT tz FROM remind WHERE us
   ok("/api/remind saves enabled, hour, tz", rr.ok === true && row.enabled === 1 && row.hour === 19 && row.tz === 180 && row.blocked === 0);
 }
 {
+  for (const tier of [75, 150, 350]) {
+    sent = [];
+    const ir = await (await post("/api/invoice", { initData: initData(901, "Ana"), tier })).json();
+    const req = sent[0] || {};
+    ok("one-time support tier " + tier + " invoice works even when subscription disabled",
+      ir.ok === true && req.currency === "XTR" && req.prices[0].amount === tier && req.payload === "support:901:" + tier && !req.subscription_period);
+    sent = [];
+    await upd({ update_id: 20 + tier, pre_checkout_query: { id: "qsup" + tier, from: { id: 901 }, currency: "XTR", total_amount: tier, invoice_payload: "support:901:" + tier } });
+    ok("pre-checkout approves support:901:" + tier, sent.length === 1 && sent[0].ok === true);
+  }
+  const legacyRes = await post("/api/invoice", { initData: initData(901, "Ana"), tier: 50 });
+  ok("/api/invoice rejects legacy tier 50 with 400", legacyRes.status === 400);
   sent = [];
-  const ir = await (await post("/api/invoice", { initData: initData(901, "Ana"), tier: 50 })).json();
-  const req = sent[0] || {};
-  ok("one-time support tier invoice works even when subscription disabled", ir.ok === true && req.currency === "XTR" && req.prices[0].amount === 50 && !req.subscription_period);
-  sent = [];
-  await upd({ update_id: 20, pre_checkout_query: { id: "qsup", from: { id: 901 }, currency: "XTR", total_amount: 50, invoice_payload: "support:901:50" } });
-  ok("pre-checkout approves support:901:50", sent.length === 1 && sent[0].ok === true);
+  await upd({ update_id: 25, pre_checkout_query: { id: "qleg50", from: { id: 901 }, currency: "XTR", total_amount: 50, invoice_payload: "support:901:50" } });
+  await upd({ update_id: 26, pre_checkout_query: { id: "qleg500", from: { id: 901 }, currency: "XTR", total_amount: 500, invoice_payload: "support:901:500" } });
+  ok("pre-checkout still approves in-flight legacy 50 and 500 invoices", sent.length === 2 && sent[0].ok === true && sent[1].ok === true);
 }
 {
   const sr = await (await post("/api/sync", { initData: initData(901, "Ana"), stats: { xp: 400, streak: 4, learned: 15, rounds: 12, frame: "fire", title: "🔥 Машина серии" } })).json();
@@ -258,7 +267,7 @@ ok("missing tz keeps the stored one", db.prepare("SELECT tz FROM remind WHERE us
   ok("non-admin /logs hidden", sent.length === 1 && !/Последние ошибки/.test(sent[0].text));
   // /api/health?key=K includes last_remind and version
   const h = await (await W.fetch(new Request("https://x.dev/api/health?key=K"), env)).json();
-  ok("admin health includes version, last_remind, logs24h", h.version === "v7.0" && !!h.last_remind && typeof h.logs24h === "number");
+  ok("admin health includes version, last_remind, logs24h", h.version === "v9.0" && !!h.last_remind && typeof h.logs24h === "number");
   // Empty client log rejected
   ok("empty client log -> 400", (await post("/api/client-log", { message: "   " })).status === 400);
   // Multi-payment refund preserves lifetime support donation
@@ -269,7 +278,139 @@ ok("missing tz keeps the stored one", db.prepare("SELECT tz FROM remind WHERE us
   await upd({ update_id: 92, message: { message_id: 92, chat: { id: 901, type: "private" }, from: { id: 901, first_name: "Ana" },
     refunded_payment: { currency: "XTR", total_amount: 150, invoice_payload: "support:901:150", telegram_payment_charge_id: "ch_sup_2" } } });
   const afterRef = await (await post("/api/sync", { initData: initData(901, "Ana") })).json();
-  ok("refunding one donation preserves another active support donation", afterRef.premium && afterRef.premium.active === true);
+  ok("refunding one donation preserves another active support donation", afterRef.premium && afterRef.premium.active === true && afterRef.premium.tier === "coffee");
+}
+
+// v9.0 value-stack tiers, perks, partial refund downgrade, anti-spoof, /gift tiers, /plus & topic_ deep links
+{
+  const uid = 950;
+  // 1) Free user perks & anti-spoof for aurora/founder frames and Основатель/Plus titles
+  let s = await (await post("/api/sync", { initData: initData(uid, "Leo"), stats: { xp: 120, streak: 2, learned: 3, rounds: 4, frame: "aurora", title: "👑 Основатель" } })).json();
+  let me = s.friends.find((f) => f.me);
+  ok("v9.0 free user has tier='free' and all perks false",
+    s.premium.tier === "free" && s.premium.active === false && JSON.stringify(s.premium.tiers) === "[75,150,350]" &&
+    s.premium.perks.unlockAll === false && s.premium.perks.freeFreezes === false && s.premium.perks.allCosmetics === false && s.premium.perks.founder === false &&
+    me && me.tier === "free" && me.plus === false);
+  ok("v9.0 free user cannot spoof aurora frame or Основатель title", me.frame !== "aurora" && (!me.title || !/Основатель/.test(me.title)));
+  s = await (await post("/api/sync", { initData: initData(uid, "Leo"), stats: { xp: 120, streak: 2, learned: 3, rounds: 4, frame: "founder", title: "⭐ Lingo Plus" } })).json();
+  me = s.friends.find((f) => f.me);
+  ok("v9.0 free user cannot spoof founder frame or Plus title", me.frame !== "founder" && (!me.title || !/Plus/i.test(me.title)));
+
+  // 2) Tier promotion: 75 (coffee) -> 150 (plus) -> 350 (founder), plus non-downgrade when buying 75 after 350
+  sent = [];
+  await upd({ update_id: 200, message: { message_id: 200, chat: { id: uid, type: "private" }, from: { id: uid, first_name: "Leo" },
+    successful_payment: { currency: "XTR", total_amount: 75, invoice_payload: "support:950:75", telegram_payment_charge_id: "ch_v9_75" } } });
+  ok("v9.0 75-star purchase sends coffee thank-you", sent.some((m) => m.chat_id === uid && /кофе/i.test(m.text)));
+  s = await (await post("/api/sync", { initData: initData(uid, "Leo"), stats: { xp: 130, streak: 2, learned: 3, rounds: 4, frame: "aurora", title: "👑 Основатель" } })).json();
+  me = s.friends.find((f) => f.me);
+  ok("v9.0 coffee tier perks: allCosmetics only, no unlockAll/freeFreezes/founder",
+    s.premium.active === true && s.premium.tier === "coffee" && me.tier === "coffee" &&
+    s.premium.perks.allCosmetics === true && s.premium.perks.unlockAll === false && s.premium.perks.freeFreezes === false && s.premium.perks.founder === false);
+  ok("v9.0 coffee tier cannot spoof aurora frame or Основатель title", me.frame !== "aurora" && (!me.title || !/Основатель/.test(me.title)));
+  s = await (await post("/api/sync", { initData: initData(uid, "Leo"), stats: { xp: 130, streak: 2, learned: 3, rounds: 4, frame: "gold", title: "⭐ Меценат" } })).json();
+  me = s.friends.find((f) => f.me);
+  ok("v9.0 coffee tier can equip gold frame and Меценат title", me.frame === "gold" && me.title === "⭐ Меценат");
+
+  sent = [];
+  await upd({ update_id: 201, message: { message_id: 201, chat: { id: uid, type: "private" }, from: { id: uid, first_name: "Leo" },
+    successful_payment: { currency: "XTR", total_amount: 150, invoice_payload: "support:950:150", telegram_payment_charge_id: "ch_v9_150" } } });
+  ok("v9.0 150-star upgrade sends Lingo Plus thank-you", sent.some((m) => m.chat_id === uid && /Lingo Plus/.test(m.text)));
+  s = await (await post("/api/sync", { initData: initData(uid, "Leo"), stats: { xp: 140, streak: 2, learned: 3, rounds: 4, frame: "founder", title: "👑 Основатель" } })).json();
+  me = s.friends.find((f) => f.me);
+  ok("v9.0 plus tier promotes from coffee with unlockAll + freeFreezes",
+    s.premium.tier === "plus" && me.tier === "plus" &&
+    s.premium.perks.unlockAll === true && s.premium.perks.freeFreezes === true && s.premium.perks.allCosmetics === true && s.premium.perks.founder === false);
+  ok("v9.0 plus tier cannot spoof founder frame or Основатель title", me.frame !== "founder" && (!me.title || !/Основатель/.test(me.title)));
+  s = await (await post("/api/sync", { initData: initData(uid, "Leo"), stats: { xp: 140, streak: 2, learned: 3, rounds: 4, frame: "aurora" } })).json();
+  me = s.friends.find((f) => f.me);
+  ok("v9.0 plus tier can equip aurora frame", me.frame === "aurora");
+
+  sent = [];
+  await upd({ update_id: 202, message: { message_id: 202, chat: { id: uid, type: "private" }, from: { id: uid, first_name: "Leo" },
+    successful_payment: { currency: "XTR", total_amount: 350, invoice_payload: "support:950:350", telegram_payment_charge_id: "ch_v9_350" } } });
+  ok("v9.0 350-star upgrade sends Founder thank-you", sent.some((m) => m.chat_id === uid && /Основател/.test(m.text)));
+  s = await (await post("/api/sync", { initData: initData(uid, "Leo"), stats: { xp: 150, streak: 2, learned: 3, rounds: 4, frame: "founder", title: "👑 Основатель" } })).json();
+  me = s.friends.find((f) => f.me);
+  ok("v9.0 founder tier unlocks all perks, founder frame & title",
+    s.premium.tier === "founder" && me.tier === "founder" &&
+    s.premium.perks.unlockAll === true && s.premium.perks.freeFreezes === true && s.premium.perks.allCosmetics === true && s.premium.perks.founder === true &&
+    me.frame === "founder" && me.title === "👑 Основатель");
+
+  // Buying a smaller tier (75) while founder must NEVER downgrade!
+  await upd({ update_id: 203, message: { message_id: 203, chat: { id: uid, type: "private" }, from: { id: uid, first_name: "Leo" },
+    successful_payment: { currency: "XTR", total_amount: 75, invoice_payload: "support:950:75", telegram_payment_charge_id: "ch_v9_tip" } } });
+  s = await (await post("/api/sync", { initData: initData(uid, "Leo") })).json();
+  ok("v9.0 buying 75 after 350 never downgrades founder tier", s.premium.tier === "founder" && s.premium.perks.founder === true);
+
+  // 3) Partial refund downgrade: refund 350 -> drops to 150 (plus) -> refund 150 -> drops to 75 (coffee) -> refund remaining -> drops to free
+  await upd({ update_id: 204, message: { message_id: 204, chat: { id: uid, type: "private" }, from: { id: uid, first_name: "Leo" },
+    refunded_payment: { currency: "XTR", total_amount: 350, invoice_payload: "support:950:350", telegram_payment_charge_id: "ch_v9_350" } } });
+  s = await (await post("/api/sync", { initData: initData(uid, "Leo") })).json();
+  me = s.friends.find((f) => f.me);
+  ok("v9.0 refunding 350 downgrades cleanly to remaining 150 plus tier",
+    s.premium.active === true && s.premium.tier === "plus" && s.premium.perks.unlockAll === true && s.premium.perks.founder === false &&
+    me.tier === "plus" && me.frame !== "founder" && (!me.title || !/Основатель/.test(me.title)));
+
+  await upd({ update_id: 205, message: { message_id: 205, chat: { id: uid, type: "private" }, from: { id: uid, first_name: "Leo" },
+    refunded_payment: { currency: "XTR", total_amount: 150, invoice_payload: "support:950:150", telegram_payment_charge_id: "ch_v9_150" } } });
+  s = await (await post("/api/sync", { initData: initData(uid, "Leo") })).json();
+  ok("v9.0 refunding 150 drops to remaining 75 coffee tier", s.premium.active === true && s.premium.tier === "coffee" && s.premium.perks.unlockAll === false && s.premium.perks.allCosmetics === true);
+
+  await upd({ update_id: 206, message: { message_id: 206, chat: { id: uid, type: "private" }, from: { id: uid, first_name: "Leo" },
+    refunded_payment: { currency: "XTR", total_amount: 75, invoice_payload: "support:950:75", telegram_payment_charge_id: "ch_v9_75" } } });
+  await upd({ update_id: 207, message: { message_id: 207, chat: { id: uid, type: "private" }, from: { id: uid, first_name: "Leo" },
+    refunded_payment: { currency: "XTR", total_amount: 75, invoice_payload: "support:950:75", telegram_payment_charge_id: "ch_v9_tip" } } });
+  s = await (await post("/api/sync", { initData: initData(uid, "Leo") })).json();
+  ok("v9.0 refunding all payments revokes to free tier", s.premium.active === false && s.premium.tier === "free" && s.premium.until === 0 && s.premium.perks.allCosmetics === false);
+
+  // 4) Admin /gift tier switching: /gift -> founder, /gift plus -> plus, /gift coffee -> coffee, /gift off -> free
+  sent = []; await hook("/gift", 777, "Aleks");
+  s = await (await post("/api/sync", { initData: initData(777, "Aleks") })).json();
+  ok("v9.0 /gift activates founder tier", s.premium.active === true && s.premium.tier === "founder" && s.premium.perks.founder === true);
+  sent = []; await hook("/gift plus", 777, "Aleks");
+  s = await (await post("/api/sync", { initData: initData(777, "Aleks") })).json();
+  ok("v9.0 /gift plus activates plus tier", s.premium.active === true && s.premium.tier === "plus" && s.premium.perks.unlockAll === true && s.premium.perks.founder === false);
+  sent = []; await hook("/gift coffee", 777, "Aleks");
+  s = await (await post("/api/sync", { initData: initData(777, "Aleks") })).json();
+  ok("v9.0 /gift coffee activates coffee tier", s.premium.active === true && s.premium.tier === "coffee" && s.premium.perks.allCosmetics === true && s.premium.perks.unlockAll === false);
+  sent = []; await hook("/gift off", 777, "Aleks");
+  s = await (await post("/api/sync", { initData: initData(777, "Aleks") })).json();
+  ok("v9.0 /gift off disables to free tier", s.premium.active === false && s.premium.tier === "free");
+
+  // 5) /plus command & plus:150 / plus:75 / plus:350 callback Stars invoice
+  sent = []; await hook("/plus", uid, "Leo");
+  const plusMsg = sent[0] || {};
+  const plusKb = (plusMsg.reply_markup && plusMsg.reply_markup.inline_keyboard) || [];
+  ok("v9.0 /plus sends showcase with 94 topics and 3-row inline keyboard",
+    sent.length === 1 && /94/.test(plusMsg.text) &&
+    plusKb.length === 3 &&
+    plusKb[0][0].callback_data === "plus:150" &&
+    plusKb[1][0].callback_data === "plus:75" && plusKb[1][1].callback_data === "plus:350" &&
+    !!plusKb[2][0].web_app && plusKb[2][0].web_app.url.includes("lingo-brain-app"));
+
+  sent = [];
+  await cb(uid, "plus:150");
+  const cbInv = sent.find((m) => m.currency === "XTR");
+  const cbAns = sent.find((m) => m.callback_query_id === "cbplus:150");
+  ok("v9.0 plus:150 callback sends Stars sendInvoice and answers callback",
+    !!cbInv && cbInv.chat_id === uid && cbInv.payload === "support:950:150" && cbInv.provider_token === "" &&
+    cbInv.prices.length === 1 && cbInv.prices[0].amount === 150 && !!cbAns);
+
+  sent = [];
+  await cb(uid, "plus:50");
+  ok("v9.0 unknown plus:50 callback does not send invoice", !sent.some((m) => m.currency === "XTR") && sent.some((m) => m.callback_query_id === "cbplus:50"));
+
+  // 6) /start topic_es.modern.digital deep link
+  sent = []; await hook("/start topic_es.modern.digital", uid, "Leo");
+  const tMsg = sent[0] || {};
+  const tBtn = tMsg.reply_markup && tMsg.reply_markup.inline_keyboard && tMsg.reply_markup.inline_keyboard[0] && tMsg.reply_markup.inline_keyboard[0][0];
+  ok("v9.0 /start topic_es.modern.digital opens Mini App with ?topic= param",
+    sent.length === 1 && !!tBtn && !!tBtn.web_app && tBtn.web_app.url === "https://lingo-brain-app.lingobrain.workers.dev/?topic=es.modern.digital");
+
+  sent = []; await hook("/start topic_../evil", uid, "Leo");
+  const badBtn = sent[0] && sent[0].reply_markup && sent[0].reply_markup.inline_keyboard[0][0];
+  ok("v9.0 invalid topic_ param falls back to standard /start without ?topic=",
+    sent.length === 1 && !!badBtn && !!badBtn.web_app && !badBtn.web_app.url.includes("?topic="));
 }
 console.log(fails ? "WORKER TESTS FAILED: " + fails : "WORKER TESTS ALL PASSED");
 process.exit(fails ? 1 : 0);

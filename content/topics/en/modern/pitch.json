@@ -1,0 +1,288 @@
+{
+  "id": "en.modern.pitch",
+  "track": "en",
+  "level": "C1",
+  "title": "Питч пет-проекта за 60 секунд",
+  "emoji": "🎤",
+  "estMinutes": 4,
+  "cheatsheet": [
+    {
+      "term": "pain point",
+      "tr": "главная «боль» / проблема пользователя",
+      "ex": "Their biggest pain point is losing focus after two minutes."
+    },
+    {
+      "term": "elevator pitch",
+      "tr": "питч за 30–60 секунд (пока едет лифт)",
+      "ex": "Keep your elevator pitch under sixty seconds and skip the jargon."
+    },
+    {
+      "term": "early traction",
+      "tr": "первые живые результаты и рост",
+      "ex": "We already have early traction with five hundred weekly active users."
+    },
+    {
+      "term": "unfair advantage",
+      "tr": "сильное преимущество, которое трудно скопировать",
+      "ex": "Our tight-knit community of teachers is our unfair advantage."
+    },
+    {
+      "term": "value proposition",
+      "tr": "ценностное предложение (главная польза продукта)",
+      "ex": "Make sure your value proposition is crystal clear in the first sentence."
+    },
+    {
+      "term": "to bootstrap",
+      "tr": "развивать проект на свои без инвесторов",
+      "ex": "We decided to bootstrap until we hit ten thousand dollars in monthly revenue."
+    },
+    {
+      "term": "to onboard users",
+      "tr": "погружать новых пользователей в продукт",
+      "ex": "We redesigned the first screen to onboard users in under a minute."
+    },
+    {
+      "term": "to iterate fast",
+      "tr": "быстро проверять гипотезы и выпускать улучшения",
+      "ex": "Being a two-person team lets us iterate fast on user feedback."
+    }
+  ],
+  "cards": [
+    {
+      "id": "c1",
+      "type": "choice",
+      "energy": "low",
+      "q": "Что означает «We're bootstrapping this project»?",
+      "options": [
+        "Мы закрываем проект из-за нехватки денег",
+        "Мы ищем крупный фонд с первого дня",
+        "Мы развиваем проект на свои средства без внешних инвестиций"
+      ],
+      "answer": 2,
+      "explain": "<b>to bootstrap</b> = расти за счёт собственных ресурсов и выручки, не привлекая венчурные деньги."
+    },
+    {
+      "id": "c2",
+      "type": "choice",
+      "energy": "low",
+      "q": "Как сказать «главная проблема, которую мы решаем — это…»?",
+      "options": [
+        "The core pain point we solve is…",
+        "The big hurt dot we fix is…",
+        "Our main ache topic is…"
+      ],
+      "answer": 0,
+      "explain": "<b>pain point</b> — стандартный продуктовый термин для конкретной проблемы клиента."
+    },
+    {
+      "id": "c3",
+      "type": "flash",
+      "energy": "low",
+      "front": "unfair advantage",
+      "back": "уникальное преимущество, которое конкурентам трудно скопировать"
+    },
+    {
+      "id": "c4",
+      "type": "listen",
+      "energy": "normal",
+      "audio": {
+        "text": "We bootstrapped the prototype in a month, and we're already seeing early traction with three hundred paying users.",
+        "lang": "en-US",
+        "rate": 0.85
+      },
+      "q": "Какая сейчас ситуация у проекта?",
+      "options": [
+        "Собрали прототип на свои и уже получили 300 платящих пользователей",
+        "Привлекли инвестиции, но пользователей пока нет",
+        "Переписывают прототип уже целый год"
+      ],
+      "answer": 0,
+      "explain": "<b>early traction</b> = первые подтверждённые результаты (пользователи, оплаты, удержание)."
+    },
+    {
+      "id": "c5",
+      "type": "listen",
+      "energy": "normal",
+      "audio": {
+        "text": "Your value proposition is super crisp, and being able to iterate fast is a huge edge before you onboard enterprise users.",
+        "lang": "en-US",
+        "rate": 0.85
+      },
+      "q": "Что похвалил слушатель?",
+      "options": [
+        "Дорогую рекламную кампанию",
+        "Чёткое ценностное предложение и скорость итераций",
+        "Огромный размер команды"
+      ],
+      "answer": 1,
+      "explain": "<b>crisp value proposition</b> = предельно ясная ценность; <b>iterate fast</b> = быстро выпускать улучшения."
+    },
+    {
+      "id": "c6",
+      "type": "build",
+      "energy": "normal",
+      "prompt": "Мы быстро итерируем на основе отзывов пользователей.",
+      "tokens": [
+        "We",
+        "iterate",
+        "fast",
+        "based",
+        "on",
+        "user",
+        "feedback."
+      ],
+      "distractors": [
+        "quickly",
+        "from"
+      ],
+      "pattern": "We iterate fast based on + [что]."
+    },
+    {
+      "id": "c7",
+      "type": "build",
+      "energy": "normal",
+      "prompt": "Мы погружаем новых пользователей меньше чем за минуту.",
+      "tokens": [
+        "We",
+        "onboard",
+        "new",
+        "users",
+        "in",
+        "under",
+        "a",
+        "minute."
+      ],
+      "distractors": [
+        "onboarding",
+        "below"
+      ],
+      "pattern": "We onboard + [кого] + in under + [время]."
+    },
+    {
+      "id": "c8",
+      "type": "speak",
+      "energy": "normal",
+      "text": "We're bootstrapping for now, and our early traction shows the value proposition really clicks.",
+      "tr": "Пока мы развиваемся на свои, и первые результаты показывают, что ценностное предложение реально попадает в цель.",
+      "lang": "en-US"
+    },
+    {
+      "id": "c9",
+      "type": "choice",
+      "energy": "boost",
+      "q": "У тебя 60 секунд на Demo Day. Какое начало elevator pitch звучит наиболее сильно?",
+      "options": [
+        "Freelancers waste five hours a week chasing late invoices. We fix that pain point with automated reminders, and two hundred agencies already use it.",
+        "Hello everyone, today I will explain our backend architecture and read twenty features from my slides.",
+        "We don't have a clear value proposition yet, we just enjoy coding together."
+      ],
+      "answer": 0,
+      "explain": "Сильная структура за 60 секунд: <b>pain point</b> (конкретная боль) → <b>value proposition</b> (решение) → <b>early traction</b> (цифра)."
+    }
+  ],
+  "scenarios": [
+    {
+      "id": "en.modern.pitch.s1",
+      "title": "Demo Day: 60 секунд на питч",
+      "emoji": "🎤",
+      "userRole": "Ты",
+      "botRole": "Angel Investor",
+      "voice": "en-US",
+      "start": "n1",
+      "nodes": {
+        "n1": {
+          "say": "Alright, you've got sixty seconds! Give me your elevator pitch: what's the pain point?",
+          "tr": "Отлично, у тебя шестьдесят секунд! Давай свой elevator pitch: в чём главная боль?",
+          "choices": [
+            {
+              "text": "Remote teams waste hours digging through messy Slack threads. We turn daily chats into crisp two-minute digests.",
+              "next": "n2a",
+              "score": 2,
+              "feedback": "Острая боль + понятное решение в двух фразах 🔥"
+            },
+            {
+              "text": "We built a smart AI workspace with lots of dashboards and integrations.",
+              "next": "n2b",
+              "score": 1,
+              "feedback": "Слишком общо — инвестор сейчас спросит, зачем это нужно."
+            },
+            {
+              "text": "It's kind of like Slack, Notion, and email combined into one giant app.",
+              "next": "n2b",
+              "score": 0,
+              "feedback": "«Всё сразу» звучит размыто. Выдели одну главную проблему."
+            }
+          ]
+        },
+        "n2a": {
+          "say": "Clean value proposition! Do you have any early traction yet, or is it still just a prototype?",
+          "tr": "Чёткое ценностное предложение! Уже есть первые результаты или пока только прототип?",
+          "choices": [
+            {
+              "text": "We bootstrapped the beta six weeks ago, onboarded forty teams, and seventy percent open the digest every morning.",
+              "next": "n3",
+              "score": 2,
+              "feedback": "Скорость + цифры + привычка пользователей — мощный аргумент 💪"
+            },
+            {
+              "text": "A few people on LinkedIn liked my screenshots, so I think they'll pay soon.",
+              "next": "n3",
+              "score": 1,
+              "feedback": "Лайки — это приятно, но для early traction нужны реальные пользователи и удержание."
+            }
+          ]
+        },
+        "n2b": {
+          "say": "Hold on, that sounds pretty broad. What's the sharpest pain point, and why wouldn't someone just use Slack search?",
+          "tr": "Подожди, звучит слишком широко. Какая тут самая острая боль, и почему просто не использовать поиск в Slack?",
+          "choices": [
+            {
+              "text": "Fair pushback! People hate catching up after a day off. Our value proposition is a zero-effort morning brief, and forty beta teams already rely on it.",
+              "next": "n3",
+              "score": 2,
+              "feedback": "Отлично отбил возражение: сузил фокус и подкрепил цифрой 👍"
+            },
+            {
+              "text": "Because our design looks nicer and we're working super hard.",
+              "next": "n3",
+              "score": 0,
+              "feedback": "Красивого дизайна мало — нужна измеримая польза для пользователя."
+            }
+          ]
+        },
+        "n3": {
+          "say": "Nice! Last question: what's your unfair advantage if a big company copies this?",
+          "tr": "Классно! Последний вопрос: в чём твоё сильное преимущество, если крупный игрок это скопирует?",
+          "choices": [
+            {
+              "text": "We're lean, we iterate fast with our niche community, and we onboard users in thirty seconds with zero setup.",
+              "next": "n4",
+              "score": 2,
+              "feedback": "Скорость итераций + лёгкий онбординг — сильный ответ для ранней стадии 🔥"
+            },
+            {
+              "text": "We're bootstrapping directly with five hundred remote leads who shape our roadmap every week.",
+              "next": "n4",
+              "score": 2,
+              "feedback": "Близость к комьюнити и реальным клиентам — настоящее преимущество 👍"
+            },
+            {
+              "text": "Hopefully big companies just won't notice us.",
+              "next": "n4",
+              "score": 1,
+              "feedback": "Надеяться на незаметность — слабая стратегия, лучше опираться на скорость и нишу."
+            }
+          ]
+        },
+        "n4": {
+          "say": "Sharp pitch and solid answers. Send me a demo link and let's grab a call next week!",
+          "tr": "Чёткий питч и уверенные ответы. Скинь ссылку на демо, созвонимся на следующей неделе!",
+          "end": true
+        }
+      },
+      "ai": {
+        "enabled": false
+      }
+    }
+  ]
+}

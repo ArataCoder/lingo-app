@@ -1,0 +1,299 @@
+{
+  "id": "es.modern.dating",
+  "track": "es",
+  "level": "A2",
+  "title": "Знакомства и приглашение на кофе",
+  "emoji": "💘",
+  "estMinutes": 4,
+  "cheatsheet": [
+    {
+      "term": "¿Te apetece…?",
+      "tr": "тебе хочется…? / не хочешь…?",
+      "ex": "¿Te apetece tomar un café esta tarde?"
+    },
+    {
+      "term": "quedar a tomar algo",
+      "tr": "встретиться выпить чего-нибудь",
+      "ex": "¿Quieres quedar a tomar algo el viernes?"
+    },
+    {
+      "term": "caer bien",
+      "tr": "нравиться (как человек), быть симпатичным",
+      "ex": "Me caes muy bien, eres súper majo."
+    },
+    {
+      "term": "tener buen rollo",
+      "tr": "быть на одной волне, классный вайб",
+      "ex": "Con ella hay muy buen rollo."
+    },
+    {
+      "term": "¿A qué te dedicas?",
+      "tr": "чем ты занимаешься? (по работе)",
+      "ex": "Oye, ¿y tú a qué te dedicas?"
+    },
+    {
+      "term": "pasar el contacto",
+      "tr": "обменяться контактами / дать номер",
+      "ex": "¿Te importa si nos pasamos el contacto?"
+    },
+    {
+      "term": "me lo pasé genial",
+      "tr": "я отлично провёл время",
+      "ex": "Gracias por la tarde, me lo pasé genial."
+    },
+    {
+      "term": "repetir otro día",
+      "tr": "повторить в другой день (встретиться ещё)",
+      "ex": "¡Tenemos que repetir otro día!"
+    }
+  ],
+  "cards": [
+    {
+      "id": "c1",
+      "type": "choice",
+      "energy": "low",
+      "q": "Как мягко и естественно пригласить человека на кофе?",
+      "options": [
+        "Quiero que bebas café.",
+        "¿Te apetece tomar un café?",
+        "¿Dónde compras tu café?"
+      ],
+      "answer": 1,
+      "explain": "<b>¿Te apetece…?</b> — идеальная испанская фраза для приглашения без давления."
+    },
+    {
+      "id": "c2",
+      "type": "choice",
+      "energy": "low",
+      "q": "Что значит «Me caes muy bien»?",
+      "options": [
+        "Ты мне очень нравишься (как человек)",
+        "Ты споткнулся на улице",
+        "Ты живёшь очень далеко"
+      ],
+      "answer": 0,
+      "explain": "<b>Caer bien</b> — про симпатию и приятное общение. Не путай с глаголом <b>caerse</b> (падать)!"
+    },
+    {
+      "id": "c3",
+      "type": "flash",
+      "energy": "low",
+      "front": "tener buen rollo",
+      "back": "быть на одной волне, классный вайб"
+    },
+    {
+      "id": "c4",
+      "type": "listen",
+      "energy": "normal",
+      "audio": {
+        "text": "Oye, me lo pasé genial ayer tomando algo. ¿Repetimos la semana que viene?",
+        "lang": "es-ES",
+        "rate": 0.85
+      },
+      "q": "Что предлагает собеседник?",
+      "options": [
+        "Больше не встречаться",
+        "Встретиться снова на следующей неделе",
+        "Перенести встречу на сегодня"
+      ],
+      "answer": 1,
+      "explain": "<b>Me lo pasé genial</b> = я суперски провёл время. <b>¿Repetimos?</b> = повторим?"
+    },
+    {
+      "id": "c5",
+      "type": "listen",
+      "energy": "normal",
+      "audio": {
+        "text": "Qué buen rollo hay en este bar. Por cierto, ¿tú a qué te dedicas?",
+        "lang": "es-ES",
+        "rate": 0.85
+      },
+      "q": "О чём тебя спрашивают?",
+      "options": [
+        "В каком районе ты живёшь",
+        "Чем ты занимаешься (работа / дело)",
+        "Сколько лет ты учишь испанский"
+      ],
+      "answer": 1,
+      "explain": "<b>¿A qué te dedicas?</b> звучит гораздо мягче и естественнее, чем прямолинейное «¿Cuál es tu trabajo?»."
+    },
+    {
+      "id": "c6",
+      "type": "build",
+      "energy": "normal",
+      "prompt": "Хочешь встретиться выпить чего-нибудь в пятницу?",
+      "tokens": [
+        "¿Te",
+        "apetece",
+        "quedar",
+        "a",
+        "tomar",
+        "algo",
+        "el",
+        "viernes?"
+      ],
+      "distractors": [
+        "quiero",
+        "en"
+      ],
+      "pattern": "¿Te apetece + [действие] + [когда]?"
+    },
+    {
+      "id": "c7",
+      "type": "build",
+      "energy": "normal",
+      "prompt": "Я отлично провёл время сегодня.",
+      "tokens": [
+        "Me",
+        "lo",
+        "pasé",
+        "genial",
+        "hoy"
+      ],
+      "distractors": [
+        "la",
+        "paso"
+      ],
+      "pattern": "Me lo pasé genial + [когда]"
+    },
+    {
+      "id": "c8",
+      "type": "speak",
+      "energy": "normal",
+      "text": "Me caes muy bien. ¿Te apetece repetir otro día?",
+      "tr": "Ты мне очень нравишься. Хочешь повторить в другой день?",
+      "lang": "es-ES"
+    },
+    {
+      "id": "c9",
+      "type": "build",
+      "energy": "boost",
+      "prompt": "Если хочешь, давай обменяемся контактами.",
+      "tokens": [
+        "Si",
+        "quieres,",
+        "nos",
+        "pasamos",
+        "el",
+        "contacto"
+      ],
+      "distractors": [
+        "la",
+        "paso",
+        "quiere"
+      ],
+      "pattern": "Si quieres, nos pasamos + [что]"
+    }
+  ],
+  "scenarios": [
+    {
+      "id": "es.modern.dating.s1",
+      "title": "Первый кофе в Маласанье",
+      "emoji": "☕",
+      "userRole": "Ты",
+      "botRole": "Lucía",
+      "voice": "es-ES",
+      "start": "n1",
+      "nodes": {
+        "n1": {
+          "say": "¡Hola! Qué alegría verte por fin fuera de la app. ¿Qué tal la semana?",
+          "tr": "Привет! Как здорово наконец увидеть тебя вне приложения. Как неделя?",
+          "choices": [
+            {
+              "text": "¡Igualmente! Bastante bien, tenía muchas ganas de quedar a tomar algo.",
+              "next": "n2",
+              "score": 2,
+              "feedback": "Тёплое и естественное начало! «Tenía muchas ganas de…» = мне очень хотелось."
+            },
+            {
+              "text": "¡Hola, Lucía! Muy bien, y me encanta esta cafetería. ¿Tú qué tal?",
+              "next": "n2",
+              "score": 2,
+              "feedback": "Отлично: комплимент месту + встречный вопрос 👍"
+            },
+            {
+              "text": "Bien, normal.",
+              "next": "n2",
+              "score": 1,
+              "feedback": "Лаконично 🙂 На свидании лучше сразу вернуть вопрос собеседнику."
+            }
+          ]
+        },
+        "n2": {
+          "say": "Todo genial, la verdad. Oye, en tu perfil no ponía mucho… ¿A qué te dedicas?",
+          "tr": "Всё отлично, правда. Слушай, в профиле было немного… Чем ты занимаешься?",
+          "choices": [
+            {
+              "text": "Trabajo en tecnología, en remoto. ¿Y tú? ¿Qué haces?",
+              "next": "n3",
+              "score": 2,
+              "feedback": "Чётко и живо: ответил о себе и передал мяч обратно!"
+            },
+            {
+              "text": "Soy diseñador y llevo un año viviendo en España. ¿Y tú a qué te dedicas?",
+              "next": "n3",
+              "score": 2,
+              "feedback": "Супер! Сразу даёт зацепку для продолжения разговора."
+            },
+            {
+              "text": "No me gusta hablar de trabajo.",
+              "next": "n2b",
+              "score": 0,
+              "feedback": "Немного резко для первой встречи 😅 Лучше ответить легко и сменить тему."
+            }
+          ]
+        },
+        "n2b": {
+          "say": "¡Jaja, perdona! Tienes razón, mejor desconectar. ¿Qué te gusta hacer los fines de semana?",
+          "tr": "Ха-ха, прости! Ты прав, лучше отвлечься. Чем любишь заниматься по выходным?",
+          "choices": [
+            {
+              "text": "Me encanta descubrir cafeterías y pasear por la ciudad. ¿Y a ti?",
+              "next": "n3",
+              "score": 2,
+              "feedback": "Отлично сгладил момент и вернул лёгкий тон!"
+            },
+            {
+              "text": "Ver series y hacer deporte.",
+              "next": "n3",
+              "score": 1,
+              "feedback": "Хорошо! В следующий раз добавь «¿Y a ti?»."
+            }
+          ]
+        },
+        "n3": {
+          "say": "¡Qué guay! Me parece que tenemos muy buen rollo. Por cierto, me tengo que ir en diez minutos, pero no quiero perder el contacto.",
+          "tr": "Как классно! Мне кажется, у нас отличный вайб. Кстати, мне нужно уйти через 10 минут, но не хочу терять контакт.",
+          "choices": [
+            {
+              "text": "¡Totalmente, me caes súper bien! Nos pasamos el WhatsApp y repetimos otro día.",
+              "next": "n4",
+              "score": 2,
+              "feedback": "Бинго! И тепло, и конкретно, и сразу закинул удочку на вторую встречу 🔥"
+            },
+            {
+              "text": "Me lo pasé genial hoy. ¿Te apetece cenar o tomar algo la semana que viene?",
+              "next": "n4",
+              "score": 2,
+              "feedback": "Смело и обаятельно! Использовал сразу две ключевые фразы."
+            },
+            {
+              "text": "Vale, te paso mi número.",
+              "next": "n4",
+              "score": 1,
+              "feedback": "Ок! С «me lo pasé genial» звучит намного теплее."
+            }
+          ]
+        },
+        "n4": {
+          "say": "¡Hecho! Te escribo esta noche para quedar la semana que viene. ¡Me lo pasé genial!",
+          "tr": "Договорились! Напишу тебе сегодня вечером, чтобы встретиться на следующей неделе. Я отлично провела время!",
+          "end": true
+        }
+      },
+      "ai": {
+        "enabled": false
+      }
+    }
+  ]
+}

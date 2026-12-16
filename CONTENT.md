@@ -4,7 +4,7 @@
 
 ```text
 content/
-  catalog.json          дерево: треки → блоки → темы (80 тем: 40 ES + 40 EN)
+  catalog.json          дерево: треки → блоки → темы (94 темы: 47 ES + 47 EN)
   config.json           режимы энергии, XP, заморозка серии, аналитика, unlock
   surprise.json         Surprise Box: 20 фактов, ложных друзей, мемов, квизов и челленджей
   topics/<track>/<block>/<topic>.json   одна тема = один файл (8 слов + 9 карточек + сценарий)

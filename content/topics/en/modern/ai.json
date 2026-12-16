@@ -1,0 +1,288 @@
+{
+  "id": "en.modern.ai",
+  "track": "en",
+  "level": "B2",
+  "title": "AI, промпты и работа с инструментами",
+  "emoji": "🤖",
+  "estMinutes": 4,
+  "cheatsheet": [
+    {
+      "term": "prompt engineering",
+      "tr": "составление и настройка промптов",
+      "ex": "Good prompt engineering saves hours of manual editing."
+    },
+    {
+      "term": "to hallucinate",
+      "tr": "галлюцинировать (выдумывать факты)",
+      "ex": "The model can hallucinate citations if you don't give it sources."
+    },
+    {
+      "term": "context window",
+      "tr": "окно контекста (объём памяти запроса)",
+      "ex": "Paste the whole spec because this model has a huge context window."
+    },
+    {
+      "term": "to fine-tune",
+      "tr": "дообучить модель под задачу",
+      "ex": "We don't need to fine-tune yet; a better system prompt is enough."
+    },
+    {
+      "term": "sanity check",
+      "tr": "быстрая проверка на адекватность",
+      "ex": "Always do a quick sanity check on AI-generated SQL."
+    },
+    {
+      "term": "to automate the workflow",
+      "tr": "автоматизировать рабочий процесс",
+      "ex": "We used an AI agent to automate the weekly reporting workflow."
+    },
+    {
+      "term": "to iterate on a prompt",
+      "tr": "дорабатывать промпт шаг за шагом",
+      "ex": "Let's iterate on the prompt until the output format is consistent."
+    },
+    {
+      "term": "human in the loop",
+      "tr": "человек в контуре (финальный контроль за человеком)",
+      "ex": "For customer refunds, we keep a human in the loop."
+    }
+  ],
+  "cards": [
+    {
+      "id": "c1",
+      "type": "choice",
+      "energy": "low",
+      "q": "«The model hallucinated a citation» означает…",
+      "options": [
+        "Модель зависла от большой нагрузки",
+        "Модель уверенно выдумала несуществующую ссылку",
+        "Модель отказалась отвечать на запрос"
+      ],
+      "answer": 1,
+      "explain": "<b>to hallucinate</b> в ИИ = уверенно придумывать факты, ссылки или библиотеки, которых не существует."
+    },
+    {
+      "id": "c2",
+      "type": "choice",
+      "energy": "low",
+      "q": "Как естественно сказать «давай быстро проверим ответ ИИ на адекватность»?",
+      "options": [
+        "Let's make a normal control of the AI answer.",
+        "Let's check the AI mind quickly.",
+        "Let's do a quick sanity check on the AI output."
+      ],
+      "answer": 2,
+      "explain": "<b>do a sanity check on…</b> = быстро убедиться, что результат не содержит глупых ошибок."
+    },
+    {
+      "id": "c3",
+      "type": "flash",
+      "energy": "low",
+      "front": "human in the loop",
+      "back": "человек в контуре (финальная проверка и решение за человеком)"
+    },
+    {
+      "id": "c4",
+      "type": "listen",
+      "energy": "normal",
+      "audio": {
+        "text": "Before we spend money to fine-tune a model, let's iterate on the prompt and add two real examples.",
+        "lang": "en-US",
+        "rate": 0.85
+      },
+      "q": "Что предлагает коллега сделать сначала?",
+      "options": [
+        "Доработать промпт и добавить пару примеров",
+        "Сразу дообучить собственную модель",
+        "Отказаться от ИИ в этой задаче"
+      ],
+      "answer": 0,
+      "explain": "<b>iterate on the prompt</b> = улучшать промпт шаг за шагом, а <b>fine-tune</b> = дообучать модель."
+    },
+    {
+      "id": "c5",
+      "type": "listen",
+      "energy": "normal",
+      "audio": {
+        "text": "We automated the support triage workflow, but we still keep a human in the loop for billing issues.",
+        "lang": "en-US",
+        "rate": 0.85
+      },
+      "q": "Как теперь устроена поддержка?",
+      "options": [
+        "Все тикеты закрывает бот без участия людей",
+        "Сортировка автоматизирована, но вопросы оплаты проверяет человек",
+        "Автоматизацию отключили из-за ошибок оплаты"
+      ],
+      "answer": 1,
+      "explain": "<b>keep a human in the loop</b> = оставлять человека для проверки критичных решений."
+    },
+    {
+      "id": "c6",
+      "type": "build",
+      "energy": "normal",
+      "prompt": "Всегда делай быструю проверку кода от ИИ на адекватность.",
+      "tokens": [
+        "Always",
+        "do",
+        "a",
+        "sanity",
+        "check",
+        "on",
+        "AI",
+        "code."
+      ],
+      "distractors": [
+        "make",
+        "checking"
+      ],
+      "pattern": "Always do a sanity check on + [что]."
+    },
+    {
+      "id": "c7",
+      "type": "build",
+      "energy": "normal",
+      "prompt": "Давай доработаем промпт перед запуском.",
+      "tokens": [
+        "Let's",
+        "iterate",
+        "on",
+        "the",
+        "prompt",
+        "before",
+        "launch."
+      ],
+      "distractors": [
+        "repeat",
+        "for"
+      ],
+      "pattern": "Let's iterate on + [что] + before + [событие]."
+    },
+    {
+      "id": "c8",
+      "type": "speak",
+      "energy": "normal",
+      "text": "The model hallucinated a library name, so I tightened the prompt and gave it the docs.",
+      "tr": "Модель выдумала название библиотеки, поэтому я уточнил промпт и дал ей документацию.",
+      "lang": "en-US"
+    },
+    {
+      "id": "c9",
+      "type": "choice",
+      "energy": "boost",
+      "q": "Коллега вставил огромный лог в чат с моделью, и она «забыла» инструкции в начале. Как объяснить причину естественно?",
+      "options": [
+        "We hit the context window limit, so let's summarize the logs first.",
+        "The AI brain became full and lost all memory completely.",
+        "The prompt engineering broke the internet window."
+      ],
+      "answer": 0,
+      "explain": "<b>hit the context window limit</b> = упереться в лимит окна контекста. <b>summarize</b> — коротко сжать текст."
+    }
+  ],
+  "scenarios": [
+    {
+      "id": "en.modern.ai.s1",
+      "title": "Внедряем AI-агента в команде",
+      "emoji": "🤖",
+      "userRole": "Ты",
+      "botRole": "Product Lead",
+      "voice": "en-US",
+      "start": "n1",
+      "nodes": {
+        "n1": {
+          "say": "Hey! We want to automate our customer email workflow with AI. Should we fine-tune a custom model right away?",
+          "tr": "Привет! Мы хотим автоматизировать ответы клиентам с помощью ИИ. Стоит сразу дообучить свою модель?",
+          "choices": [
+            {
+              "text": "Let's start with prompt engineering and iterate on a prompt first before spending time to fine-tune.",
+              "next": "n2a",
+              "score": 2,
+              "feedback": "Прагматично и по-инженерному: сначала промпты, потом fine-tuning 🔥"
+            },
+            {
+              "text": "Fine-tuning sounds cool, let's train a custom model this week.",
+              "next": "n2b",
+              "score": 1,
+              "feedback": "Слишком рано для fine-tuning — лид сейчас уточнит риски и сроки."
+            },
+            {
+              "text": "AI never makes mistakes, so let's connect it straight to customers today.",
+              "next": "n2b",
+              "score": 0,
+              "feedback": "Слишком рискованно: модели могут галлюцинировать, нужен контроль."
+            }
+          ]
+        },
+        "n2a": {
+          "say": "Smart call, that's way faster. How do we make sure the model doesn't hallucinate wrong refund rules?",
+          "tr": "Разумно, так намного быстрее. Как убедиться, что модель не выдумает неправильные правила возврата?",
+          "choices": [
+            {
+              "text": "We can load our refund policy into the context window and keep a human in the loop for approval.",
+              "next": "n3",
+              "score": 2,
+              "feedback": "Документация в контексте + human in the loop — золотой стандарт 👍"
+            },
+            {
+              "text": "We'll just write a note in the prompt telling the model not to hallucinate.",
+              "next": "n3",
+              "score": 1,
+              "feedback": "Одного запрета в промпте мало — лучше дать точные правила и проверку человеком."
+            }
+          ]
+        },
+        "n2b": {
+          "say": "Hold on, fine-tuning takes weeks, and what if the model hallucinates a refund we never promised?",
+          "tr": "Подожди, дообучение займёт недели, а вдруг модель выдумает возврат, который мы не обещали?",
+          "choices": [
+            {
+              "text": "Fair point. Let's iterate on a prompt with our policy docs in the context window and keep a human in the loop.",
+              "next": "n3",
+              "score": 2,
+              "feedback": "Отлично перестроился: учёл риски и предложил безопасный первый шаг 💪"
+            },
+            {
+              "text": "Customers probably won't notice a few small hallucinations.",
+              "next": "n3",
+              "score": 0,
+              "feedback": "С деньгами клиентов так нельзя — ошибка ИИ дорого обходится."
+            }
+          ]
+        },
+        "n3": {
+          "say": "Love that safety net. How should we test the workflow before Monday's sprint review?",
+          "tr": "Отличная страховка. Как проверим этот процесс до обзора спринта в понедельник?",
+          "choices": [
+            {
+              "text": "Let's run fifty past tickets through it and do a quick sanity check on the drafts together.",
+              "next": "n4",
+              "score": 2,
+              "feedback": "Реальные данные + sanity check — чёткий план проверки 🔥"
+            },
+            {
+              "text": "I'll automate the draft step in staging first, then we can review the trickiest cases.",
+              "next": "n4",
+              "score": 2,
+              "feedback": "Безопасный тест на staging — суперподход 👍"
+            },
+            {
+              "text": "I'll test one email on Friday and ship it.",
+              "next": "n4",
+              "score": 1,
+              "feedback": "Одного письма мало — для ИИ нужна выборка разных кейсов."
+            }
+          ]
+        },
+        "n4": {
+          "say": "Sounds like a solid plan. Share the test results in Slack once you're ready!",
+          "tr": "Звучит как отличный план. Скинь результаты тестов в Slack, как будешь готов!",
+          "end": true
+        }
+      },
+      "ai": {
+        "enabled": false
+      }
+    }
+  ]
+}

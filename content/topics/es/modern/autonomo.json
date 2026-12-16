@@ -1,0 +1,292 @@
+{
+  "id": "es.modern.autonomo",
+  "track": "es",
+  "level": "A2",
+  "title": "Autónomo, счета и налоги",
+  "emoji": "🧾",
+  "estMinutes": 4,
+  "cheatsheet": [
+    {
+      "term": "darse de alta",
+      "tr": "зарегистрироваться (как ИП / autónomo)",
+      "ex": "Me voy a dar de alta como autónomo este mes."
+    },
+    {
+      "term": "emitir una factura",
+      "tr": "выставить счёт / инвойс",
+      "ex": "Tengo que emitir una factura al cliente."
+    },
+    {
+      "term": "el IVA",
+      "tr": "НДС (в Испании обычно 21%)",
+      "ex": "¿El precio incluye el IVA o es aparte?"
+    },
+    {
+      "term": "el IRPF",
+      "tr": "подоходный налог",
+      "ex": "En la factura aplico un quince por ciento de IRPF."
+    },
+    {
+      "term": "el gestor / la gestora",
+      "tr": "налоговый консультант / бухгалтер",
+      "ex": "Mi gestora presenta los impuestos cada trimestre."
+    },
+    {
+      "term": "la cuota de autónomos",
+      "tr": "ежемесячный взнос ИП в соцстрах",
+      "ex": "El primer año pago la tarifa plana de cuota de autónomos."
+    },
+    {
+      "term": "declarar los ingresos",
+      "tr": "задекларировать доходы",
+      "ex": "Hay que declarar los ingresos en Hacienda."
+    },
+    {
+      "term": "el gasto deducible",
+      "tr": "списываемый рабочий расход",
+      "ex": "El portátil nuevo es un gasto deducible."
+    }
+  ],
+  "cards": [
+    {
+      "id": "c1",
+      "type": "choice",
+      "energy": "low",
+      "q": "Кто такой «el gestor» для autónomo в Испании?",
+      "options": [
+        "Инспектор налоговой службы",
+        "Бухгалтер / налоговый консультант, который ведёт отчётность",
+        "Менеджер банка по ипотеке"
+      ],
+      "answer": 1,
+      "explain": "В Испании почти все <b>autónomos</b> работают с <b>gestor</b> или онлайн-<b>gestoría</b>, чтобы не ошибиться в квартальных декларациях."
+    },
+    {
+      "id": "c2",
+      "type": "choice",
+      "energy": "low",
+      "q": "«El gasto deducible» — это…",
+      "options": [
+        "Рабочий расход, который уменьшает налог",
+        "Штраф за просрочку платежа",
+        "Личный чек из супермаркета"
+      ],
+      "answer": 0,
+      "explain": "<b>Deducible</b> = вычитаемый. Ноут, коворкинг, софт для работы — главное просить полную <b>factura</b> с вашим NIE!"
+    },
+    {
+      "id": "c3",
+      "type": "flash",
+      "energy": "low",
+      "front": "emitir una factura",
+      "back": "выставить счёт (инвойс)"
+    },
+    {
+      "id": "c4",
+      "type": "listen",
+      "energy": "normal",
+      "audio": {
+        "text": "Al emitir una factura a una empresa española, normalmente añades el veintiuno por ciento de IVA.",
+        "lang": "es-ES",
+        "rate": 0.85
+      },
+      "q": "Что обычно добавляют в счёт для испанской компании?",
+      "options": [
+        "10% скидки",
+        "21% НДС (IVA)",
+        "Только дату рождения"
+      ],
+      "answer": 1,
+      "explain": "Стандартная ставка <b>IVA</b> в Испании — 21%. Для зарубежных клиентов правила другие — уточняй у <b>gestor</b>."
+    },
+    {
+      "id": "c5",
+      "type": "listen",
+      "energy": "normal",
+      "audio": {
+        "text": "Recuerda guardar todas las facturas de tus gastos deducibles antes del veinte de abril.",
+        "lang": "es-ES",
+        "rate": 0.85
+      },
+      "q": "Что просит сделать бухгалтер?",
+      "options": [
+        "Сохранить все счета рабочих расходов до 20 апреля",
+        "Закрыть ИП до конца апреля",
+        "Оплатить аренду на год вперёд"
+      ],
+      "answer": 0,
+      "explain": "В Испании квартальные отчёты (<b>trimestre</b>) сдают до 20 апреля, июля, октября и января."
+    },
+    {
+      "id": "c6",
+      "type": "build",
+      "energy": "normal",
+      "prompt": "Я хочу зарегистрироваться как autónomo.",
+      "tokens": [
+        "Quiero",
+        "darme",
+        "de",
+        "alta",
+        "como",
+        "autónomo"
+      ],
+      "distractors": [
+        "baja",
+        "para"
+      ],
+      "pattern": "Quiero darme de alta como + [кем]"
+    },
+    {
+      "id": "c7",
+      "type": "build",
+      "energy": "normal",
+      "prompt": "Мне нужно выставить счёт клиенту.",
+      "tokens": [
+        "Tengo",
+        "que",
+        "emitir",
+        "una",
+        "factura",
+        "al",
+        "cliente"
+      ],
+      "distractors": [
+        "un",
+        "en"
+      ],
+      "pattern": "Tengo que + [действие] + al cliente"
+    },
+    {
+      "id": "c8",
+      "type": "speak",
+      "energy": "normal",
+      "text": "Hola, ¿puedo meter este portátil como gasto deducible en el trimestre?",
+      "tr": "Привет, могу ли я провести этот ноутбук как списываемый расход в квартале?",
+      "lang": "es-ES"
+    },
+    {
+      "id": "c9",
+      "type": "choice",
+      "energy": "boost",
+      "q": "Клиент спрашивает итоговую сумму. Как уточнить, что 1000 € — это без НДС?",
+      "options": [
+        "Son mil euros sin cuota de autónomos.",
+        "Son mil euros más IVA.",
+        "Son mil euros con IRPF gratis."
+      ],
+      "answer": 1,
+      "explain": "<b>Más IVA</b> = «плюс НДС». В B2B в Испании цены почти всегда называют именно так."
+    }
+  ],
+  "scenarios": [
+    {
+      "id": "es.modern.autonomo.s1",
+      "title": "Консультация у гестора",
+      "emoji": "🧾",
+      "userRole": "Ты",
+      "botRole": "Gestora",
+      "voice": "es-ES",
+      "start": "n1",
+      "nodes": {
+        "n1": {
+          "say": "¡Hola! Me dijiste que quieres trabajar por tu cuenta. ¿Ya estás dado de alta como autónomo?",
+          "tr": "Привет! Ты говорил, что хочешь работать на себя. Ты уже зарегистрирован как autónomo?",
+          "choices": [
+            {
+              "text": "Todavía no. Quiero darme de alta este mes y necesito ayuda.",
+              "next": "n2",
+              "score": 2,
+              "feedback": "Отлично: ясно объяснил ситуацию и зачем пришёл!"
+            },
+            {
+              "text": "No, todavía no. ¿Cuánto cuesta la cuota de autónomos el primer año?",
+              "next": "n2",
+              "score": 2,
+              "feedback": "Умный вопрос — в первый год часто доступна льготная tarifa plana."
+            },
+            {
+              "text": "No, todavía no.",
+              "next": "n2",
+              "score": 1,
+              "feedback": "Ок, коротко. Можно сразу спросить про старт и взносы."
+            }
+          ]
+        },
+        "n2": {
+          "say": "Perfecto, yo te tramito el alta en Hacienda y en la Seguridad Social. ¿Tus clientes están en España o fuera?",
+          "tr": "Отлично, я оформлю регистрацию в налоговой и соцстрахе. Твои клиенты в Испании или за границей?",
+          "choices": [
+            {
+              "text": "La mayoría están en España. ¿Cómo debo emitir una factura con IVA e IRPF?",
+              "next": "n3",
+              "score": 2,
+              "feedback": "Топ! Ты даже учёл, что «y» перед звуком «i» меняется на «e» (IVA e IRPF) 🔥"
+            },
+            {
+              "text": "Tengo clientes en Europa. ¿También tengo que declarar los ingresos aquí?",
+              "next": "n2b",
+              "score": 2,
+              "feedback": "Супервопрос! Резиденты Испании декларируют доходы по всему миру."
+            },
+            {
+              "text": "En España.",
+              "next": "n3",
+              "score": 1,
+              "feedback": "Понятно! Но про налоги в счёте стоит спросить сразу."
+            }
+          ]
+        },
+        "n2b": {
+          "say": "Sí, si vives aquí hay que declarar los ingresos en España, aunque para clientes de la Unión Europea suele ir sin IVA.",
+          "tr": "Да, если живёшь здесь, доходы надо декларировать в Испании, хотя для клиентов из ЕС счёт обычно без НДС.",
+          "choices": [
+            {
+              "text": "Entendido. ¿Y qué gastos deducibles puedo incluir?",
+              "next": "n3",
+              "score": 2,
+              "feedback": "Отлично! Сразу перешёл к оптимизации расходов."
+            },
+            {
+              "text": "Vale, gracias por explicarlo.",
+              "next": "n3",
+              "score": 1,
+              "feedback": "Вежливо и ясно!"
+            }
+          ]
+        },
+        "n3": {
+          "say": "Te enviaré una plantilla para emitir facturas con el IVA y el IRPF correctos. Recuerda pedir factura con tu NIE para cada gasto deducible.",
+          "tr": "Я пришлю тебе шаблон для выставления счетов с правильными IVA и IRPF. Не забывай просить фактуру с твоим NIE для каждого рабочего расхода.",
+          "choices": [
+            {
+              "text": "¡Genial! ¿Te mando las facturas cada mes o al final del trimestre?",
+              "next": "n4",
+              "score": 2,
+              "feedback": "Практично на 100%: сразу договорился о рабочем процессе с бухгалтером."
+            },
+            {
+              "text": "Perfecto, gracias. ¿Cuándo empezamos con el alta?",
+              "next": "n4",
+              "score": 2,
+              "feedback": "Чётко: переводишь разговор в конкретное действие 💪"
+            },
+            {
+              "text": "Vale, lo apunto.",
+              "next": "n4",
+              "score": 1,
+              "feedback": "Хорошо! «Lo apunto» = беру на заметку."
+            }
+          ]
+        },
+        "n4": {
+          "say": "Mándamelas cada mes por la carpeta compartida y así llegamos tranquilos al trimestre. ¡Mucha suerte con tu proyecto!",
+          "tr": "Присылай их каждый месяц в общую папку, и спокойно закроем квартал. Удачи с проектом!",
+          "end": true
+        }
+      },
+      "ai": {
+        "enabled": false
+      }
+    }
+  ]
+}

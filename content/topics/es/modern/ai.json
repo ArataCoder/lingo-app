@@ -1,0 +1,301 @@
+{
+  "id": "es.modern.ai",
+  "track": "es",
+  "level": "B1",
+  "title": "ИИ, гаджеты и техподдержка",
+  "emoji": "🤖",
+  "estMinutes": 4,
+  "cheatsheet": [
+    {
+      "term": "la inteligencia artificial",
+      "tr": "искусственный интеллект (ИИ)",
+      "ex": "Uso la inteligencia artificial para practicar español."
+    },
+    {
+      "term": "reiniciar el router",
+      "tr": "перезагрузить роутер",
+      "ex": "He probado a reiniciar el router, pero sigue sin internet."
+    },
+    {
+      "term": "se ha colgado",
+      "tr": "зависло (приложение / компьютер / телефон)",
+      "ex": "El ordenador se ha colgado justo antes de guardar."
+    },
+    {
+      "term": "actualizar la app",
+      "tr": "обновить приложение",
+      "ex": "Tienes que actualizar la app a la última versión."
+    },
+    {
+      "term": "la copia de seguridad",
+      "tr": "резервная копия (бэкап)",
+      "ex": "Haz una copia de seguridad antes de cambiar de móvil."
+    },
+    {
+      "term": "contraseña olvidada",
+      "tr": "забытый пароль",
+      "ex": "He pulsado en contraseña olvidada para recuperarla."
+    },
+    {
+      "term": "el soporte técnico",
+      "tr": "техподдержка",
+      "ex": "He escrito al soporte técnico porque falla el pago."
+    },
+    {
+      "term": "la cobertura",
+      "tr": "связь / покрытие мобильной сети",
+      "ex": "En el metro no tengo cobertura."
+    }
+  ],
+  "cards": [
+    {
+      "id": "c1",
+      "type": "choice",
+      "energy": "low",
+      "q": "Что значит «Se ha colgado la aplicación»?",
+      "options": [
+        "Приложение удалилось",
+        "Приложение зависло",
+        "Приложение обновилось"
+      ],
+      "answer": 1,
+      "explain": "<b>Colgarse</b> в техно-контексте = зависнуть (буквально «повиснуть»). Подходит для компа, телефона и приложений."
+    },
+    {
+      "id": "c2",
+      "type": "choice",
+      "energy": "low",
+      "q": "«No tengo cobertura» — о чём речь?",
+      "options": [
+        "Нет памяти на телефоне",
+        "Нет сети / не ловит связь",
+        "Села батарея"
+      ],
+      "answer": 1,
+      "explain": "<b>La cobertura</b> = покрытие сети. Очень нужное слово в старых испанских домах с толстыми стенами!"
+    },
+    {
+      "id": "c3",
+      "type": "flash",
+      "energy": "low",
+      "front": "la copia de seguridad",
+      "back": "резервная копия (бэкап)"
+    },
+    {
+      "id": "c4",
+      "type": "listen",
+      "energy": "normal",
+      "audio": {
+        "text": "Antes de abrir una incidencia, prueba a reiniciar el router y comprueba si la luz verde parpadea.",
+        "lang": "es-ES",
+        "rate": 0.85
+      },
+      "q": "Что просит сделать техподдержка?",
+      "options": [
+        "Купить новый роутер сегодня",
+        "Перезагрузить роутер и проверить зелёный индикатор",
+        "Сменить пароль от почты"
+      ],
+      "answer": 1,
+      "explain": "<b>Abrir una incidencia</b> = создать тикет в поддержке. <b>Parpadear</b> = мигать."
+    },
+    {
+      "id": "c5",
+      "type": "listen",
+      "energy": "normal",
+      "audio": {
+        "text": "Utilizo herramientas de inteligencia artificial para resumir reuniones, pero siempre reviso el texto final.",
+        "lang": "es-ES",
+        "rate": 0.85
+      },
+      "q": "Как человек использует ИИ в работе?",
+      "options": [
+        "Делает с помощью ИИ саммари встреч, но всегда проверяет текст",
+        "Полностью заменил коллег на ИИ",
+        "Вообще не доверяет ИИ и не использует его"
+      ],
+      "answer": 0,
+      "explain": "<b>Resumir reuniones</b> = делать саммари встреч. <b>Revisar</b> = проверять."
+    },
+    {
+      "id": "c6",
+      "type": "build",
+      "energy": "normal",
+      "prompt": "Я уже пробовал перезагрузить роутер.",
+      "tokens": [
+        "Ya",
+        "he",
+        "probado",
+        "a",
+        "reiniciar",
+        "el",
+        "router"
+      ],
+      "distractors": [
+        "la",
+        "ha"
+      ],
+      "pattern": "Ya he probado a + [действие]"
+    },
+    {
+      "id": "c7",
+      "type": "build",
+      "energy": "normal",
+      "prompt": "Нужно обновить приложение сегодня.",
+      "tokens": [
+        "Hay",
+        "que",
+        "actualizar",
+        "la",
+        "app",
+        "hoy"
+      ],
+      "distractors": [
+        "el",
+        "ayer"
+      ],
+      "pattern": "Hay que + [действие] + [когда]"
+    },
+    {
+      "id": "c8",
+      "type": "speak",
+      "energy": "normal",
+      "text": "Buenas, el ordenador se ha colgado después de actualizar el sistema.",
+      "tr": "Здравствуйте, компьютер завис после обновления системы.",
+      "lang": "es-ES"
+    },
+    {
+      "id": "c9",
+      "type": "build",
+      "energy": "boost",
+      "prompt": "Я сделал резервную копию в облаке.",
+      "tokens": [
+        "Hice",
+        "una",
+        "copia",
+        "de",
+        "seguridad",
+        "en",
+        "la",
+        "nube"
+      ],
+      "distractors": [
+        "un",
+        "hago",
+        "el"
+      ],
+      "pattern": "Hice una copia de seguridad + [где]"
+    }
+  ],
+  "scenarios": [
+    {
+      "id": "es.modern.ai.s1",
+      "title": "Звонок в техподдержку интернета",
+      "emoji": "🤖",
+      "userRole": "Ты",
+      "botRole": "Soporte técnico",
+      "voice": "es-ES",
+      "start": "n1",
+      "nodes": {
+        "n1": {
+          "say": "Buenas tardes, le atiende el soporte técnico. Ya pasó el asistente de inteligencia artificial. ¿En qué puedo ayudarle?",
+          "tr": "Добрый день, на линии техподдержка. Вы уже прошли ИИ-ассистента. Чем могу помочь?",
+          "choices": [
+            {
+              "text": "Hola, desde esta mañana no tengo internet en casa y la app se ha colgado dos veces.",
+              "next": "n2",
+              "score": 2,
+              "feedback": "Чёткое описание проблемы с контекстом — отлично для B1!"
+            },
+            {
+              "text": "Buenas tardes, ya he probado a reiniciar el router, pero sigue sin conexión.",
+              "next": "n2",
+              "score": 2,
+              "feedback": "Супер! Сразу опередил стандартный совет техподдержки 🔥"
+            },
+            {
+              "text": "No funciona el internet.",
+              "next": "n2",
+              "score": 1,
+              "feedback": "Понятно, но на уровне B1 лучше сразу добавить, что ты уже пробовал."
+            }
+          ]
+        },
+        "n2": {
+          "say": "Entiendo. Voy a comprobar la línea desde aquí. Mientras tanto, ¿ha actualizado la app del operador en su móvil?",
+          "tr": "Понимаю. Сейчас проверю линию отсюда. Тем временем, вы обновили приложение оператора на телефоне?",
+          "choices": [
+            {
+              "text": "Sí, acabo de actualizar la app, pero me pide recuperar la contraseña olvidada.",
+              "next": "n3",
+              "score": 2,
+              "feedback": "Отлично: «acabo de…» (только что) + точная деталь про пароль."
+            },
+            {
+              "text": "Todavía no, porque ahora mismo tengo muy poca cobertura en casa.",
+              "next": "n2b",
+              "score": 2,
+              "feedback": "Реалистично и грамотно! «Tener poca cobertura» = плохая связь."
+            },
+            {
+              "text": "Creo que sí.",
+              "next": "n3",
+              "score": 1,
+              "feedback": "Ок, но лучше описать поконкретнее, что именно происходит."
+            }
+          ]
+        },
+        "n2b": {
+          "say": "Claro, sin Wi-Fi ni cobertura cuesta actualizarla. No se preocupe, le envío un enlace ligero por SMS para restablecer la contraseña.",
+          "tr": "Конечно, без Wi-Fi и связи тяжело обновиться. Не волнуйтесь, пришлю лёгкую ссылку по СМС для сброса пароля.",
+          "choices": [
+            {
+              "text": "Perfecto, gracias. ¿Y ve algún fallo en mi línea?",
+              "next": "n3",
+              "score": 2,
+              "feedback": "Уверенно возвращаешь разговор к главной проблеме 👍"
+            },
+            {
+              "text": "Vale, espero el mensaje.",
+              "next": "n3",
+              "score": 1,
+              "feedback": "Хорошо! Не забудь спросить про статус линии."
+            }
+          ]
+        },
+        "n3": {
+          "say": "Veo un corte técnico en su zona. Si reinicia el router en diez minutos, debería volver la señal. También le abro una incidencia por si falla.",
+          "tr": "Вижу технический сбой в вашем районе. Если перезагрузите роутер через 10 минут, сигнал должен вернуться. Также открою заявку на случай, если не поможет.",
+          "choices": [
+            {
+              "text": "Genial, muchas gracias. ¿Me puede pasar el número de incidencia por si tengo que volver a llamar?",
+              "next": "n4",
+              "score": 2,
+              "feedback": "Уровень про! Номер заявки (número de incidencia) всегда спасает при повторном звонке."
+            },
+            {
+              "text": "Entendido. Por si acaso haré una copia de seguridad cuando vuelva la conexión.",
+              "next": "n4",
+              "score": 2,
+              "feedback": "Отлично вплёл фразу про бэкап, звучит очень естественно!"
+            },
+            {
+              "text": "Vale, gracias, adiós.",
+              "next": "n4",
+              "score": 1,
+              "feedback": "Вежливо, но всегда полезно попросить номер заявки."
+            }
+          ]
+        },
+        "n4": {
+          "say": "Por supuesto, ya le llega por correo y en la app. Siento las molestias y gracias por su paciencia.",
+          "tr": "Конечно, он уже идёт вам на почту и в приложение. Извините за неудобства и спасибо за терпение.",
+          "end": true
+        }
+      },
+      "ai": {
+        "enabled": false
+      }
+    }
+  ]
+}

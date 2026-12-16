@@ -1,12 +1,37 @@
 /* Lingo Brain v7.0 engine: каталог тем, «Нет сил», Surprise Box, заморозка серии,
    тренажёр уха, конструктор фраз, шпаргалки, сценарии, нейроозвучка и трекер слов. */
 (function () {
-  var VER = "16";
+  var VER = "17";
   var V = { cat: null, cfg: null, sur: null, topics: {}, failed: false, track: "es", run: null, lastRun: null };
   var DEF_LANG = { es: "es-ES", en: "en-US" };
   var ACCENT = { "es-ES": "🇪🇸 Кастилья", "es-MX": "🇲🇽 Латино", "es-US": "🌎 Латино", "en-GB": "🇬🇧 Британский", "en-US": "🇺🇸 Американский" };
   var LETTERS = "ABCD";
   var CAT_FILTER = "all";
+
+  // Сохраняем S.feats через merge() из base.js и при перезагрузке страницы
+  (function () {
+    var _origMerge = window.merge;
+    if (typeof _origMerge === "function") {
+      window.merge = function (src) {
+        var b = _origMerge(src);
+        b.feats = (src && src.feats && typeof src.feats === "object") ? Object.assign({}, src.feats) : {};
+        return b;
+      };
+    }
+    try {
+      var raw = JSON.parse(localStorage.getItem(KEY) || "null");
+      if (raw && raw.feats && typeof raw.feats === "object") S.feats = Object.assign({}, raw.feats, S.feats || {});
+    } catch (e) {}
+    if (!S.feats || typeof S.feats !== "object") S.feats = {};
+  })();
+  function markFeat(k) {
+    S.feats = S.feats || {};
+    S.feats[k] = (S.feats[k] || 0) + 1;
+  }
+  function checkNightFeat() {
+    var h = new Date().getHours();
+    if (h >= 22 || h < 5) markFeat("night");
+  }
 
   // ---------- Эмодзи через Twemoji SVG (с откатом на системные) ----------
   var TW = { base: "https://cdn.jsdelivr.net/gh/jdecked/twemoji@latest/assets/svg/", ok: 0, bad: 0, off: false };
@@ -125,6 +150,7 @@
   function prevOf(id) { var o = blockOrder(id), i = o.map(function (x) { return x.id; }).indexOf(id); return i > 0 ? o[i - 1] : null; }
   function nextOf(id) { var o = blockOrder(id), i = o.map(function (x) { return x.id; }).indexOf(id); return i >= 0 && i + 1 < o.length ? o[i + 1] : null; }
   function isOpen(id) {
+    if (window.LB && LB.hasPerk && LB.hasPerk("unlockAll")) return true;
     var o = blockOrder(id).map(function (x) { return x.id; }), i = o.indexOf(id);
     if (i < 0) return false; if (i === 0) return true;
     if (!(V.cfg && V.cfg.unlock && V.cfg.unlock.mode === "chain")) return true;
@@ -473,7 +499,7 @@
   modal.addEventListener("click", function (e) { if (e.target === modal) modal.classList.remove("show"); });
 
   var quick = document.querySelector(".quick");
-  var row = E("div", "v3row", '<button type="button" class="v3b low" id="v3low">Нет сил<small>45 сек</small></button><button type="button" class="v3b sur" id="v3sur">Сюрприз<small>+5 XP</small></button><button type="button" class="v3b cat" id="v3catBtn">Все темы<small id="v3catN">80</small></button>');
+  var row = E("div", "v3row", '<button type="button" class="v3b low" id="v3low">Нет сил<small>45 сек</small></button><button type="button" class="v3b sur" id="v3sur">Сюрприз<small>+5 XP</small></button><button type="button" class="v3b cat" id="v3catBtn">Все темы<small id="v3catN">94</small></button>');
   quick.parentNode.insertBefore(row, quick.nextSibling);
   var chips = document.querySelector("#scr_home .chips");
   var fz = E("div", "chip", '<span id="v3fzN">0</span>'); fz.onclick = function () { show("profile"); }; chips.insertBefore(fz, chips.firstChild);
@@ -481,7 +507,7 @@
   var nb = E("button", null, '<span class="i"></span><span>Темы</span>'); nb.type = "button"; nb.setAttribute("data-go", "catalog"); nb.onclick = function () { show("catalog"); };
   nav.insertBefore(nb, nav.lastElementChild);
   var setGroup = $("profSettingsGroup") || $("scr_profile");
-  var fzCard = E("div", "v5prof-item v3fz-row", '<div class="v3fz"><span class="e">' + ICO("snow") + '</span><div class="v3fz-txt"><b>Заморозка серии · <span id="v3fzP">0</span>/2</b><p>Автоматически спасает серию при пропуске дня</p></div><button type="button" class="v3fz-btn" id="v3fzBuy">50 XP</button></div>');
+  var fzCard = E("div", "v5prof-item v3fz-row", '<div class="v3fz"><span class="e">' + ICO("snow") + '</span><div class="v3fz-txt"><b>Заморозка серии · <span id="v3fzP">0</span>/2</b><p id="v3fzSub">Автоматически спасает серию при пропуске дня</p></div><button type="button" class="v3fz-btn" id="v3fzBuy">50 XP</button></div>');
   setGroup.appendChild(fzCard);
 
   $("v3low").onclick = function () { lowEnergy(); };
@@ -492,8 +518,9 @@
   Array.prototype.forEach.call(document.querySelectorAll("#v3flt button"), function (b) { b.onclick = function () { CAT_FILTER = b.getAttribute("data-f"); haptic("light"); renderCatalog(); }; });
 
   // ---------- Заморозка серии ----------
-  function fzCost() { return (V.cfg && V.cfg.streakFreeze && V.cfg.streakFreeze.costXp) || 50; }
-  function fzMax() { return (V.cfg && V.cfg.streakFreeze && V.cfg.streakFreeze.maxStored) || 2; }
+  function hasFreeFreezes() { return !!(window.LB && LB.hasPerk && LB.hasPerk("freeFreezes")); }
+  function fzCost() { return hasFreeFreezes() ? 0 : ((V.cfg && V.cfg.streakFreeze && V.cfg.streakFreeze.costXp) || 50); }
+  function fzMax() { var baseMax = (V.cfg && V.cfg.streakFreeze && V.cfg.streakFreeze.maxStored) || 2; return hasFreeFreezes() ? Math.max(3, baseMax) : baseMax; }
   function daysBetween(a, b) { var x = new Date(a + "T12:00:00"), y = new Date(b + "T12:00:00"); return Math.round((y - x) / 86400000); }
   function applyFreeze() {
     if (!S.lastDay || !S.streak) return;
@@ -505,16 +532,27 @@
   function buyFreeze() {
     var c = fzCost();
     if ((S.freezes || 0) >= fzMax()) { toast("Уже максимум заморозок"); return; }
-    if (S.xp < c) { toast("Нужно ещё " + (c - S.xp) + " XP"); haptic("warning"); return; }
-    S.xp -= c; S.freezes = (S.freezes || 0) + 1; save(); haptic("success"); toast("Заморозка добавлена в запас"); renderFreeze();
+    if (c > 0 && S.xp < c) { toast("Нужно ещё " + (c - S.xp) + " XP"); haptic("warning"); return; }
+    if (c > 0) S.xp -= c;
+    S.freezes = (S.freezes || 0) + 1; save(); haptic("success");
+    toast(c === 0 ? "Щит серии пополнен бесплатно (Lingo Plus)" : "Заморозка добавлена в запас");
+    if (c > 0 && $("pXp")) $("pXp").textContent = S.xp;
+    renderFreeze();
   }
   function renderFreeze() {
-    var n = S.freezes || 0, c = fzCost();
+    var n = S.freezes || 0, c = fzCost(), mx = fzMax(), plus = hasFreeFreezes();
     if ($("v3fzN")) $("v3fzN").textContent = n;
-    $("v3fzP").textContent = n; $("v3fzP").parentNode.lastChild.textContent = "/" + fzMax();
+    if ($("v3fzP")) {
+      $("v3fzP").textContent = n;
+      $("v3fzP").parentNode.lastChild.textContent = "/" + mx;
+    }
+    var sub = $("v3fzSub");
+    if (sub) sub.textContent = plus ? "Щит серии Lingo Plus: до " + mx + " шт., бесплатное пополнение" : "Автоматически спасает серию при пропуске дня";
     var b = $("v3fzBuy");
-    b.textContent = n >= fzMax() ? "Полный" : "Купить · " + c + " XP";
-    b.disabled = (n >= fzMax() || S.xp < c);
+    if (b) {
+      b.textContent = n >= mx ? "Полный" : (c === 0 ? "Пополнить · 0 XP" : "Купить · " + c + " XP");
+      b.disabled = (n >= mx || (c > 0 && S.xp < c));
+    }
   }
 
   // ---------- Хуки поверх базовых экранов ----------
@@ -525,6 +563,10 @@
     if (n === "profile") renderFreeze();
     if (n !== "play") stopTimer();
     if (n !== "cheat") stopCheat();
+  });
+  LB.on("premium", function () {
+    renderFreeze();
+    if (current === "catalog") renderCatalog();
   });
   LB.handle("back", function () {
     if (current === "play" || current === "scen") { if (window.speechSynthesis) speechSynthesis.cancel(); toast("Пауза — это ок 💛"); if (V.run && V.run.topicId) openTopic(V.run.topicId); else show("home"); return true; }
@@ -537,7 +579,7 @@
   window.again = function () { if (V.lastRun && LAST.topic === V.lastRun.key) V.lastRun.fn(); else _again(); };
   window.start = function (l, k) { if (k && String(k).indexOf(".") > 0) return openTopic(k); return _start(l, k); };
 
-  window.__v3.openTopic = openTopic; window.__v3.renderCatalog = renderCatalog; window.__v3.lowEnergy = lowEnergy; window.__v3.surprise = surprise; window.__v3.openCheat = openCheat; window.__v3.runTopicCards = runTopicCards; window.__v3.prep = prep; window.__v3.isPassed = isPassed; window.__v3.setTrack = setTrack;
+  window.__v3.openTopic = openTopic; window.__v3.renderCatalog = renderCatalog; window.__v3.lowEnergy = lowEnergy; window.__v3.surprise = surprise; window.__v3.openCheat = openCheat; window.__v3.runTopicCards = runTopicCards; window.__v3.prep = prep; window.__v3.isPassed = isPassed; window.__v3.setTrack = setTrack; window.__v3.markFeat = markFeat; window.__v3.shareTopic = shareTopic; window.__v3.handleTopicDeepLink = handleTopicDeepLink;
 
   // ---------- Каталог ----------
   function renderCatalog() {
@@ -577,7 +619,7 @@
         var st = open ? (done ? ICO("check") : ICO("play")) : (has ? ICO("lock") : ICO("slow"));
         var subLine = pv ? "<small>Откроется после «" + esc(pv.title) + "» от 60%</small>" : (open && tp.id === nextId ? '<small class="next-lbl">Следующая по порядку</small>' : "");
         var r = E("div", "v3t " + cls, '<span class="em">' + tp.emoji + '</span><span class="tt">' + esc(tp.title) + subLine + '</span><span class="lv">' + esc(tp.level) + '</span><span class="st" aria-hidden="true">' + st + "</span>");
-        r.onclick = function () { if (open) { haptic("medium"); V.fresh = null; openTopic(tp.id); } else if (has) { haptic("warning"); toast("Сначала пройди «" + (pv ? pv.title : "предыдущую тему") + "» — раунд от 60%"); } else { haptic("soft"); toast("Тема в работе"); } };
+        r.onclick = function () { if (open) { haptic("medium"); V.fresh = null; openTopic(tp.id); } else if (has) { haptic("warning"); toast("Откроется после «" + (pv ? pv.title : "предыдущей темы") + "» от 60% · или сразу с Lingo Plus"); } else { haptic("soft"); toast("Тема в работе"); } };
         rows.push(r);
       });
       if (!rows.length) return;
@@ -590,6 +632,69 @@
     });
     if (!shownAny) {
       box.appendChild(E("div", "wempty panel", CAT_FILTER === "done" ? "Пока нет пройденных тем в этом языке — выбери первую во вкладке «Доступные»." : "Все открытые темы в этом треке пройдены."));
+    }
+    if (!(window.LB && LB.hasPerk && LB.hasPerk("unlockAll")) && CAT_FILTER !== "done") {
+      var hint = E("button", "v3plus-hint",
+        '<span class="e" aria-hidden="true">' + ICO("crown") + '</span>' +
+        '<span class="tx"><b>Нужна конкретная тема прямо сейчас? </b><small>Lingo Plus открывает все ' + rd + ' тем без ожидания</small></span>' +
+        '<span class="go" aria-hidden="true">' + ICO("chevron") + "</span>");
+      hint.type = "button";
+      hint.onclick = function () {
+        haptic("light");
+        if (window.lbOpenPlus) window.lbOpenPlus("Открой все 94 темы сразу — без ожидания цепочки");
+        else show("profile");
+      };
+      box.appendChild(hint);
+    }
+  }
+
+  // ---------- Поделиться темой и диплинк ----------
+  function shareTopic(id) {
+    var t = V.topics[id], title = (t && t.title) || id;
+    var link = "https://t.me/LingoBrainBOT?start=topic_" + encodeURIComponent(id);
+    var text = "Зацени тему «" + title + "» в Lingo Brain — 2 минуты и готово 🧠";
+    var url = "https://t.me/share/url?url=" + encodeURIComponent(link) + "&text=" + encodeURIComponent(text);
+    haptic("medium");
+    trk("topic_shared", { topic_id: id, track: (t && t.track) || null });
+    var tw = window.Telegram && Telegram.WebApp;
+    try { if (tw && tw.initData && tw.openTelegramLink) { tw.openTelegramLink(url); return; } } catch (e) {}
+    try { if (navigator.share) { navigator.share({ text: text, url: link }).catch(function () {}); return; } } catch (e) {}
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(link).then(function () { toast("Ссылка на тему скопирована"); }).catch(function () { toast("Ссылка скопирована"); });
+        return;
+      }
+    } catch (e) {}
+    try { window.open(url, "_blank"); } catch (e) {}
+    toast("Ссылка на тему готова");
+  }
+
+  var deepLinkHandled = false;
+  function handleTopicDeepLink() {
+    if (deepLinkHandled || $("lbonb")) return;
+    var tid = null;
+    try {
+      var qp = new URLSearchParams(location.search).get("topic");
+      var qm = qp ? /^(?:topic_)?([a-z]{2}\.[a-z0-9_]+\.[a-z0-9_]+)$/.exec(String(qp).trim()) : null;
+      if (qm) tid = qm[1];
+    } catch (e) {}
+    if (!tid) {
+      try {
+        var sp = (window.Telegram && Telegram.WebApp && Telegram.WebApp.initDataUnsafe && Telegram.WebApp.initDataUnsafe.start_param) || "";
+        var sm = /^topic_([a-z]{2}\.[a-z0-9_]+\.[a-z0-9_]+)$/.exec(String(sp).trim());
+        if (sm) tid = sm[1];
+      } catch (e) {}
+    }
+    if (!tid || !V.topics[tid]) return;
+    deepLinkHandled = true;
+    var tp = V.topics[tid];
+    if (isOpen(tid)) {
+      openTopic(tid);
+    } else {
+      V.track = tp.track || V.track;
+      setTrack(V.track);
+      show("catalog");
+      toast("Тема «" + tp.title + "» — открой по цепочке или сразу с Lingo Plus");
     }
   }
 
@@ -611,6 +716,7 @@
     if (t.cheatsheet && t.cheatsheet.length) act("bolt", "Шпаргалка за 30 сек", t.cheatsheet.length + " ключевых слов с озвучкой", function () { openCheat(id); }, false);
     (t.scenarios || []).forEach(function (s) { act("chat", "Сценарий: " + esc(s.title), "Живой диалог с выбором реплик", function () { runScenario(id, s.id); }, false); });
     act("rocket", "Гиперфокус", "Все " + t.cards.length + " карточек · XP ×1.5", function () { runTopicCards(id, "boost"); }, false);
+    act("share", "Поделиться темой", "Отправить другу ссылку на эту тему", function () { shareTopic(id); }, false);
     box.appendChild(acts);
     show("topic"); haptic("light");
   }
@@ -667,9 +773,32 @@
 
   var timerT = null;
   function stopTimer() { if (timerT) { clearInterval(timerT); timerT = null; } }
+  function popXp(pts) {
+    var n = Number(pts) || 0;
+    if (n <= 0) return;
+    var qtop = document.querySelector("#scr_play .qtop");
+    if (!qtop) return;
+    var el = E("span", "xp-pop", "+" + n + " XP");
+    el.setAttribute("aria-hidden", "true");
+    qtop.appendChild(el);
+    setTimeout(function () { if (el.parentNode) el.parentNode.removeChild(el); }, 850);
+  }
+  function setComboBadge(n) {
+    var qtop = document.querySelector("#scr_play .qtop");
+    if (!qtop) return;
+    var old = qtop.querySelector(".v3combo");
+    if (old) old.remove();
+    if (!(n >= 2)) return;
+    var b = E("span", "v3combo", "x" + n);
+    b.setAttribute("aria-hidden", "true");
+    var tm = $("v3timer");
+    if (tm && tm.parentNode === qtop) qtop.insertBefore(b, tm);
+    else qtop.appendChild(b);
+  }
   function startRun(r) {
     r.pos = 0; r.score = 0; r.xp = 0; r.combo = 0; r.mistakes = []; r.review = false; r.hadReview = false; r.fixed = 0; r.mainN = r.cards.length; V.run = r;
     stopTimer();
+    setComboBadge(0);
     var tm = $("v3timer");
     if (r.seconds) {
       r.left = r.seconds; tm.textContent = r.left; tm.style.color = "var(--ok)";
@@ -682,6 +811,10 @@
   }
   function finishRun() {
     var r = V.run; stopTimer(); if (window.speechSynthesis) speechSynthesis.cancel(); wSaveCloud();
+    if (r.mode === "low") markFeat("low");
+    if (r.mode === "boost") markFeat("boost");
+    checkNightFeat();
+    save();
     var n = Math.max(1, r.mainN || r.cards.length);
     var un = (r.topicId && V.topics[r.topicId]) ? checkUnlock(r.topicId, r.score / n) : null;
     complete(r.score, n, Math.round(r.xp * (r.mult || 1)));
@@ -722,9 +855,21 @@
     try { wordMark(V.run && V.run.cards && V.run.cards[V.run.pos], ok); } catch (e) {}
     var r = V.run, cur = r.cards && r.cards[r.pos];
     if (!ok && r.mistakes && cur && r.mistakes.indexOf(cur) < 0) r.mistakes.push(cur);
-    if (ok && r.review) { r.fixed++; r.combo++; r.xp += Math.round(cfgXp("correct", 10) / 2); haptic("success"); return; }
-    if (ok) { r.score++; r.combo++; r.xp += pts || cfgXp("correct", 10); haptic("success"); if (r.combo >= 3) toast("Комбо x" + r.combo + "!"); }
-    else { r.combo = 0; r.xp += cfgXp("wrongButTried", 3); haptic("error"); }
+    if (ok && r.review) {
+      var rGain = Math.round(cfgXp("correct", 10) / 2);
+      r.fixed++; r.combo++; r.xp += rGain;
+      popXp(rGain); setComboBadge(r.combo); haptic("success");
+      return;
+    }
+    if (ok) {
+      var gain = pts || cfgXp("correct", 10);
+      r.score++; r.combo++; r.xp += gain;
+      popXp(gain); setComboBadge(r.combo); haptic("success");
+      if (r.combo >= 3) toast("Комбо x" + r.combo + "!");
+    } else {
+      r.combo = 0; r.xp += cfgXp("wrongButTried", 3);
+      setComboBadge(0); haptic("error");
+    }
   }
   function options(c, onDone) {
     var wrap = E("div"), locked = false;
@@ -840,7 +985,15 @@
     ch.innerHTML = "";
     if (n.end || !n.choices || !n.choices.length) {
       var r = V.run, fin = E("button", "btn ok", "Итог диалога"); fin.type = "button"; fin.style.marginTop = "8px";
-      fin.onclick = function () { if (window.speechSynthesis) speechSynthesis.cancel(); wSaveCloud(); complete(r.pts, Math.max(1, r.max), r.pts * cfgXp("scenarioChoicePerPoint", 5)); renderFreeze(); };
+      fin.onclick = function () {
+        if (window.speechSynthesis) speechSynthesis.cancel();
+        wSaveCloud();
+        markFeat("scen");
+        checkNightFeat();
+        save();
+        complete(r.pts, Math.max(1, r.max), r.pts * cfgXp("scenarioChoicePerPoint", 5));
+        renderFreeze();
+      };
       ch.appendChild(fin); haptic("success");
       setTimeout(function () { fin.scrollIntoView({ behavior: "smooth", block: "nearest" }); }, 80);
       return;
@@ -915,5 +1068,6 @@
     if (n && $("v3catN")) $("v3catN").textContent = n + " тем";
     renderFreeze();
     if (current === "catalog") renderCatalog();
+    handleTopicDeepLink();
   });
 })();
