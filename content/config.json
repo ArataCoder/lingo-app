@@ -59,8 +59,7 @@
     "posthogHost": "https://eu.i.posthog.com",
     "statsUrl": "https://lingo-brain-bot.lingobrain.workers.dev/api/event",
     "posthogHosts": [
-      "https://eu.i.posthog.com",
-      "https://us.i.posthog.com"
+      "https://eu.i.posthog.com"
     ]
   },
   "unlock": {

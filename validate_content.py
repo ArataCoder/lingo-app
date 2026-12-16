@@ -98,6 +98,8 @@ for tr in cat["tracks"]:
             new = i in NEW
             if t.get("id") != i: err.append(i + ": id mismatch")
             if t.get("track") != L: err.append(i + ": track mismatch")
+            if tp.get("level") and t.get("level") != tp["level"]: err.append(i + ": level mismatch")
+            if tp.get("title") and t.get("title") != tp["title"]: err.append(i + ": title mismatch")
             if tp.get("emoji") and t.get("emoji") and tp["emoji"] != t["emoji"]: err.append(i + ": emoji mismatch")
             # cheatsheet
             cs = t.get("cheatsheet") or []
@@ -126,6 +128,7 @@ for tr in cat["tracks"]:
                     a = c.get("answer")
                     if not isinstance(a, int) or not 0 <= a < len(o): err.append(k + ": answer out of range"); continue
                     lint("ru", c.get("q"), k + ".q")
+                    if not c.get("explain"): err.append(k + ": missing explain")
                     right = o[a]
                     if CYR.search(right): lint("ru", right, k + ".answer")
                     else: lint(L, right, k + ".answer")

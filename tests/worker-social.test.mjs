@@ -236,5 +236,41 @@ ok("missing tz keeps the stored one", db.prepare("SELECT tz FROM remind WHERE us
   const authRes = await (await W.fetch(new Request("https://x.dev/api/client-logs?key=S"), env)).json();
   ok("GET /api/client-logs returns recent errors with valid secret", authRes.ok === true && Array.isArray(authRes.logs) && authRes.logs.some((x) => x.message && x.message.includes("foo is not defined")));
 }
+
+// v7.0 security & backend enhancements
+{
+  // /sync-menu requires SETUP_KEY
+  ok("/sync-menu without key -> 403", (await W.fetch(new Request("https://x.dev/sync-menu"), env)).status === 403);
+  ok("/sync-menu with SETUP_KEY -> 200", (await W.fetch(new Request("https://x.dev/sync-menu?key=K"), env)).status === 200);
+  // GET /api/client-logs rejects ADMIN_CHAT_ID (only SETUP_KEY / WEBHOOK_SECRET)
+  ok("GET /api/client-logs rejects ADMIN_CHAT_ID", (await W.fetch(new Request("https://x.dev/api/client-logs?key=777"), env)).status === 403);
+  // Anti-spoof VIP frame/title on /api/sync
+  const spoof = await (await post("/api/sync", { initData: initData(902, "Bo"), stats: { xp: 100, streak: 1, learned: 2, rounds: 3, frame: "gold", title: "⭐ Меценат" } })).json();
+  const bo = spoof.friends.find((f) => f.me);
+  ok("non-VIP cannot spoof gold frame or VIP title", bo && bo.frame !== "gold" && (!bo.title || !/Меценат/.test(bo.title)));
+  ok("/api/sync returns remind & serverStats", spoof.remind && typeof spoof.remind.hour === "number" && spoof.serverStats && spoof.serverStats.xp >= 100);
+  // /streak and /logs commands
+  sent = []; await hook("/streak", 901, "Ana");
+  ok("/streak replies with player progress", sent.length === 1 && /Серия/.test(sent[0].text) && /XP/.test(sent[0].text));
+  sent = []; await hook("/logs", 777, "Aleks");
+  ok("admin /logs shows recent errors", sent.length === 1 && /ошиб|журнале/i.test(sent[0].text));
+  sent = []; await hook("/logs", 901, "Ana");
+  ok("non-admin /logs hidden", sent.length === 1 && !/Последние ошибки/.test(sent[0].text));
+  // /api/health?key=K includes last_remind and version
+  const h = await (await W.fetch(new Request("https://x.dev/api/health?key=K"), env)).json();
+  ok("admin health includes version, last_remind, logs24h", h.version === "v7.0" && !!h.last_remind && typeof h.logs24h === "number");
+  // Empty client log rejected
+  ok("empty client log -> 400", (await post("/api/client-log", { message: "   " })).status === 400);
+  // Multi-payment refund preserves lifetime support donation
+  await upd({ update_id: 90, message: { message_id: 90, chat: { id: 901, type: "private" }, from: { id: 901, first_name: "Ana" },
+    successful_payment: { currency: "XTR", total_amount: 50, invoice_payload: "support:901:50", telegram_payment_charge_id: "ch_sup_1" } } });
+  await upd({ update_id: 91, message: { message_id: 91, chat: { id: 901, type: "private" }, from: { id: 901, first_name: "Ana" },
+    successful_payment: { currency: "XTR", total_amount: 150, invoice_payload: "support:901:150", telegram_payment_charge_id: "ch_sup_2" } } });
+  await upd({ update_id: 92, message: { message_id: 92, chat: { id: 901, type: "private" }, from: { id: 901, first_name: "Ana" },
+    refunded_payment: { currency: "XTR", total_amount: 150, invoice_payload: "support:901:150", telegram_payment_charge_id: "ch_sup_2" } } });
+  const afterRef = await (await post("/api/sync", { initData: initData(901, "Ana") })).json();
+  ok("refunding one donation preserves another active support donation", afterRef.premium && afterRef.premium.active === true);
+}
 console.log(fails ? "WORKER TESTS FAILED: " + fails : "WORKER TESTS ALL PASSED");
 process.exit(fails ? 1 : 0);
+

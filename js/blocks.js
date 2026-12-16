@@ -6,11 +6,6 @@
   function $(id) { return document.getElementById(id); }
   function esc(s) { return String(s == null ? "" : s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
   function hap(t) { try { if (window.haptic) window.haptic(t); } catch (e) {} }
-  var st = document.createElement("style");
-  st.textContent = ".v41h{grid-column:1/-1;display:flex;justify-content:space-between;align-items:baseline;margin:6px 2px 0}.v41h b{font-size:16px}.v41h span{font-size:12px;color:var(--muted);font-weight:800}" +
-    ".v41sub{grid-column:1/-1;color:var(--muted);font-size:12px;margin:-6px 2px 0}.v41bar{height:6px;border-radius:99px;background:rgba(255,255,255,.08);overflow:hidden;margin-top:8px}.v41bar i{display:block;height:100%;background:var(--acc)}" +
-    ".v41flash{animation:v41f 1.4s ease}@keyframes v41f{0%,100%{box-shadow:none}30%{box-shadow:0 0 0 2px var(--acc)}}";
-  document.head.appendChild(st);
   var FROM = null;
   function passed() { var S = window.S; return (S && Array.isArray(S.passed)) ? S.passed : []; }
   function openBlock(l, idx) {

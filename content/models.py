@@ -44,6 +44,7 @@ class ChoiceCard(CardBase):
     options: list[str] = Field(min_length=2, max_length=4)
     answer: int
     explain: Optional[str] = None
+    sayText: Optional[str] = None
 
     @model_validator(mode="after")
     def _ok(self):
@@ -72,6 +73,7 @@ class ListenCard(CardBase):
     q: str
     options: list[str] = Field(min_length=2, max_length=4)
     answer: int
+    explain: Optional[str] = None
 
     @model_validator(mode="after")
     def _ok(self):
@@ -120,9 +122,15 @@ class Node(Base):
 class AiMode(Base):
     """Фаза 2: свободный диалог с ИИ (Ollama/Groq) по тем же целям."""
     enabled: bool = False
-    persona: str
-    goals: list[str]
+    persona: Optional[str] = None
+    goals: list[str] = []
     maxTurns: int = 8
+
+    @model_validator(mode="after")
+    def _check_enabled(self):
+        if self.enabled and (not self.persona or not self.goals):
+            raise ValueError("ai.enabled=true требует persona и goals")
+        return self
 
 
 class Scenario(Base):
@@ -272,9 +280,24 @@ class StreakFreeze(Base):
     message: str
 
 
+class AnalyticsConfig(Base):
+    posthogKey: Optional[str] = None
+    posthogHost: Optional[str] = None
+    posthogHosts: Optional[list[str]] = None
+    statsUrl: Optional[str] = None
+
+
+class UnlockConfig(Base):
+    mode: Literal["open", "chain"] = "chain"
+    alwaysOpen: list[str] = []
+    modeHelp: Optional[str] = None
+
+
 class GameConfig(Base):
     energyModes: dict[Energy, EnergyMode]
     xp: dict[str, int]
     streakFreeze: StreakFreeze
     surpriseBox: dict[str, int]
     dailyGoal: dict[str, int]
+    analytics: Optional[AnalyticsConfig] = None
+    unlock: Optional[UnlockConfig] = None

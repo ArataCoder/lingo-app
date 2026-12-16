@@ -112,13 +112,31 @@ const SKIP_ONB = `try { if (!localStorage.getItem('lingo_p')) localStorage.setIt
     await p.click('#v51rv'); await p.waitForTimeout(500);
     ok(await p.evaluate(() => window.current !== 'result'), 'review starts from the result screen', await p.evaluate(() => window.current));
   } else ok(false, 'could not seed a review card');
-  // soft monetization & cosmetics
+  // soft monetization, profile settings & cosmetics
   await p.evaluate(() => show('profile')); await p.waitForTimeout(250);
   ok(await p.isVisible('#lbSupBox') && await p.isVisible('#lbSupBtn'), 'support Lingo Brain card shown on profile');
+  ok(await p.isVisible('#v5lvlBox'), 'language and starting level settings card shown on profile');
+  await p.evaluate(() => show('catalog')); await p.waitForTimeout(250);
+  const fltBtns = await p.evaluate(() => Array.from(document.querySelectorAll('#v3flt button')).map(b => b.getAttribute('data-f')).join(','));
+  ok(fltBtns === 'all,open,done', 'catalog offers all/open/done filters', fltBtns);
+  await p.evaluate(() => window.__v3 && window.__v3.runTopicCards('es.survive.hello', 'boost')); await p.waitForTimeout(450);
+  const hasFocusPose = await p.evaluate(() => !!document.querySelector('#v3body .lbm[data-pose=focus]'));
+  ok(hasFocusPose, 'hyperfocus round renders Nano Banana focus pose');
+  await p.evaluate(() => { const b = document.querySelector('#v3body .opt'); if (b) b.click(); }); await p.waitForTimeout(250);
+  const hasChoiceAudio = await p.evaluate(() => !!document.querySelector('.v3fb .sayb'));
+  ok(hasChoiceAudio, 'choice feedback includes audio playback button');
+  await p.evaluate(() => show('profile')); await p.waitForTimeout(200);
   await p.evaluate(() => window.lbCard()); await p.waitForTimeout(250);
   const themeBtns = await p.evaluate(() => Array.from(document.querySelectorAll('#cardThemes button')).map(b => b.getAttribute('data-th')).join(','));
   ok(themeBtns === 'classic,gold,aurora,cyber', 'player card offers 4 cosmetic themes', themeBtns);
   await p.click('#cardClose'); await p.waitForTimeout(150);
+  await p.setViewportSize({ width: 360, height: 740 });
+  const ov360 = [];
+  for (const g of ['home', 'catalog', 'profile', 'friends']) {
+    await p.evaluate(x => show(x), g); await p.waitForTimeout(200);
+    if (await p.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 1)) ov360.push(g);
+  }
+  ok(ov360.length === 0, 'no horizontal overflow at 360px', ov360.join(',') || 'none');
   ok(errs.length === 0, 'no JS errors (fresh user)', errs.slice(0, 3).join(' | '));
   await ctx.close();
 

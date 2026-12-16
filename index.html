@@ -2,77 +2,108 @@
 <html lang="ru">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#13151F">
+<meta name="description" content="Lingo Brain — ADHD-friendly тренажёр испанского и английского в Telegram: раунды по 2 минуты, озвучка и живые диалоги.">
 <title>Lingo Brain</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/app.css?v=69">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/app.css?v=70">
 </head>
 <body data-track="es">
-<div class="orb o1"></div><div class="orb o2"></div>
-<div class="toast" id="toast"></div>
-<canvas id="confetti"></canvas>
+<div class="ambient" aria-hidden="true"></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<canvas id="confetti" aria-hidden="true"></canvas>
 
 <!-- ГЛАВНАЯ -->
 <section class="screen active" id="scr_home">
-  <div class="top">
-    <div class="user"><div class="avatar" id="avatar" onclick="poke()"><div class="av-in" id="avIn">A</div></div><div><div class="hello" id="hello">Привет 👋</div><div class="name" id="uname">друг</div></div></div>
-    <div class="chips"><div class="chip glass">🔥 <span id="streak">0</span></div><div class="chip glass">⚡ <span id="xp">0</span></div></div>
-  </div>
+  <header class="top">
+    <div class="user">
+      <div class="avatar" id="avatar" onclick="poke()" aria-label="Профиль и достижения"><div class="av-in" id="avIn">A</div></div>
+      <div class="user-meta"><div class="hello" id="hello">Привет 👋</div><div class="name" id="uname">друг</div></div>
+    </div>
+    <div class="chips">
+      <div class="chip glass">🔥 <span id="streak">0</span></div>
+      <div class="chip glass">⚡ <span id="xp">0</span></div>
+    </div>
+  </header>
+
   <div class="goal glass">
-    <svg class="ring" viewBox="0 0 64 64">
-      <circle cx="32" cy="32" r="26" fill="none" stroke="rgba(255,255,255,.08)" stroke-width="7"/>
-      <circle id="ringFg" cx="32" cy="32" r="26" fill="none" stroke="#10B981" stroke-width="7" stroke-linecap="round" stroke-dasharray="163.36" stroke-dashoffset="163.36" transform="rotate(-90 32 32)" style="transition:stroke-dashoffset .6s"/>
-      <text id="ringTxt" x="32" y="37" text-anchor="middle" fill="#EEEEFF" font-size="14" font-weight="800">0/1</text>
+    <svg class="ring" viewBox="0 0 64 64" aria-hidden="true">
+      <circle cx="32" cy="32" r="26" fill="none" stroke="rgba(255,255,255,.08)" stroke-width="6.5"/>
+      <circle id="ringFg" cx="32" cy="32" r="26" fill="none" stroke="#10B981" stroke-width="6.5" stroke-linecap="round" stroke-dasharray="163.36" stroke-dashoffset="163.36" transform="rotate(-90 32 32)" style="transition:stroke-dashoffset .6s cubic-bezier(.16,1,.3,1)"/>
+      <text id="ringTxt" x="32" y="37" text-anchor="middle" fill="#F2F4FF" font-size="14" font-weight="800">0/1</text>
     </svg>
-    <div><h3 id="goalTitle"></h3><p id="goalSub"></p></div>
+    <div class="goal-body"><h3 id="goalTitle"></h3><p id="goalSub"></p></div>
   </div>
-  <button class="quick" onclick="quickRound()">⚡ Разминка · 2 мин</button>
+
+  <button type="button" class="quick" onclick="quickRound()">⚡ Разминка · 2 мин</button>
+
   <div class="label">Языки</div>
-  <div class="track es" onclick="openTrack('es')"><div class="ticon">🇪🇸</div><div><h2>Испанский</h2><p>С нуля · жизнь в Испании</p><div class="dots" id="dots_es"></div></div><div class="go">›</div></div>
-  <div class="track en" onclick="openTrack('en')"><div class="ticon">🇬🇧</div><div><h2>Английский</h2><p>B1+ · говорим и собесы</p><div class="dots" id="dots_en"></div></div><div class="go">›</div></div>
+  <div class="track es" onclick="openTrack('es')">
+    <div class="ticon">🇪🇸</div>
+    <div class="track-bd"><h2>Испанский</h2><p>С нуля · жизнь в Испании</p><div class="dots" id="dots_es"></div></div>
+    <div class="go" aria-hidden="true">›</div>
+  </div>
+  <div class="track en" onclick="openTrack('en')">
+    <div class="ticon">🇬🇧</div>
+    <div class="track-bd"><h2>Английский</h2><p>B1+ · говорим и собесы</p><div class="dots" id="dots_en"></div></div>
+    <div class="go" aria-hidden="true">›</div>
+  </div>
 </section>
 
-<!-- ТЕМЫ -->
+<!-- ТЕМЫ (быстрые раунды + треки) -->
 <section class="screen" id="scr_topics">
-  <div class="header"><button class="iconbtn" onclick="show('home')">←</button><h1 id="trackTitle"></h1></div>
+  <div class="header"><button type="button" class="iconbtn" onclick="show('home')" aria-label="Назад">←</button><h1 id="trackTitle"></h1></div>
   <div class="grid" id="topicGrid"></div>
 </section>
 
-<!-- ВОПРОС -->
+<!-- КВИЗ (быстрый раунд) -->
 <section class="screen" id="scr_quiz">
-  <div class="qtop"><button class="iconbtn" onclick="quit()" style="font-size:24px">×</button><div class="dots center big" id="qDots"></div><button class="iconbtn" onclick="swapTopic()">🔀</button></div>
+  <div class="qtop">
+    <button type="button" class="iconbtn" onclick="quit()" aria-label="Закрыть" style="font-size:24px">×</button>
+    <div class="dots center big" id="qDots"></div>
+    <button type="button" class="iconbtn" onclick="swapTopic()" aria-label="Другая тема">🔀</button>
+  </div>
   <div class="qcard glass"><div class="qlabel" id="qTopic"></div><div class="qtext" id="qText"></div></div>
   <div id="opts"></div>
 </section>
 
 <!-- ГОВОРИЛКА -->
 <section class="screen" id="scr_speak">
-  <div class="qtop"><button class="iconbtn" onclick="quit()" style="font-size:24px">×</button><div class="dots center big" id="spDots"></div><button class="iconbtn" onclick="swapTopic()">🔀</button></div>
+  <div class="qtop">
+    <button type="button" class="iconbtn" onclick="quit()" aria-label="Закрыть" style="font-size:24px">×</button>
+    <div class="dots center big" id="spDots"></div>
+    <button type="button" class="iconbtn" onclick="swapTopic()" aria-label="Другая тема">🔀</button>
+  </div>
   <div class="phrase glass">
     <div class="qlabel">🎙 Повтори вслух</div>
     <div class="t" id="spText"></div>
     <div class="ru" id="spTr"></div>
-    <button class="pill" onclick="speakPhrase()">🔊 Послушать</button>
+    <button type="button" class="pill" onclick="speakPhrase()">🔊 Послушать</button>
   </div>
   <div class="talkwrap" id="talkWrap">
-    <button class="talk" id="talkBtn">🎙</button>
+    <button type="button" class="talk" id="talkBtn" aria-label="Зажми и говори">🎙</button>
     <div class="hint" id="talkHint">Зажми и говори</div>
   </div>
   <div id="spAfter" style="display:none">
-    <div class="row2"><button class="btn ghost" style="margin:0" onclick="retry()">🔁 Ещё раз</button><button class="btn ok" id="spGoodBtn" onclick="spGood()">😊 Похоже!</button></div>
+    <div class="row2"><button type="button" class="btn ghost" style="margin:0" onclick="retry()">🔁 Ещё раз</button><button type="button" class="btn ok" id="spGoodBtn" onclick="spGood()">😊 Похоже!</button></div>
   </div>
 </section>
 
 <!-- ДРУЗЬЯ -->
 <section class="screen" id="scr_friends">
   <div class="fr">
-    <h2>👥 Друзья</h2>
+    <div class="header"><h1>👥 Друзья</h1></div>
     <p class="frsub">Кто больше занимался — соревнуйтесь по XP</p>
-    <div class="seg" id="frSeg"><button data-m="week" class="on" onclick="lbFriendsMode('week')">Неделя</button><button data-m="all" onclick="lbFriendsMode('all')">Всё время</button></div>
+    <div class="seg" id="frSeg">
+      <button type="button" data-m="week" class="on" onclick="lbFriendsMode('week')">Неделя</button>
+      <button type="button" data-m="all" onclick="lbFriendsMode('all')">Всё время</button>
+    </div>
     <div id="frList"></div>
-    <button class="btn ok" onclick="lbInvite()">Пригласить друга 🚀</button>
+    <button type="button" class="btn ok" onclick="lbInvite()">Пригласить друга 🚀</button>
     <p class="frhint">Друг открывает бота по твоей ссылке — и вы сразу видите прогресс друг друга.<br>Недельный счёт обнуляется каждый понедельник.</p>
   </div>
 </section>
@@ -80,55 +111,86 @@
 <!-- ИТОГ -->
 <section class="screen" id="scr_result">
   <div class="result">
-    <div class="big" id="resEmoji">🏆</div><h2 id="resTitle"></h2><p id="resSub"></p>
-    <div class="stats"><div class="stat glass"><b id="resScore"></b><span>сделано</span></div><div class="stat glass"><b id="resXp"></b><span>XP</span></div><div class="stat glass"><b id="resStreak"></b><span>серия</span></div></div>
-    <button class="btn ok" id="shareBtn" onclick="shareResult()">Поделиться с другом 🚀</button>
-    <button class="btn" id="cardBtn" onclick="lbCard()">🖼 Карточка игрока</button>
-    <button class="btn" onclick="again()">🔁 Ещё раунд</button>
-    <button class="btn ghost" onclick="openTrack(LAST.lang)">🔀 Другая тема</button>
-    <button class="btn ghost" onclick="show('home')">🏠 Домой</button>
+    <div class="big" id="resEmoji">🏆</div>
+    <h2 id="resTitle"></h2>
+    <p id="resSub"></p>
+    <div class="stats">
+      <div class="stat glass"><b id="resScore"></b><span>сделано</span></div>
+      <div class="stat glass"><b id="resXp"></b><span>XP</span></div>
+      <div class="stat glass"><b id="resStreak"></b><span>серия</span></div>
+    </div>
+    <div class="res-acts">
+      <button type="button" class="btn ok" id="shareBtn" onclick="shareResult()">Поделиться с другом 🚀</button>
+      <button type="button" class="btn" id="cardBtn" onclick="lbCard()">🖼 Карточка игрока</button>
+      <button type="button" class="btn ghost" onclick="again()">🔁 Ещё раунд</button>
+      <div class="row2 res-subrow">
+        <button type="button" class="btn ghost" style="margin:0" onclick="openTrack(LAST.lang)">🔀 Другая тема</button>
+        <button type="button" class="btn ghost" style="margin:0" onclick="show('home')">🏠 Домой</button>
+      </div>
+    </div>
   </div>
 </section>
 
 <!-- ПРОГРЕСС -->
 <section class="screen" id="scr_profile">
   <div class="header"><h1>📊 Прогресс</h1></div>
-  <div class="pcard glass"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px"><b id="pLvl" style="color:var(--text);font-size:17px">Уровень 1</b><span id="pLvlTxt" style="color:var(--muted);font-size:13px"></span></div><div class="dots big" id="pLvlDots"></div></div>
+  <div class="pcard glass">
+    <div class="lvl-head"><b id="pLvl">Уровень 1</b><span id="pLvlTxt"></span></div>
+    <div class="lvl-bar"><i id="pLvlFill" style="width:0%"></i></div>
+    <div class="dots big" id="pLvlDots" style="display:none"></div>
+  </div>
   <div class="pcard glass"><div class="label">Последние 7 дней</div><div class="week" id="week"></div></div>
   <div class="tiles">
-    <div class="tile glass"><div class="v" id="pXp"></div><div class="n">⚡ всего XP</div></div>
-    <div class="tile glass"><div class="v" id="pStreak"></div><div class="n">🔥 серия сейчас</div></div>
-    <div class="tile glass"><div class="v" id="pRounds"></div><div class="n">🎯 раундов</div></div>
-    <div class="tile glass"><div class="v" id="pBest"></div><div class="n">🏅 лучшая серия</div></div>
-    <div class="tile glass tap" onclick="show(&quot;words&quot;)"><div class="v" id="pWLearn">0</div><div class="n">📚 слов в процессе</div></div>
-    <div class="tile glass tap" onclick="show(&quot;words&quot;)"><div class="v" id="pWDone">0</div><div class="n">🎓 выучено слов</div></div>
+    <div class="tile glass"><div class="v" id="pXp">0</div><div class="n">⚡ всего XP</div></div>
+    <div class="tile glass"><div class="v" id="pStreak">0 дн.</div><div class="n">🔥 серия сейчас</div></div>
+    <div class="tile glass"><div class="v" id="pRounds">0</div><div class="n">🎯 раундов</div></div>
+    <div class="tile glass"><div class="v" id="pBest">0 дн.</div><div class="n">🏅 лучшая серия</div></div>
+    <div class="tile glass tap" onclick="show('words')"><div class="v" id="pWLearn">0</div><div class="n">📚 в процессе</div></div>
+    <div class="tile glass tap" onclick="show('words')"><div class="v" id="pWDone">0</div><div class="n">🎓 выучено слов</div></div>
   </div>
-  <p style="color:var(--muted);font-size:13px;text-align:center;margin-bottom:6px">5 верных ответов на слово — и оно «Выучено» 🎓</p>
-  <p style="color:var(--muted);font-size:13px;text-align:center">День пропущен? Ничего страшного. Серия — не экзамен 💛</p>
+  <p class="prof-note">5 верных ответов на слово — и оно «Выучено» 🎓</p>
+  <p class="prof-note">День пропущен? Ничего страшного. Серия — не экзамен 💛</p>
 </section>
 
+<!-- МОИ СЛОВА -->
 <section class="screen" id="scr_words">
   <div class="header"><h1>📚 Мои слова</h1></div>
-  <div class="wtabs"><button data-wf="learning" class="on" onclick="lbWordFilter('learning')">Учу <b id="wcL">0</b></button><button data-wf="learned" onclick="lbWordFilter('learned')">Выучено <b id="wcD">0</b></button><button data-wf="all" onclick="lbWordFilter('all')">Все</button></div>
+  <div class="wtabs">
+    <button type="button" data-wf="learning" class="on" onclick="lbWordFilter('learning')">Учу <b id="wcL">0</b></button>
+    <button type="button" data-wf="learned" onclick="lbWordFilter('learned')">Выучено <b id="wcD">0</b></button>
+    <button type="button" data-wf="all" onclick="lbWordFilter('all')">Все</button>
+  </div>
   <div id="wList"></div>
   <div class="pcard glass" id="voiceBox"></div>
 </section>
 
-<div class="sheet" id="sheet"><h3 id="shTitle"></h3><p id="shTip"></p><div class="row2"><button class="btn ghost say sayb" onclick="speakAnswer()">🔊</button><button class="btn" id="shNext" onclick="next()">Дальше →</button></div></div>
+<div class="sheet" id="sheet">
+  <h3 id="shTitle"></h3>
+  <p id="shTip"></p>
+  <div class="row2">
+    <button type="button" class="btn ghost say sayb" onclick="speakAnswer()" aria-label="Озвучить">🔊</button>
+    <button type="button" class="btn" id="shNext" onclick="next()">Дальше →</button>
+  </div>
+</div>
 
-<nav class="nav glass"><button data-go="home" class="on" onclick="show('home')"><span class="i">🏠</span>Главная</button><button data-go="profile" onclick="show('profile')"><span class="i">📊</span>Прогресс</button><button data-go="words" onclick="show(&quot;words&quot;)"><span class="i">📚</span>Слова</button><button data-go="friends" onclick="show(&quot;friends&quot;)"><span class="i">👥</span>Друзья</button></nav>
+<nav class="nav glass">
+  <button type="button" data-go="home" class="on" onclick="show('home')"><span class="i">🏠</span><span>Главная</span></button>
+  <button type="button" data-go="profile" onclick="show('profile')"><span class="i">📊</span><span>Прогресс</span></button>
+  <button type="button" data-go="words" onclick="show('words')"><span class="i">📚</span><span>Слова</span></button>
+  <button type="button" data-go="friends" onclick="show('friends')"><span class="i">👥</span><span>Друзья</span></button>
+</nav>
 
-<script src="js/core.js?v=69"></script>
-<script src="js/analytics.js?v=69"></script>
-<script src="js/base.js?v=69"></script>
-<script src="js/engine.js?v=69"></script>
-<script src="js/friends.js?v=69"></script>
-<script src="js/blocks.js?v=69"></script>
-<script src="js/learn.js?v=69"></script>
-<script src="js/shell.js?v=69"></script>
-<script src="js/mascot-img.js?v=69"></script>
-<script src="js/mascot.js?v=69"></script>
-<script src="js/mascot-fx.js?v=69"></script>
-<script src="js/mascot-home.js?v=69"></script>
+<script src="js/core.js?v=70"></script>
+<script src="js/analytics.js?v=70"></script>
+<script src="js/base.js?v=70"></script>
+<script src="js/engine.js?v=70"></script>
+<script src="js/friends.js?v=70"></script>
+<script src="js/blocks.js?v=70"></script>
+<script src="js/learn.js?v=70"></script>
+<script src="js/shell.js?v=70"></script>
+<script src="js/mascot-img.js?v=70"></script>
+<script src="js/mascot.js?v=70"></script>
+<script src="js/mascot-fx.js?v=70"></script>
+<script src="js/mascot-home.js?v=70"></script>
 </body>
 </html>

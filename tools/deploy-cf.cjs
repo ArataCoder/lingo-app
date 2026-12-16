@@ -3,11 +3,13 @@
 // Preserves D1 binding and all secrets via keep_bindings.
 const fs = require("node:fs");
 const path = require("node:path");
+const crypto = require("node:crypto");
 
 const ACC = "6744b480c4663e86edadcfff8ecbeed3";
 const D1_ID = "a6acc254-9562-4724-b94b-f9a8f448a521";
 const TOKEN = (process.env.CF_API_TOKEN || "").trim();
 const API = "https://api.cloudflare.com/client/v4/accounts/" + ACC + "/workers/scripts";
+const APP_VERSION = "v7.0";
 
 if (!TOKEN) {
   console.log("CF_API_TOKEN is not set — skipping Cloudflare deploy.");
@@ -42,7 +44,9 @@ async function deployApp() {
     for (const ent of fs.readdirSync(dir, { withFileTypes: true })) {
       const p = path.join(dir, ent.name).replace(/\\/g, "/");
       if (ent.isDirectory()) walk(p);
-      else if (/\.(html|css|js|json)$/.test(p)) F["/" + p] = fs.readFileSync(p, "utf8");
+      else if (/\.(html|css|js|json)$/.test(p) && !p.endsWith("/_TEMPLATE.json")) {
+        F["/" + p] = fs.readFileSync(p, "utf8");
+      }
     }
   };
   F["/index.html"] = fs.readFileSync("index.html", "utf8");
@@ -50,21 +54,24 @@ async function deployApp() {
   walk("js");
   walk("content");
 
-  const build = "v6.4-" + new Date().toISOString();
+  const hash = crypto.createHash("sha256").update(JSON.stringify(F)).digest("hex").slice(0, 10);
+  const build = APP_VERSION + "-" + new Date().toISOString();
   const appWorkerCode = [
     "const F = " + JSON.stringify(F) + ";",
     "const BUILD = " + JSON.stringify(build) + ";",
+    "const ETAG = " + JSON.stringify('"' + hash + '"') + ";",
     'const GH_PAGES = "https://aratacoder.github.io/lingo-app";',
     'const GH_RAW = "https://raw.githubusercontent.com/ArataCoder/lingo-app/main";',
     'const MIME = { html: "text/html; charset=utf-8", css: "text/css; charset=utf-8", js: "application/javascript; charset=utf-8", json: "application/json; charset=utf-8", mp3: "audio/mpeg", webp: "image/webp", png: "image/png", jpg: "image/jpeg", gif: "image/gif", mp4: "video/mp4", svg: "image/svg+xml" };',
+    'const SEC = { "x-content-type-options": "nosniff", "referrer-policy": "strict-origin-when-cross-origin" };',
     "export default {",
     "  async fetch(req) {",
     "    const u = new URL(req.url);",
     "    let p = u.pathname;",
     '    if (p === "/" || p === "") p = "/index.html";',
     '    if (p === "/__build") {',
-    '      return new Response(JSON.stringify({ build: BUILD, files: Object.keys(F).length, mode: "inline" }), {',
-    '        headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store", "access-control-allow-origin": "*" }',
+    '      return new Response(JSON.stringify({ build: BUILD, etag: ETAG, files: Object.keys(F).length, mode: "inline" }), {',
+    '        headers: { ...SEC, "content-type": "application/json; charset=utf-8", "cache-control": "no-store", "access-control-allow-origin": "*" }',
     "      });",
     "    }",
     "    if (Object.prototype.hasOwnProperty.call(F, p)) {",
@@ -73,10 +80,15 @@ async function deployApp() {
     '      const isJson = ext === "json";',
     '      const hasV = u.searchParams.has("v");',
     '      const cc = isHtml ? "no-cache" : isJson ? "public, max-age=300" : hasV ? "public, max-age=31536000, immutable" : "public, max-age=600, stale-while-revalidate=86400";',
+    '      if (req.headers.get("if-none-match") === ETAG) {',
+    '        return new Response(null, { status: 304, headers: { ...SEC, etag: ETAG, "cache-control": cc, "access-control-allow-origin": "*" } });',
+    "      }",
     "      return new Response(F[p], {",
     "        headers: {",
+    "          ...SEC,",
     '          "content-type": MIME[ext] || "text/plain; charset=utf-8",',
     '          "cache-control": cc,',
+    "          etag: ETAG,",
     '          "access-control-allow-origin": "*"',
     "        }",
     "      });",
@@ -89,6 +101,7 @@ async function deployApp() {
     "        return new Response(r.body, {",
     "          status: 200,",
     "          headers: {",
+    "            ...SEC,",
     '            "content-type": MIME[ext] || r.headers.get("content-type") || "application/octet-stream",',
     '            "cache-control": "public, max-age=86400",',
     '            "access-control-allow-origin": "*"',
@@ -96,7 +109,7 @@ async function deployApp() {
     "        });",
     "      }",
     "    }",
-    '    return new Response("Not found", { status: 404 });',
+    '    return new Response("Not found", { status: 404, headers: SEC });',
     "  }",
     "};"
   ].join("\n");

@@ -1,5 +1,5 @@
-/* Lingo Brain v5.6: маскот-кошкодевочка (start / error / win / tired) + онбординг в 1 шаг (A0 / A1+).
-   Подключается после js/shell.js (v51) и js/mascot-img.js. */
+/* Lingo Brain v7.0 mascot (start / error / win / tired / focus) + 1-step onboarding.
+   Loaded after js/shell.js and js/mascot-img.js. Styles live in css/app.css. */
 (function () {
   "use strict";
   var $ = function (id) { return document.getElementById(id); };
@@ -9,53 +9,16 @@
   function trk(ev, p) { try { if (window.lbTrack) window.lbTrack(ev, p || {}); } catch (e) {} }
   function E(tag, cls, html) { var e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; }
 
-  // ---------- 0. CSS ----------
-  var css = [
-    ".lbm{display:flex;align-items:center;gap:12px;margin:4px 0 14px;animation:lbmIn .35s ease-out;pointer-events:none;user-select:none;-webkit-user-select:none}",
-    ".lbm .pic{flex:0 0 72px;width:72px;height:72px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:#24283B;overflow:hidden}",
-    ".lbm .pic img{width:100%;height:100%;object-fit:contain;-webkit-user-drag:none}",
-    ".lbm .pic{animation:lbmPop .5s cubic-bezier(.34,1.56,.64,1) both;will-change:transform}",
-    ".lbm.win .pic{animation:lbmPop .5s cubic-bezier(.34,1.56,.64,1) both,lbmBob 1.6s ease-in-out .5s 2}",
-    ".lbm.tired .pic{box-shadow:0 0 0 2px #9D7CD8}",
-    ".lbm .pic .fb{font-size:40px;line-height:1}",
-    ".lbm .say{position:relative;flex:1;background:#24283B;color:#EEEEFF;border-radius:16px;padding:10px 14px;font-size:15px;line-height:1.35;font-weight:600}",
-    ".lbm .say:before{content:'';position:absolute;left:-7px;top:50%;margin-top:-7px;border:7px solid transparent;border-right-color:#24283B;border-left:0}",
-    ".lbm.err .pic{box-shadow:0 0 0 2px #F7A046}",
-    ".lbm.win{flex-direction:column;text-align:center;gap:10px;margin:0 auto 6px}",
-    ".lbm.win .pic{flex-basis:120px;width:120px;height:120px;max-height:130px}",
-    ".lbm.win .pic .fb{font-size:64px}",
-    ".lbm.win .say{flex:none}.lbm.win .say:before{display:none}",
-    "@keyframes lbmIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}",
-    "@keyframes lbmPop{0%{transform:scale(.6) translateY(10px);opacity:0}60%{transform:scale(1.06) translateY(-4px);opacity:1}100%{transform:none}}",
-    "@keyframes lbmBob{0%,100%{transform:none}50%{transform:translateY(-6px)}}",
-    ".lbm .pic:has(img){background:none;border-radius:0;overflow:visible}.lbm .pic:has(img),.lbm.err .pic:has(img),.lbm.tired .pic:has(img){box-shadow:none}.lbm .pic img{transform-origin:50% 90%;will-change:transform}.lbm.st .pic img{animation:lbmWave 1.1s ease-in-out .55s 2}.lbm.err .pic img{animation:lbmShy 1s ease-in-out .55s 1}.lbm.tired .pic img{animation:lbmBreath 3.4s ease-in-out .5s 3}.lbm.win{position:relative}.lbm.win .pic{animation:lbmPop .5s cubic-bezier(.34,1.56,.64,1) both,lbmJump .8s ease-in-out .5s 2}.lbm.win .pic img{animation:lbmGlow 1.6s ease-in-out .5s 2}.lbm.win:before,.lbm.win:after{content:'';position:absolute;left:50%;top:60px;width:8px;height:8px;margin:-4px 0 0 -4px;border-radius:50%;opacity:0;pointer-events:none;animation:lbmBurst .9s ease-out .4s both}.lbm.win:before{background:#F7A046;box-shadow:-52px -30px 0 #9D7CD8,48px -36px 0 #F7A046,-64px 14px 0 #F7A046,62px 10px 0 #9D7CD8,-30px -58px 0 #10B981,32px -60px 0 #F7768E,-40px 46px 0 #9D7CD8,44px 44px 0 #F7A046}.lbm.win:after{width:6px;height:6px;margin:-3px 0 0 -3px;background:#9D7CD8;box-shadow:-70px -12px 0 #F7A046,70px -20px 0 #10B981,-16px -70px 0 #F7A046,18px -72px 0 #9D7CD8,-58px 34px 0 #F7768E,60px 36px 0 #F7A046;animation-delay:.6s}@keyframes lbmWave{0%,100%{transform:none}30%{transform:rotate(-6deg)}65%{transform:rotate(4deg)}}@keyframes lbmShy{0%,100%{transform:none}20%{transform:rotate(-4deg) translateX(-2px)}40%{transform:rotate(3deg) translateX(2px)}60%{transform:rotate(-2deg)}80%{transform:translateY(2px) scale(1,.98)}}@keyframes lbmBreath{0%,100%{transform:none}50%{transform:translateY(1px) scale(1.025,1.015) rotate(-1.5deg)}}@keyframes lbmJump{0%,100%{transform:none}20%{transform:translateY(2px) scale(1.06,.94)}45%{transform:translateY(-12px) scale(.96,1.05)}70%{transform:translateY(0) scale(1.03,.97)}}@keyframes lbmGlow{0%,100%{filter:drop-shadow(0 0 0 rgba(247,160,70,0))}50%{filter:drop-shadow(0 0 10px rgba(247,160,70,.75))}}@keyframes lbmBurst{0%{opacity:1;transform:scale(.2)}70%{opacity:1}100%{opacity:0;transform:scale(1.5)}}@media (prefers-reduced-motion:reduce){.lbm,.lbm .pic,.lbm.win .pic,.lbm .pic img{animation:none!important}.lbm.win:before,.lbm.win:after{display:none}}",
-    ".lbonb{position:fixed;inset:0;z-index:9999;background:#12131C;color:#EEEEFF;display:flex;flex-direction:column;justify-content:center;gap:14px;padding:24px 20px calc(24px + env(safe-area-inset-bottom));overflow-y:auto}",
-    ".lbonb h1{font-size:26px;line-height:1.2;margin:0}",
-    ".lbonb p{margin:0;color:#A9B1D6;font-size:15px}",
-    ".lbonb .lang{display:flex;gap:8px}",
-    ".lbonb .lang button{flex:1;min-height:44px;border-radius:999px;border:1px solid #3B4261;background:transparent;color:#EEEEFF;font:inherit;font-size:15px;font-weight:700}",
-    ".lbonb .lang button[aria-pressed=true]{background:#F7A046;color:#12131C;border-color:transparent}",
-    ".lbonb .big{display:flex;align-items:center;gap:14px;width:100%;min-height:76px;padding:14px 16px;border-radius:18px;border:2px solid transparent;background:#24283B;color:#EEEEFF;font:inherit;text-align:left;cursor:pointer}",
-    ".lbonb .big .e{font-size:30px}",
-    ".lbonb .big b{display:block;font-size:18px}",
-    ".lbonb .big small{display:block;color:#A9B1D6;font-size:14px;margin-top:2px}",
-    ".lbonb .big:active,.lbonb .big:focus-visible{border-color:#F7A046}"
-  ].join("\n");
-  var st = document.createElement("style"); st.textContent = css; document.head.appendChild(st);
-
-  // ---------- 1. Маскот ----------
-  // Файлы: assets/mascot/mascot_start.webp, mascot_error.webp, mascot_win.webp, mascot_tired.webp
-  // Если файла нет — показываем 🧠 / 🏆, ничего не ломается.
-  var MV = "2";
+  // ---------- 1. Маскот (5 поз: start / error / win / tired / focus) ----------
+  var HV = "2", HI = {};
   var POSE = {
-    start: { fb: "\uD83E\uDDE0", lines: ["Поехали! Пара минут — и готово.", "Одна карточка за раз. Я рядом.", "Начинаем с лёгкого, не спеши."] },
-    error: { fb: "\uD83E\uDDE0", lines: ["Почти! Давай закрепим эти карточки.", "Ошибки — это и есть учёба. Ещё разок!", "Ничего, сейчас запомнится \uD83C\uDF31"] },
-    win: { fb: "\uD83C\uDFC6", lines: ["Красава! Мозг прокачан.", "Вот это да! XP засчитаны.", "Супер! Так и запоминается."] },
-    tired: { fb: "\u2615", lines: ["Нет сил? Норм. 3 лёгкие карточки — и серия цела.", "Медленно и с кофе. Минута — и свободен.", "Сегодня без подвигов. Просто тапай."] }
+    start: { fb: "🧠", cls: "st", lines: ["Поехали! Пара минут — и готово.", "Одна карточка за раз. Я рядом.", "Начинаем с лёгкого, не спеши."] },
+    error: { fb: "🧠", cls: "err", lines: ["Почти! Давай закрепим эти карточки.", "Ошибки — это и есть учёба. Ещё разок!", "Ничего, сейчас запомнится 🌱"] },
+    win:   { fb: "🏆", cls: "win", lines: ["Красава! Мозг прокачан.", "Вот это да! XP засчитаны.", "Супер! Так и запоминается."] },
+    tired: { fb: "☕", cls: "tired", lines: ["Нет сил? Норм. 3 лёгкие карточки — и серия цела.", "Медленно и с кофе. Минута — и свободен.", "Сегодня без подвигов. Просто тапай."] },
+    focus: { fb: "⚡", cls: "focus", lines: ["Гиперфокус включён! Все карточки и XP ×1.5.", "Наушники на месте — разбираем всю тему целиком!", "Полный заряд! Прокачаем мозг на максимум."] }
   };
   var okImg = {};
-  // Sharp 480px poses (assets/mascot/hd). The small embedded pose shows instantly; the HD file replaces it once loaded.
-  var HV = "1", HI = {};
   function hiUrl(pose) { return "assets/mascot/hd/" + pose + ".webp?v=" + HV; }
   function preloadHi(pose, cb) {
     if (HI[pose] === true || HI[pose] === false) { if (cb) cb(HI[pose]); return; }
@@ -66,12 +29,13 @@
   }
   function pick(a) { return a[Math.floor(Math.random() * a.length)]; }
   function mascot(pose, text) {
-    var p = POSE[pose], w = E("div", "lbm " + (pose === "error" ? "err" : pose === "win" ? "win" : pose === "tired" ? "tired" : "st"));
+    var p = POSE[pose] || POSE.start;
+    var w = E("div", "lbm " + p.cls);
     w.setAttribute("data-pose", pose);
     var pic = E("div", "pic"); pic.setAttribute("aria-hidden", "true");
     if (okImg[pose] !== false) {
       var img = new Image(); img.alt = ""; img.decoding = "async"; img.width = 120; img.height = 120;
-      img.src = HI[pose] === true ? hiUrl(pose) : ((window.LB_MASCOT || {})[pose] || ("assets/mascot/mascot_" + pose + ".webp?v=" + MV));
+      img.src = HI[pose] === true ? hiUrl(pose) : ((window.LB_MASCOT || {})[pose] || hiUrl(pose));
       if (HI[pose] !== true) preloadHi(pose, function (ok) { if (ok) img.src = hiUrl(pose); });
       img.onload = function () { okImg[pose] = true; };
       img.onerror = function () { okImg[pose] = false; pic.innerHTML = '<span class="fb">' + p.fb + "</span>"; };
@@ -81,9 +45,14 @@
     w.appendChild(pic); w.appendChild(say);
     return w;
   }
-  ["start", "error", "win", "tired"].forEach(function (k) { var i = new Image(); i.onload = function () { okImg[k] = true; }; i.onerror = function () { okImg[k] = false; }; i.src = (window.LB_MASCOT || {})[k] || ("assets/mascot/mascot_" + k + ".webp?v=" + MV); });
-  function warmHi() { ["start", "error", "win", "tired"].forEach(function (k) { preloadHi(k); }); }
-  if (document.readyState === "complete") setTimeout(warmHi, 1500); else window.addEventListener("load", function () { setTimeout(warmHi, 1500); });
+  ["start", "error", "win", "tired", "focus"].forEach(function (k) {
+    var i = new Image();
+    i.onload = function () { okImg[k] = true; };
+    i.onerror = function () { okImg[k] = false; };
+    i.src = (window.LB_MASCOT || {})[k] || hiUrl(k);
+  });
+  function warmHi() { ["start", "error", "win", "tired", "focus"].forEach(function (k) { preloadHi(k); }); }
+  if (document.readyState === "complete") setTimeout(warmHi, 1200); else window.addEventListener("load", function () { setTimeout(warmHi, 1200); });
 
   function plural(n, a, b, c) { n = Math.abs(n) % 100; var m = n % 10; if (n > 10 && n < 20) return c; if (m > 1 && m < 5) return b; if (m === 1) return a; return c; }
 
@@ -93,7 +62,11 @@
     if (body.querySelector(".lbm")) return;
     var pose = null;
     if (r.review && r.pos === 0) pose = "error";
-    else if (!r.review && r.pos === 0 && !body.querySelector(".v3fb")) pose = ((V3().V || {}).lastRun || {}).key === "low" ? "tired" : "start";
+    else if (!r.review && r.pos === 0 && !body.querySelector(".v3fb")) {
+      var mode = r.mode || ((V3().V || {}).lastRun || {}).mode;
+      var key = ((V3().V || {}).lastRun || {}).key;
+      pose = (mode === "low" || key === "low") ? "tired" : (mode === "boost" ? "focus" : "start");
+    }
     if (!pose) return;
     var n = (r.cards || []).length;
     body.insertBefore(mascot(pose, pose === "error" ? "Почти! Исправим " + n + " " + plural(n, "карточку", "карточки", "карточек") + " — и будет идеально." : null), body.firstChild);
@@ -106,13 +79,18 @@
     c.insertBefore(mascot("start", "Сначала посмотри фразы. Учить не надо — просто прочитай."), c.firstChild);
   }
 
-  // 1c. Финальный экран «Идеально!»
+  // 1c. Финальный экран
   function onResult() {
     var scr = $("scr_result"), t = $("resTitle"), em = $("resEmoji"); if (!scr || !t) return;
     var old = scr.querySelector(".lbm"); if (old) old.parentNode.removeChild(old);
     if (em) em.style.display = "";
     var tt = t.textContent || "", good = /Идеально|Мозг прокачан/.test(tt);
-    if (!good) { var me = mascot("error", pick(["Давай переделаем — второй раз всегда легче 😼", "Ошибки — это и есть учёба. Ещё раунд?"])); t.parentNode.insertBefore(me, t); trk("mascot_shown", { pose: "error_result" }); return; }
+    if (!good) {
+      var me = mascot("error", pick(["Давай переделаем — второй раз всегда легче 😼", "Ошибки — это и есть учёба. Ещё раунд?"]));
+      t.parentNode.insertBefore(me, t);
+      trk("mascot_shown", { pose: "error_result" });
+      return;
+    }
     var m = mascot("win");
     if (em) { em.style.display = "none"; em.parentNode.insertBefore(m, em); } else t.parentNode.insertBefore(m, t);
     hap("success"); trk("mascot_shown", { pose: "win" });
@@ -123,7 +101,7 @@
     (function hook() {
       var el = $(id);
       if (!el) { if (tries++ < 80) setTimeout(hook, 250); return; }
-      new MutationObserver(function () { try { fn(); } catch (e) { console.error(e); } }).observe(el, { childList: true });
+      new MutationObserver(function () { try { fn(); } catch (e) { LB.report(e, "mascot:" + id); } }).observe(el, { childList: true });
     })();
   }
   watch("v3body", onPlay);
@@ -135,8 +113,6 @@
   });
 
   // ---------- 2. Онбординг в 1 шаг ----------
-  // ES A0  → блок «Выживание», первая тема со шпаргалкой.  ES A1+ → «Быт и документы», темы от A1.
-  // EN (контент B1+): «с нуля» → «Барьеры», «база» → собеседования.
   var MAP = {
     es: { a0: { lvl: 1, ord: ["es.survive", "es.life"] }, a1: { lvl: 2, ord: ["es.life", "es.social", "es.survive"] } },
     en: { a0: { lvl: 0, ord: ["en.barriers", "en.social"] }, a1: { lvl: 4, ord: ["en.interview", "en.barriers"] } }
@@ -149,23 +125,25 @@
     if ($("lbonb")) return;
     var lang = "es";
     var o = E("div", "lbonb"); o.id = "lbonb"; o.setAttribute("role", "dialog"); o.setAttribute("aria-modal", "true"); o.setAttribute("aria-labelledby", "lbonbH");
-    o.appendChild(mascot("start", "Привет! Я Lingo Brain. Один вопрос — и начинаем."));
-    var h = E("h1"); h.id = "lbonbH"; h.textContent = "С чего начнём?"; o.appendChild(h);
+    var inner = E("div", "lbonb-in");
+    inner.appendChild(mascot("start", "Привет! Я Lingo Brain. Один вопрос — и начинаем."));
+    var h = E("h1"); h.id = "lbonbH"; h.textContent = "С чего начнём?"; inner.appendChild(h);
     var lg = E("div", "lang"); lg.setAttribute("role", "group"); lg.setAttribute("aria-label", "Язык");
-    [["es", "\uD83C\uDDEA\uD83C\uDDF8 Испанский"], ["en", "\uD83C\uDDEC\uD83C\uDDE7 Английский"]].forEach(function (x) {
+    [["es", "🇪🇸 Испанский"], ["en", "🇬🇧 Английский"]].forEach(function (x) {
       var b = E("button"); b.type = "button"; b.textContent = x[1]; b.setAttribute("aria-pressed", x[0] === lang ? "true" : "false");
       b.onclick = function () { lang = x[0]; hap("light"); [].forEach.call(lg.children, function (c) { c.setAttribute("aria-pressed", c === b ? "true" : "false"); }); subs(); };
       lg.appendChild(b);
     });
-    o.appendChild(lg);
-    function big(e, t, id) { var b = E("button", "big", '<span class="e" aria-hidden="true">' + e + '</span><span><b></b><small></small></span>'); b.type = "button"; b.querySelector("b").textContent = t; b.setAttribute("data-lv", id); b.onclick = function () { done(id); }; o.appendChild(b); return b; }
-    var bA0 = big("\uD83C\uDF31", "Я с нуля (A0)", "a0"), bA1 = big("\uD83D\uDE80", "Уже знаю базу (A1+)", "a1");
+    inner.appendChild(lg);
+    function big(e, t, id) { var b = E("button", "big", '<span class="e" aria-hidden="true">' + e + '</span><span><b></b><small></small></span><span class="go" aria-hidden="true">›</span>'); b.type = "button"; b.querySelector("b").textContent = t; b.setAttribute("data-lv", id); b.onclick = function () { done(id); }; inner.appendChild(b); return b; }
+    var bA0 = big("🌱", "Я с нуля (A0)", "a0"), bA1 = big("🚀", "Уже знаю базу (A1+)", "a1");
     function subs() {
       bA0.querySelector("small").textContent = lang === "es" ? "Hola, числа, супермаркет — по шагам" : "Самые простые фразы, без стресса";
       bA1.querySelector("small").textContent = lang === "es" ? "Документы, аренда, общение — от A1" : "Собеседования и работа — от B1";
     }
     subs();
-    var p = E("p"); p.textContent = "Все темы останутся открыты. Уровень можно поменять в «Прогрессе»."; o.appendChild(p);
+    var p = E("p", "lbonb-note"); p.textContent = "Первый урок каждого блока открыт сразу. Язык и уровень можно поменять в «Прогрессе»."; inner.appendChild(p);
+    o.appendChild(inner);
     document.body.appendChild(o);
     setTimeout(function () { try { bA0.focus(); } catch (e) {} }, 50);
 
@@ -177,9 +155,8 @@
       if (o.parentNode) o.parentNode.removeChild(o);
       try { if (V5().setTr) V5().setTr(lang); else if (V3().setTrack) V3().setTrack(lang); } catch (e) {}
       try { window.renderHome(); } catch (e) {}
-      // старт первого урока: не ждём загрузку всех 80 тем, достаточно выбранной
       var go = V5().go, wr = V5().whenReady, started = false;
-      function once() { if (started) return; started = true; try { go(); } catch (e) { console.error(e); } }
+      function once() { if (started) return; started = true; try { go(); } catch (e) { LB.report(e, "onb:go"); } }
       if (!go) return;
       if (wr) wr(once);
       var tries = 0;
@@ -189,19 +166,12 @@
           var nt = V5().nextTopic && V5().nextTopic(lang), tp = V3().V && V3().V.topics;
           if (nt && tp && tp[nt.tp.id]) return once();
         } catch (e) {}
-        if (tries++ < 40) setTimeout(fast, 250);
+        if (tries++ < 40) setTimeout(fast, 200);
       })();
     }
   }
-  // v50 мог уже открыть старый онбординг из 3 шагов — заменяем его
-  function swap() {
-    var old = $("v5onb"); if (!old) return false;
-    old.parentNode.removeChild(old); openOnb(); return true;
-  }
-  if (!swap()) {
-    var mo = new MutationObserver(function () { if (swap()) mo.disconnect(); });
-    mo.observe(document.body, { childList: true });
-    setTimeout(function () { mo.disconnect(); }, 10000);
-  }
+
+  LB.on("need_onb", openOnb);
   window.__v52 = { mascot: mascot, openOnb: openOnb };
+  if (V5().isNeedOnb && V5().isNeedOnb()) openOnb();
 })();

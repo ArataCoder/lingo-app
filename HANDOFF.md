@@ -2,7 +2,7 @@
 
 > Читать ПЕРВЫМ, если ты новый разработчик или другой ИИ-ассистент.
 > Правило: после КАЖДОЙ версии обновлять этот файл (раздел «Журнал версий» + «Статус» + «Что дальше»).
-> Последнее обновление: v6.0 (рефакторинг структуры), 9 ноября 2026.
+> Последнее обновление: v7.0 (аудит, чистота репо, защита бэкенда, полный редизайн UI/UX и Nano Banana 3 анимации), 16 декабря 2026.
 
 ---
 
@@ -74,30 +74,31 @@ Telegram (WebApp)  ──►  GitHub Pages (статический фронт: i
 
 | Файл | Что внутри |
 |---|---|
-| index.html | Только разметка экранов и список `<script>` (порядок важен, см. ниже) |
-| css/app.css | Базовые стили (палитра, экраны). Стили модулей v5.x пока вставляются из JS |
-| js/core.js | **Грузится первым.** Хуки `LB.on/emit` и обработчики `LB.handle/run`, сбор ошибок `LB.report` (+ window.onerror → событие `js_error` в PostHog) |
-| js/analytics.js | PostHog + свой /api/event (`lbTrack`, `lbTrackInit`) |
-| js/base.js | Базовая логика v1–v2: состояние `S`, `show()`, `goBack()`, `renderHome()`, `openTrack()`, квиз/говорилка, `complete()` — экран итога |
-| js/engine.js (бывш. v3.js) | Движок: треки, каталог тем, раунды (startRun / grade / nextStep / finishRun), сценарии, озвучка, трекер слов, заморозка серии. `var VER` = версия для сброса кэша контента |
-| js/friends.js (v36) | Друзья и рейтинг, аватарки, «Карточка игрока», шер с реф-ссылкой |
-| js/blocks.js (v41) | Блоки тем на экране трека |
-| js/learn.js (v50) | Hero «следующая тема», повторение ошибок (SRS), подсказки, профиль |
-| js/shell.js (v51) | Нижняя навигация, шапка, офлайн-баннер, «повторить ошибки» на итоге, a11y |
-| js/mascot-img.js, js/mascot.js (v52), js/mascot-fx.js (v53), js/mascot-home.js (v54) | Маскот: встроенные позы; где какая поза + онбординг в 1 шаг; моушн-эффекты; приветствие на главной |
-| content/catalog.json | Список треков, блоков и тем (status: ready / soon). Пути тем относительно content/ |
+| index.html | Разметка экранов и подключение скриптов с единым `?v=70` (порядок важен) |
+| css/app.css | Единая дизайн-система v7.0: обсидианово-янтарная палитра (WCAG AA+), все экраны, модалки, 4-вкладочная навигация, safe-area и живые анимации маскота (inline `<style>` вынесены из JS) |
+| js/core.js | **Грузится первым.** Хуки `LB.on/emit` и обработчики `LB.handle/run`, единый сбор ошибок `LB.report` → PostHog + `POST /api/client-log` (с `initData`, версией и дебаунсом) |
+| js/analytics.js | PostHog (EU) + свой `/api/event` (`lbTrack`, `lbTrackInit`, `app_version: "7.0"`) |
+| js/base.js | Базовая логика: состояние `S`, `show()`, `goBack()`, `renderHome()`, `openTrack()`, Telegram safe-area 8.0+, Escape для модалок, `complete()` — экран итога |
+| js/engine.js | Движок: треки, каталог с фильтрами (`Все`/`Доступные`/`Пройдены`), раунды (`startRun` / `grade` / `nextStep` / `finishRun`), авто-озвучка в фидбэке `choice`, `explain` в `listen`, сценарии, Surprise Box, трекер слов, заморозка. `VER = "16"` |
+| js/friends.js | Друзья и рейтинг, аватарки, достижения/рамки/титулы, «Карточка игрока», донаты Stars, гидратация `remind` и `serverStats` из `/api/sync` |
+| js/blocks.js | Блоки тем на экране трека |
+| js/learn.js | Hero «следующая тема», повторение ошибок (SRS), профиль (включая смену языка и уровня старта `#v5lvlBox`, напоминания `[9, 13, 19, 21]`) |
+| js/shell.js | Нижняя навигация, шапка, офлайн-баннер, «повторить ошибки» на итоге, a11y, `#v51css` (`prefers-reduced-motion`) |
+| js/mascot-img.js, js/mascot.js, js/mascot-fx.js, js/mascot-home.js | Маскот (5 поз: `start/error/win/tired/focus` + `surprise`), 2-кадровые HD-анимации Nano Banana 3 (`assets/mascot/hd/*_f2.webp`), интерактивное подмигивание по тапу на главной, онбординг в 1 шаг |
+| content/catalog.json | Список треков, блоков и тем (`status: ready / soon`, 80/80 тем готово). Пути тем относительно `content/` |
+| content/models.py, content/validate.py | Pydantic-схемы и строгая проверка всего каталога, карточек, сценариев и конфига |
 | content/topics/es/{life,survive,work}/*.json, content/topics/en/... | Темы: шпаргалка из 8 слов, ~9 карточек, сценарий |
-| content/config.json | Настройки: unlock.mode ("open" / "chain"), analytics.posthogKey |
-| assets/audio/{es,en}/<hash>.mp3 + manifest.json | Нейроозвучка. Ключ = `lang|слова в нижнем регистре без пунктуации` (aKey в js/engine.js = akey в generate_audio.py, должны совпадать!) |
-| generate_audio.py | Собирает все фразы из контента и генерирует отсутствующие mp3 через edge-tts (голоса es-ES-ElviraNeural / en-US-…Neural). Инкрементально |
-| .github/workflows/lingo-audio.yml | Запускает generate_audio.py при push в content/** или generate_audio.py и коммитит mp3 (в сайте — вариант lingo-audio-site.yml с --root lingo-app) |
-| .github/workflows/ci.yml | На каждый push/PR: node --check, тесты воркера, validate_content.py, аудио-манифест, e2e Playwright |
-| validate_content.py | Проверка контента: структура, граф сценариев, линт ES/EN |
-| bot/worker.js | Cloudflare Worker (бот + API) |
-| tests/e2e.cjs | Playwright e2e: моки Telegram, офлайн, 44px, контраст, a11y |
-| tests/worker.test.mjs, tests/worker-social.test.mjs | Тесты воркера с моками D1 / Telegram (`node tests/worker.test.mjs`) |
-| tests/legacy/qa3*.js | Старые Playwright-скрипты (заменены tests/e2e.cjs) |
-| tools/archive/ | Одноразовые patch_/gen_-скрипты прошлых версий (история, не запускать) |
+| content/config.json, content/surprise.json | Настройки (`unlock.mode: "chain"`, PostHog EU) и 20 элементов Surprise Box |
+| assets/audio/{es,en}/<hash>.mp3 + manifest.json | Нейроозвучка (2677/2677 MP3). Ключ = `lang|слова в нижнем регистре без пунктуации` (`aKey` в `js/engine.js` = `akey` в `generate_audio.py`) |
+| assets/mascot/hd/*.webp, assets/brand/surprise-box.webp | 480×480 HD-позы маскота + вторые кадры анимации (`*_f2.webp`) + 5-я поза `focus.webp` + кастомный арт коробки сюрпризов |
+| generate_audio.py | Собирает все фразы из контента и генерирует отсутствующие mp3 через `edge-tts` (`--check` для проверки 100% покрытия) |
+| .github/workflows/lingo-audio.yml | Запускает `generate_audio.py` при push в `content/**` или `generate_audio.py` и коммитит mp3 |
+| .github/workflows/ci.yml | Единый CI/CD: синтаксис JS, тесты воркера, `content/validate.py`, `validate_content.py`, `generate_audio.py --check`, Playwright E2E и gated-деплой в Cloudflare на `main` |
+| validate_content.py | Проверка контента: структура, граф сценариев, линт ES/EN, паритет с каталогом, обязательные `explain` |
+| bot/worker.js | Cloudflare Worker v7.0 (бот + API + защита секретов/платежей/VIP + `/streak`, `/logs`) |
+| tools/deploy-cf.cjs | Сборщик и деплой inline-воркера `lingo-brain-app` с ETag/304 и security-заголовками |
+| tests/e2e.cjs | Playwright E2E: моки Telegram, офлайн, 44px, контраст, a11y, фильтры, фокус-поза, 360px overflow |
+| tests/worker.test.mjs, tests/worker-social.test.mjs | Тесты воркера с моками D1 / Telegram (`node tests/worker.test.mjs && node tests/worker-social.test.mjs`) |
 | ROADMAP.md | Старый план по этапам |
 
 ### Как расширять экраны (v6.0+)
@@ -403,5 +404,31 @@ LB.handle("share", function () { ... return true; });
   - **Напоминания из Mini App (`POST /api/remind`):** в `bot/worker.js` добавлен обработчик `onRemindApi`, сохраняющий `enabled, hour, tz` в таблицу `remind`.
   - **Аватарки (`/ava/<id>.jpg` и `js/base.js`):** убрана блокировка по наличию строки в `players` в `onAva`; на главной добавлен фоллбэк на `/ava/<id>.jpg`, если Telegram не прислал `user.photo_url`.
   - **Шапка карточки в квизе/аудировании (`.qlabel` в `js/engine.js`):** разделена на аккуратный бейдж режима (`.qmode`) слева и название темы (`.qtop-t`) справа без капса и слипания строк.
+
+
+## v7.0 — аудит, чистота репо, защита бэкенда, редизайн UI/UX и Nano Banana 3 анимации (16 дек 2026)
+- **Чистота репозитория и CI/CD:**
+  - Удалены мусор и архивы (`__pycache__/generate_audio.cpython-312.pyc`, `js/engine.js.orig`, `NOTES_v5.7.md`, `tools/archive/*`, `tests/legacy/*`, дубль `.github/workflows/deploy.yml`). Расширен `.gitignore`.
+  - Консолидирован `.github/workflows/ci.yml`: `concurrency`, проверка синтаксиса JS (`js/*.js`, `bot/worker.js`, `tools/deploy-cf.cjs`), тесты воркера, Pydantic `content/validate.py` + `validate_content.py`, `generate_audio.py --check`, Playwright E2E и gated-деплой в Cloudflare только при прохождении всех проверок на `main`.
+  - `tools/deploy-cf.cjs` обновлён до `v7.0`: SHA-256 `ETag` + `304 Not Modified`, заголовки `X-Content-Type-Options: nosniff` / `Referrer-Policy`, исключение `_TEMPLATE.json`.
+- **Аудит и доработка учебного контента (2677/2677 MP3 сохранены на 100%):**
+  - Обновлены Pydantic-схемы `content/models.py` (`ListenCard.explain`, `ChoiceCard.sayText`, `AnalyticsConfig`, `UnlockConfig`, опциональные поля выключенного `AiMode`) и усилен `validate_content.py` (проверка паритета `level`/`title` с `catalog.json` и обязательного `explain` на `choice`/`listen`).
+  - Исправлен `appUrl` в `content/catalog.json`, выровнены заголовки `en.barriers.fillers` и `en.interview.about`, добавлены отсутствующие `explain` на 9 карточках (`es.life.nie`, `es.life.bank`, `en.interview.salary`, `en.interview.remote`), разведены 2 дублирующихся вопроса (`es.travel.car/c1`, `en.debate.compromise/c2`), очищены `posthogHosts` до EU в `content/config.json`.
+  - `content/surprise.json` расширен с 8 до 20 карточек (добавлен `explain` к `s3` + 12 новых ES/EN фактов, ложных друзей, мини-квизов и челленджей).
+- **Укрепление и развитие бэкенда (`bot/worker.js` v7.0 + `tests/worker-social.test.mjs`):**
+  - Безопасность: constant-time `safeEq()` для HMAC и секретов, `X-Content-Type-Options: nosniff`, закрытие `/sync-menu` через `SETUP_KEY`, ограничение `GET /api/client-logs` только секретами (`SETUP_KEY` / `WEBHOOK_SECRET`, убран публичный `ADMIN_CHAT_ID`) с фильтрами `?kind=&limit=`, rate-limit (15/мин) и валидация `POST /api/client-log`, защита от подделки VIP-рамки `gold` и титула «Меценат» в `upsertPlayer`.
+  - Платежи: `onRefund` проверяет наличие других активных донатов `support:%` и не отнимает VIP при возврате одного из нескольких платежей; `/paysupport` всегда зарегистрирована в `BOT.commands`.
+  - Новые возможности: `/api/sync` отдаёт `remind` и `serverStats` для кросс-девайс гидратации; новые команды бота `/streak` (`/today`) и админская `/logs`; расширенный `/stats` и `/api/health?key=...` (`version`, `subs`, `logs24h`, `last_remind`); расширен allow-list `EVENTS`.
+  - Добавлены 11 новых тестов воркера в `tests/worker-social.test.mjs`.
+- **Логика фронтенда, состояние и синхронизация:**
+  - `js/core.js` + `js/base.js`: единый репортер ошибок (PostHog + `/api/client-log`), удалён дубль обработчика, добавлены safe-area инсеты Telegram 8.0+ (`--safe-top`/`--safe-bottom`), закрытие модалок по `Escape`, обновление шкалы уровня `#pLvlFill`, исправлено ночное приветствие (`23:00–04:59` → «Доброй ночи 🌙»).
+  - `js/engine.js`: `VER = "16"`, приоритетная загрузка тем батчами + моментальная гидратация кэша, авто-озвучка 🔊 в фидбэке `choice` (`choiceSayText`), показ `explain` в `listen`, фильтры каталога (`Все`/`Доступные`/`Пройдены`) и прогресс-бар трека, умный выбор Surprise Box без повторов.
+  - `js/learn.js`: часы напоминаний выровнены с ботом `[9, 13, 19, 21]`, добавлена гидратация `syncRemind`, на экран Прогресса добавлена карточка «🌍 Язык и уровень старта» (`#v5lvlBox`), убрана гонка онбординга через `isNeedOnb()`.
+  - `js/friends.js`: исправлен `LB.buyPremium` (без ложного демо-режима при ошибке/вне Telegram), гидратация `remind` и `serverStats` из `/api/sync`.
+  - `js/shell.js`: починена вставка `#v51rv` в `.res-acts`.
+- **Полный редизайн UI/UX и Nano Banana 3 рендеры/анимации:**
+  - Все стили из `engine.js`, `friends.js`, `blocks.js`, `learn.js`, `shell.js`, `mascot.js`, `mascot-fx.js` объединены в единую обсидианово-янтарную дизайн-систему `css/app.css` (`--bg: #13151F`, WCAG AA+ контраст `--dim=6.32`, `--muted=8.67`, `--text=16.59`, центрированная оболочка `480px`, плавающая стеклянная 4-вкладочная навигация, сегментированный прогресс в раунде, 0px горизонтального скролла на 360px).
+  - С помощью Nano Banana 3 сгенерированы и вырезаны с субпиксельным выравниванием 480×480 WebP-кадры анимации (`assets/mascot/hd/{start,tired,win,error}_f2.webp`), новая 5-я поза маскота для «Гиперфокуса» (`assets/mascot/hd/focus.webp`) и кастомная иллюстрация коробки сюрпризов (`assets/brand/surprise-box.webp`). Пересобран `js/mascot-img.js` (100.5 КБ, мгновенные превью всех 5 поз + `surprise`), добавлено конечное 2-кадровое моргание/реакция (`prefers-reduced-motion` сохраняет статику) и интерактивное подмигивание по тапу на главной.
+
 
 

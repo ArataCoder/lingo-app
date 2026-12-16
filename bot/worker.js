@@ -2,22 +2,33 @@
 // Секреты (Worker -> Settings -> Variables and Secrets, тип Secret):
 //   BOT_TOKEN       токен от BotFather (только тут, нигде больше!)
 //   WEBHOOK_SECRET  любая длинная строка, например 40 случайных букв
-//   SETUP_KEY       ещё одна случайная строка, для одноразовой настройки
-// Необязательно (тип Text): ADMIN_CHAT_ID, твой chat id, сюда придут отзывы и доступна /stats
-// Binding D1 (имя DB): база lingo-brain-db для статистики (users, events)
+//   SETUP_KEY       ещё одна случайная строка, для настройки и диагностики
+// Необязательно (тип Text): ADMIN_CHAT_ID, твой chat id, сюда придут отзывы и доступны /stats, /logs, /gift
+// Binding D1 (имя DB): база lingo-brain-db
 // Настройка одним кликом: открой https://<твой-воркер>.workers.dev/setup?key=<SETUP_KEY>
 
-const APP_URL = "https://lingo-brain-app.lingobrain.workers.dev/"; // v5.3: приложение на Cloudflare (lingo-brain-app), index.html без кэша
+const WORKER_VERSION = "v7.0";
+const APP_URL = "https://lingo-brain-app.lingobrain.workers.dev/";
 const APP_URL_FALLBACK = "https://aratacoder.github.io/lingo-app/";
 const BOT_USERNAME = "LingoBrainBOT";
-const EVENTS = ["app_opened", "topic_selected", "round_completed", "energy_mode_used"];
+const EVENTS = [
+  "app_opened",
+  "topic_selected",
+  "round_completed",
+  "energy_mode_used",
+  "onboarding_done",
+  "word_learned",
+  "share_clicked",
+  "mistake_review"
+];
 const TRACK_NAME = { es: "🇪🇸 Испанский", en: "🇬🇧 Английский" };
+const VALID_FRAMES = ["default", "fire", "emerald", "neon", "gold"];
 const NL = String.fromCharCode(10);
 const FEEDBACK_MARK = "📝 Отзыв";
+const SEC_HEADERS = { "X-Content-Type-Options": "nosniff" };
 
-// Premium subscription in Telegram Stars. Off until enabled: no invoice can be created and the app gets
-// premium.enabled = false. To launch: set enabled to true, deploy, open /setup?key=SETUP_KEY once
-// (re-registers the webhook with pre_checkout_query). Telegram allows only a 30-day period, max 10000 Stars.
+// Monthly subscription in Telegram Stars (off by default; one-time SUPPORT_TIERS are always available).
+// To enable recurring subscription: set enabled = true, deploy, let syncBotConfig / /setup update commands.
 const PREMIUM = {
   enabled: false,
   stars: 150,
@@ -25,11 +36,12 @@ const PREMIUM = {
   title: "Lingo Brain Плюс",
   description: "Поддержка проекта ⭐ Золотая рамка и значок «⭐» в рейтинге друзей, эксклюзивные темы для Карточки игрока и тёплая благодарность от автора. Все 80 тем обучения всегда бесплатны! Подписка на 30 дней."
 };
+const SUPPORT_TIERS = [50, 150, 500];
 const WEBHOOK_UPDATES = ["message", "pre_checkout_query", "callback_query"];
 const BOT_URL = "https://lingo-brain-bot.lingobrain.workers.dev";
 
 // Daily reminders. One message a day at the user's chosen local hour, only if no round was done today.
-// Placeholders: {name}, {streak}. Owner edits these lists; keep each line short and guilt-free.
+// Placeholders: {name}, {streak}. Keep each line short and guilt-free.
 const REMIND = {
   defaultHour: 19,
   defaultTz: 60,          // minutes east of UTC until the app reports the real offset (CET)
@@ -71,11 +83,12 @@ const BOT = {
   commands: [
     { command: "start", description: "🚀 Начать" },
     { command: "app", description: "📱 Открыть приложение" },
-    { command: "help", description: "❓ Как это работает" },
+    { command: "streak", description: "🔥 Моя серия и прогресс" },
     { command: "remind", description: "⏰ Напоминания" },
-    { command: "feedback", description: "📝 Написать отзыв" }
-  ].concat(PREMIUM.enabled ? [{ command: "paysupport", description: "⭐ Вопросы по оплате" }] : []),
-  // Description: экран "Что умеет этот бот?" до нажатия Start (до 512 символов)
+    { command: "help", description: "❓ Как это работает" },
+    { command: "feedback", description: "📝 Написать отзыв" },
+    { command: "paysupport", description: "⭐ Вопросы по оплате" }
+  ],
   description: [
     "🧠 Lingo Brain: языки для СДВГ-мозга.",
     "",
@@ -88,7 +101,6 @@ const BOT = {
     "",
     "Бесплатно. Жми «Начать» 👇"
   ].join(NL),
-  // About / short description: шапка профиля бота (до 120 символов)
   shortDescription: "Испанский и английский для СДВГ-мозга: раунды по 2 минуты, говоришь вслух, без зубрёжки 🧠"
 };
 
@@ -117,7 +129,7 @@ const TEXT = {
     "🎁 Surprise Box: случайный вопрос или мем",
     "🎙 Говори вслух, так мозг запоминает быстрее",
     "",
-    "/app приложение · /remind напоминания · /feedback отзыв"
+    "/app приложение · /streak серия · /remind напоминания · /feedback отзыв"
   ].join(NL),
   app: "Поехали! Одна кнопка, и ты в деле 👇",
   feedbackAsk: FEEDBACK_MARK + ": что улучшить или что сломалось? Ответь на это сообщение 👇",
@@ -125,10 +137,11 @@ const TEXT = {
   paysupport: [
     "<b>Вопросы по оплате</b> ⭐",
     "",
-    "Подписка оплачивается звёздами Telegram и продлевается раз в 30 дней.",
-    "Отменить: Настройки Telegram → Мои звёзды → подписка Lingo Brain. Доступ остаётся до конца оплаченного периода.",
+    "Все 80 тем в Lingo Brain 100% бесплатны.",
+    "Разовая поддержка звёздами Telegram (50 / 150 / 500 ⭐) открывает VIP-рамку, титул «Меценат» и все стили карточки игрока навсегда — без автосписаний.",
+    "Если подключена ежемесячная подписка, отменить её можно в: Настройки Telegram → Мои звёзды → Lingo Brain.",
     "",
-    "Если что-то не так с оплатой, напиши /feedback и опиши проблему, разберусь лично."
+    "Если что-то пошло не так с оплатой или нужен возврат — напиши /feedback, разберёмся лично."
   ].join(NL),
   premiumThanks: (until) => "Спасибо за поддержку! ⭐ Lingo Brain Плюс активен до <b>" + new Date(until * 1000).toISOString().slice(0, 10) + "</b>.",
   fallback: "Я пока не болтаю в чате 🙂 Вся магия в приложении 👇"
@@ -140,6 +153,27 @@ const appKeyboard = (label) => ({
 
 function esc(s) {
   return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+}
+
+// Constant-time string equality to prevent timing leaks on secrets / HMAC digests
+function safeEq(a, b) {
+  if (typeof a !== "string" || typeof b !== "string") return false;
+  if (a.length !== b.length || a.length === 0) return false;
+  let diff = 0;
+  for (let i = 0; i < a.length; i++) diff |= a.charCodeAt(i) ^ b.charCodeAt(i);
+  return diff === 0;
+}
+
+function isAdminKey(k, env, allowWebhookSecret) {
+  const s = String(k || "").trim();
+  if (!s) return false;
+  if (env.SETUP_KEY && safeEq(s, String(env.SETUP_KEY).trim())) return true;
+  if (allowWebhookSecret && env.WEBHOOK_SECRET && safeEq(s, String(env.WEBHOOK_SECRET).trim())) return true;
+  return false;
+}
+
+function reqKey(request, url) {
+  return (url.searchParams.get("key") || (request.headers.get("authorization") || "").replace(/^Bearer\s+/i, "")).trim();
 }
 
 // Чистим токен от пробелов, кавычек, переносов и лишнего префикса bot
@@ -204,15 +238,29 @@ async function ensureSchema(env) {
 }
 
 const MEM_LOGS = [];
+const LOG_RATE = new Map();
+function allowLog(key) {
+  const t = now();
+  const rec = LOG_RATE.get(key);
+  if (!rec || t - rec.win >= 60) {
+    if (LOG_RATE.size > 500) LOG_RATE.clear();
+    LOG_RATE.set(key, { win: t, n: 1 });
+    return true;
+  }
+  if (rec.n >= 15) return false;
+  rec.n++;
+  return true;
+}
+
 async function pushLog(env, item) {
   const row = {
     ts: now(),
     kind: String((item && item.kind) || "client").slice(0, 32),
-    tg_id: Number(item && item.tg_id) || null,
+    tg_id: Number.isFinite(Number(item && item.tg_id)) && Number(item && item.tg_id) > 0 ? Math.round(Number(item.tg_id)) : null,
     message: String((item && item.message) || "").slice(0, 500),
     source: String((item && item.source) || "").slice(0, 240),
-    lineno: Number(item && item.lineno) || 0,
-    build: String((item && item.build) || "v6.5").slice(0, 24)
+    lineno: Number.isFinite(Number(item && item.lineno)) ? Math.max(0, Math.round(Number(item.lineno))) : 0,
+    build: String((item && item.build) || WORKER_VERSION).slice(0, 24)
   };
   MEM_LOGS.unshift(row);
   if (MEM_LOGS.length > 50) MEM_LOGS.length = 50;
@@ -264,12 +312,12 @@ async function verifyInitData(initData, env) {
     if (typeof initData !== "string" || initData.length > 4096) return null;
     const p = new URLSearchParams(initData);
     const hash = p.get("hash");
-    if (!hash) return null;
+    if (!hash || !/^[0-9a-f]{64}$/i.test(hash)) return null;
     const pairs = [];
     p.forEach((v, k) => { if (k !== "hash") pairs.push(k + "=" + v); });
     pairs.sort();
     const secret = await hmac(enc("WebAppData"), token(env));
-    if (hex(await hmac(secret, pairs.join(NL))) !== hash) return null;
+    if (!safeEq(hex(await hmac(secret, pairs.join(NL))), hash.toLowerCase())) return null;
     const authDate = Number(p.get("auth_date") || 0);
     if (!authDate || now() - authDate > 7 * 86400) return null;
     const user = JSON.parse(p.get("user") || "null");
@@ -281,7 +329,7 @@ async function verifyInitData(initData, env) {
 
 // GET /ava/<id>.jpg — фото профиля игрока из Telegram (через бота, токен наружу не уходит)
 async function onAva(id, env) {
-  const h = { "Access-Control-Allow-Origin": "*", "Cache-Control": "public, max-age=43200" };
+  const h = { ...SEC_HEADERS, "Access-Control-Allow-Origin": "*", "Cache-Control": "public, max-age=43200" };
   if (!/^[0-9]{1,15}$/.test(id)) {
     console.error("[AVA_ERR] bad id", id);
     return new Response("bad id", { status: 400, headers: h });
@@ -313,9 +361,10 @@ function cors(status) {
   return new Response(null, {
     status: status || 204,
     headers: {
+      ...SEC_HEADERS,
       "Access-Control-Allow-Origin": "*",
-      "Access-Control-Allow-Methods": "POST, OPTIONS",
-      "Access-Control-Allow-Headers": "content-type",
+      "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
+      "Access-Control-Allow-Headers": "content-type, authorization",
       "Access-Control-Max-Age": "86400"
     }
   });
@@ -345,8 +394,7 @@ async function onEvent(request, env) {
   return cors();
 }
 
-
-// ---------- v3.6: друзья, рейтинг, карточка игрока ----------
+// ---------- Друзья, рейтинг, карточка игрока ----------
 const refLink = (id) => "https://t.me/" + BOT_USERNAME + "?start=ref_" + id;
 // номер недели (понедельник — начало), UTC
 const weekKey = () => String(Math.floor((Math.floor(Date.now() / 86400000) + 3) / 7));
@@ -357,10 +405,11 @@ function json(obj, status) {
   return new Response(JSON.stringify(obj), {
     status: status || 200,
     headers: {
+      ...SEC_HEADERS,
       "content-type": "application/json; charset=utf-8",
       "Access-Control-Allow-Origin": "*",
-      "Access-Control-Allow-Methods": "POST, OPTIONS",
-      "Access-Control-Allow-Headers": "content-type"
+      "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
+      "Access-Control-Allow-Headers": "content-type, authorization"
     }
   });
 }
@@ -377,25 +426,39 @@ async function ensurePlayer(env, u) {
     [u.id, cleanName(u), u.username || null, now()]);
 }
 
-async function upsertPlayer(env, u, st) {
+function sanitizeCosmetics(st, isVip) {
+  let frame = typeof st.frame === "string" ? st.frame.trim().slice(0, 24) : null;
+  if (frame && VALID_FRAMES.indexOf(frame) < 0) frame = null;
+  if (frame === "gold" && !isVip) frame = null;
+  let title = typeof st.title === "string" && st.title.trim() ? st.title.trim().slice(0, 40) : null;
+  if (title && /меценат|vip/i.test(title) && !isVip) title = null;
+  return { frame, title };
+}
+
+async function upsertPlayer(env, u, st, isVip) {
   const wk = weekKey();
-  const old = await dbFirst(env, "SELECT xp, week_key, week_base, rounds FROM players WHERE id = ?1", [u.id]);
+  const old = await dbFirst(env, "SELECT xp, week_key, week_base, rounds, learned FROM players WHERE id = ?1", [u.id]);
   let xp = clampInt(st.xp, 100000000);
+  let learned = clampInt(st.learned, 1000000);
+  let rounds = clampInt(st.rounds, 10000000);
   const fresh = !old || old.week_key == null;   // нет строки или только заглушка из /start
-  if (old && !fresh) xp = Math.max(xp, old.xp || 0);
+  if (old && !fresh) {
+    xp = Math.max(xp, old.xp || 0);
+    learned = Math.max(learned, old.learned || 0);
+    rounds = Math.max(rounds, old.rounds || 0);
+  }
   let base;
   if (fresh) base = xp;                       // первая синхронизация: неделя считается с этого момента
   else if (old.week_key !== wk) base = old.xp || 0;
   else base = old.week_base || 0;
   if (base > xp) base = xp;
-  const frame = typeof st.frame === "string" && st.frame ? st.frame.slice(0, 24) : null;
-  const title = typeof st.title === "string" && st.title ? st.title.slice(0, 40) : null;
+  const cos = sanitizeCosmetics(st, !!isVip);
   await dbRun(env,
     "INSERT INTO players (id, name, username, xp, week_key, week_base, streak, learned, rounds, updated, frame, title) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12) " +
     "ON CONFLICT(id) DO UPDATE SET name = excluded.name, username = excluded.username, xp = excluded.xp, week_key = excluded.week_key, " +
     "week_base = excluded.week_base, streak = excluded.streak, learned = excluded.learned, rounds = excluded.rounds, updated = excluded.updated, " +
     "frame = COALESCE(excluded.frame, players.frame), title = COALESCE(excluded.title, players.title)",
-    [u.id, cleanName(u), u.username || null, xp, wk, base, clampInt(st.streak, 100000), clampInt(st.learned, 1000000), clampInt(st.rounds, 10000000), now(), frame, title]);
+    [u.id, cleanName(u), u.username || null, xp, wk, base, clampInt(st.streak, 100000), learned, rounds, now(), cos.frame, cos.title]);
 }
 
 // дружба в обе стороны; true, если она новая
@@ -442,7 +505,7 @@ async function notifyNewFriend(env, inviterId, friend) {
     { reply_markup: appKeyboard("👥 Открыть рейтинг") });
 }
 
-// v5.5: диагностика синхронизации (без хранения initData)
+// диагностика синхронизации (без хранения initData)
 async function diagInit(initData, env) {
   const d = { len: typeof initData === "string" ? initData.length : -1 };
   try {
@@ -453,16 +516,17 @@ async function diagInit(initData, env) {
     p.forEach((v, k) => { if (k !== "hash") pairs.push(k + "=" + v); });
     pairs.sort();
     const secret = await hmac(enc("WebAppData"), token(env));
-    d.match = !!hash && hex(await hmac(secret, pairs.join(NL))) === hash;
+    d.match = !!hash && safeEq(hex(await hmac(secret, pairs.join(NL))), hash.toLowerCase());
   } catch (e) { d.err = String((e && e.message) || e).slice(0, 120); }
   d.tok = /^[0-9]{6,}:[A-Za-z0-9_-]{30,}$/.test(token(env));
   return d;
 }
+
 async function noteMeta(env, k, v) {
   try { if (await ensureSchema(env)) await env.DB.prepare("INSERT OR REPLACE INTO meta (k, v) VALUES (?1, ?2)").bind(k, JSON.stringify(v)).run(); } catch (e) {}
 }
 
-// POST /api/sync {initData, stats?, ref?} -> {ok, me, friends, invite}
+// POST /api/sync {initData, stats?, ref?, tz?} -> {ok, me, friends, invite, premium, remind, serverStats}
 async function onSync(request, env) {
   let body;
   try { const raw = await request.text(); if (raw.length > 8192) return json({ ok: false, error: "too big" }, 413); body = JSON.parse(raw); }
@@ -470,7 +534,8 @@ async function onSync(request, env) {
   const user = await verifyInitData(body && body.initData, env);
   if (!user) { await noteMeta(env, "last_sync_err", { t: now(), e: "auth", d: await diagInit(body && body.initData, env) }); return json({ ok: false, error: "auth" }, 401); }
   if (!(await ensureSchema(env))) return json({ ok: false, error: "db" }, 503);
-  if (body.stats && typeof body.stats === "object") await upsertPlayer(env, user, body.stats);
+  const prem = await premiumState(env, user.id);
+  if (body.stats && typeof body.stats === "object") await upsertPlayer(env, user, body.stats, prem.active);
   else await ensurePlayer(env, user);
   const tz = typeof body.tz === "number" ? body.tz : NaN;
   if (Number.isFinite(tz) && Math.abs(tz) <= 14 * 60) {
@@ -479,13 +544,32 @@ async function onSync(request, env) {
   const ref = parseRef(body.ref);
   if (ref && ref !== user.id && (await link(env, user.id, ref))) await notifyNewFriend(env, ref, user);
   const fl = await listFriends(env, user.id);
+  const rem = await remindState(env, user.id);
+  const meRow = fl.find((f) => f.me) || null;
   await noteMeta(env, "last_sync_ok", { t: now(), n: (fl || []).length });
-  return json({ ok: true, me: user.id, friends: fl, invite: refLink(user.id), premium: await premiumState(env, user.id) });
+  return json({
+    ok: true,
+    me: user.id,
+    friends: fl,
+    invite: refLink(user.id),
+    premium: prem,
+    remind: {
+      enabled: rem.enabled !== 0,
+      hour: rem.hour == null ? REMIND.defaultHour : rem.hour,
+      tz: rem.tz == null ? REMIND.defaultTz : rem.tz
+    },
+    serverStats: meRow ? {
+      xp: meRow.xp,
+      streak: meRow.streak,
+      learned: meRow.learned,
+      rounds: meRow.rounds,
+      frame: meRow.frame,
+      title: meRow.title
+    } : null
+  });
 }
 
-// ---------- v6.2: Premium & Support (Telegram Stars) ----------
-const SUPPORT_TIERS = [50, 150, 500];
-
+// ---------- Premium & Support (Telegram Stars) ----------
 async function premiumState(env, userId) {
   const row = await dbFirst(env, "SELECT until FROM subs WHERE user_id = ?1", [userId]);
   const until = (row && row.until) || 0;
@@ -589,10 +673,14 @@ async function onRefund(m, env) {
   const chId = String(rp.telegram_payment_charge_id || "");
   if (!chId) return;
   if (!(await ensureSchema(env))) throw new Error("db schema failed");
-  await env.DB.batch([
-    env.DB.prepare("UPDATE payments SET refunded = 1 WHERE charge_id = ?1").bind(chId),
-    env.DB.prepare("UPDATE subs SET until = 0, updated = ?2 WHERE user_id = ?1 AND charge_id = ?3").bind(uid, now(), chId)
-  ]);
+  await env.DB.prepare("UPDATE payments SET refunded = 1 WHERE charge_id = ?1").bind(chId).run();
+  // Keep lifetime VIP only if another non-refunded one-time support payment still exists
+  const keepSup = await env.DB.prepare("SELECT charge_id, until FROM payments WHERE user_id = ?1 AND refunded = 0 AND payload LIKE 'support:%' ORDER BY until DESC LIMIT 1").bind(uid).first();
+  if (keepSup && keepSup.until > now()) {
+    await env.DB.prepare("UPDATE subs SET until = ?2, charge_id = ?3, updated = ?4 WHERE user_id = ?1").bind(uid, keepSup.until, keepSup.charge_id, now()).run();
+  } else {
+    await env.DB.prepare("UPDATE subs SET until = 0, updated = ?2 WHERE user_id = ?1 AND charge_id = ?3").bind(uid, now(), chId).run();
+  }
 }
 
 // POST /api/remind {initData, on, hour, tz, lang} -> {ok, enabled, hour}
@@ -641,20 +729,25 @@ async function onRemindApi(request, env) {
   }
 }
 
-// POST /api/client-log { message, source, lineno, tg_id, build }
+// POST /api/client-log { initData?, message, source, lineno, build }
 async function onClientLog(request, env) {
   try {
     const raw = await request.text();
     if (!raw || raw.length > 8192) return json({ ok: false, error: "size" }, 400);
     const data = JSON.parse(raw);
-    console.error("[CLIENT_ERR]", data);
+    const msg = String((data && data.message) || "").trim();
+    if (!msg) return json({ ok: false, error: "empty" }, 400);
+    const verifiedUser = data && data.initData ? await verifyInitData(data.initData, env) : null;
+    const rateKey = verifiedUser ? ("u:" + verifiedUser.id) : ("ip:" + (request.headers.get("cf-connecting-ip") || "anon"));
+    if (!allowLog(rateKey)) return json({ ok: false, error: "rate_limited" }, 429);
+    console.error("[CLIENT_ERR]", { tg_id: verifiedUser ? verifiedUser.id : null, message: msg.slice(0, 200), source: data && data.source, lineno: data && data.lineno });
     await pushLog(env, {
       kind: "client",
-      tg_id: data && data.tg_id,
-      message: data && data.message,
+      tg_id: verifiedUser ? verifiedUser.id : null,
+      message: msg,
       source: data && data.source,
       lineno: data && data.lineno,
-      build: (data && data.build) || "v6.5"
+      build: (data && data.build) || WORKER_VERSION
     });
     return json({ ok: true });
   } catch (e) {
@@ -663,28 +756,28 @@ async function onClientLog(request, env) {
   }
 }
 
-// GET /api/client-logs?key=<SETUP_KEY|WEBHOOK_SECRET|ADMIN_CHAT_ID>
+// GET /api/client-logs?key=<SETUP_KEY|WEBHOOK_SECRET>&kind=<optional>&limit=<1..50>
 async function onClientLogsGet(request, url, env) {
-  const k = (url.searchParams.get("key") || (request.headers.get("authorization") || "").replace(/^Bearer\s+/i, "")).trim();
-  const okKey = k && (
-    (env.SETUP_KEY && k === String(env.SETUP_KEY).trim()) ||
-    (env.WEBHOOK_SECRET && k === String(env.WEBHOOK_SECRET).trim()) ||
-    (env.ADMIN_CHAT_ID && k === String(env.ADMIN_CHAT_ID).trim())
-  );
-  if (!okKey) return json({ ok: false, error: "forbidden" }, 403);
+  if (!isAdminKey(reqKey(request, url), env, true)) return json({ ok: false, error: "forbidden" }, 403);
+  const kind = (url.searchParams.get("kind") || "").trim().slice(0, 32);
+  const limit = Math.max(1, Math.min(50, Number(url.searchParams.get("limit")) || 50));
   let dbLogs = [];
   if (await ensureSchema(env)) {
     try {
-      const r = await env.DB.prepare("SELECT id, ts, kind, tg_id, message, source, lineno, build FROM app_logs ORDER BY id DESC LIMIT 50").all();
+      const r = kind
+        ? await env.DB.prepare("SELECT id, ts, kind, tg_id, message, source, lineno, build FROM app_logs WHERE kind = ?1 ORDER BY id DESC LIMIT ?2").bind(kind, limit).all()
+        : await env.DB.prepare("SELECT id, ts, kind, tg_id, message, source, lineno, build FROM app_logs ORDER BY id DESC LIMIT ?1").bind(limit).all();
       dbLogs = (r && r.results) || [];
     } catch (e) {
       console.error("[LOGS_GET_ERR]", e && e.message);
     }
   }
-  return json({ ok: true, count: (dbLogs.length || MEM_LOGS.length), logs: dbLogs.length ? dbLogs : MEM_LOGS });
+  const fallback = kind ? MEM_LOGS.filter((x) => x.kind === kind).slice(0, limit) : MEM_LOGS.slice(0, limit);
+  const logs = dbLogs.length ? dbLogs : fallback;
+  return json({ ok: true, count: logs.length, logs: logs });
 }
 
-// ---------- v6.3: daily reminders (Cron Trigger, hourly) ----------
+// ---------- Daily reminders (Cron Trigger, hourly) ----------
 // Local time = UTC + tz minutes. Day keys are "YYYY-MM-DD" in that local time.
 function localNow(tz, t) {
   const d = new Date(((t == null ? now() : t) + tz * 60) * 1000);
@@ -724,7 +817,6 @@ async function runReminders(env, t) {
       sent++;
       await dbRun(env, "INSERT INTO remind (user_id, last_sent) VALUES (?1, ?2) ON CONFLICT(user_id) DO UPDATE SET last_sent = excluded.last_sent", [r.id, ln.day]);
     } else if (res && (res.error_code === 403 || (res.error_code === 400 && /chat not found/i.test(res.description || "")))) {
-      // blocked the bot / never started it: stop trying. Other 400s (e.g. a broken template) must not block anyone.
       await dbRun(env, "INSERT INTO remind (user_id, blocked) VALUES (?1, 1) ON CONFLICT(user_id) DO UPDATE SET blocked = 1", [r.id]);
     }
   }
@@ -742,7 +834,7 @@ function remindMenu(cur) {
   };
 }
 async function remindState(env, id) {
-  return (await dbFirst(env, "SELECT enabled, hour, tz FROM remind WHERE user_id = ?1", [id])) || { enabled: 1, hour: null, tz: null };
+  return (await dbFirst(env, "SELECT enabled, hour, tz, last_round FROM remind WHERE user_id = ?1", [id])) || { enabled: 1, hour: null, tz: null, last_round: null };
 }
 const remindText = (st) => st.enabled === 0
   ? "🔕 Напоминания выключены. Выбери время, чтобы включить:"
@@ -752,6 +844,31 @@ async function onRemindCmd(m, env) {
   if (!(await ensureSchema(env))) return;
   const st = await remindState(env, m.from.id);
   return send(env, m.chat.id, remindText(st), { reply_markup: remindMenu(st) });
+}
+
+async function onStreakCmd(m, env) {
+  if (!(await ensureSchema(env))) {
+    return send(env, m.chat.id, "Открой приложение, чтобы посмотреть свою серию и XP 👇", { reply_markup: appKeyboard() });
+  }
+  const uid = m.from && m.from.id;
+  const p = await dbFirst(env, "SELECT xp, streak, learned, rounds, title FROM players WHERE id = ?1", [uid]);
+  const rem = await remindState(env, uid);
+  if (!p || (!p.rounds && !p.xp)) {
+    return send(env, m.chat.id, "Ты ещё не прошёл первый раунд 🧠" + NL + "Начни с 2 минут — и серия запустится прямо сейчас!", { reply_markup: appKeyboard("🚀 Начать раунд") });
+  }
+  const tz = rem.tz == null ? REMIND.defaultTz : rem.tz;
+  const doneToday = !!(rem.last_round && localNow(tz, rem.last_round).day === localNow(tz).day);
+  const lvl = Math.floor((p.xp || 0) / 200) + 1;
+  const lines = [
+    "🔥 <b>Твой прогресс в Lingo Brain</b>",
+    "",
+    "• Серия: <b>" + (p.streak || 0) + " дн.</b>",
+    "• Уровень " + lvl + " · <b>" + (p.xp || 0) + " XP</b>",
+    "• Раундов: <b>" + (p.rounds || 0) + "</b> · Выучено слов: <b>" + (p.learned || 0) + "</b>",
+    "",
+    doneToday ? "✅ Цель дня уже закрыта! Всё сверху — бонус 💛" : "⏳ Сегодня раунда ещё не было — 2 минуты и день засчитан!"
+  ];
+  return send(env, m.chat.id, lines.join(NL), { reply_markup: appKeyboard(doneToday ? "⚡ Сыграть ещё раунд" : "🚀 Закрыть цель дня") });
 }
 
 async function onCallback(q, env) {
@@ -776,8 +893,7 @@ async function onCallback(q, env) {
   return tg(env, "answerCallbackQuery", { callback_query_id: q.id, text: v === "off" ? "Выключено 🔕" : v === "menu" ? "" : "Готово ✅" });
 }
 
-// Keeps the webhook's allowed_updates and the command menu in sync with the code without a manual /setup
-// (same webhook URL and secret). Runs from the webhook and from the cron.
+// Keeps the webhook's allowed_updates and the command menu in sync with the code without a manual /setup.
 let botConfigSynced = false;
 async function syncBotConfig(env) {
   if (botConfigSynced || !env.WEBHOOK_SECRET || !(await ensureSchema(env))) return;
@@ -838,12 +954,17 @@ async function onCard(request, env) {
 }
 
 async function onCardGet(id, env) {
-  if (!/^[0-9a-f]{24}$/.test(id) || !(await ensureSchema(env))) return new Response("not found", { status: 404 });
+  if (!/^[0-9a-f]{24}$/.test(id) || !(await ensureSchema(env))) return new Response("not found", { status: 404, headers: SEC_HEADERS });
   const row = await dbFirst(env, "SELECT data FROM cards WHERE id = ?1", [id]);
-  if (!row || !row.data) return new Response("not found", { status: 404 });
+  if (!row || !row.data) return new Response("not found", { status: 404, headers: SEC_HEADERS });
   return new Response(b64bytes(row.data), {
-    headers: { "content-type": "image/jpeg", "cache-control": "public, max-age=86400", "Access-Control-Allow-Origin": "*" }
+    headers: { ...SEC_HEADERS, "content-type": "image/jpeg", "cache-control": "public, max-age=86400", "Access-Control-Allow-Origin": "*" }
   });
+}
+
+function isAdminUser(m, env) {
+  const fromId = String((m.from && m.from.id) || "");
+  return !!(env.ADMIN_CHAT_ID && safeEq(fromId, String(env.ADMIN_CHAT_ID).trim()));
 }
 
 // /stats: только для ADMIN_CHAT_ID
@@ -853,7 +974,7 @@ async function onStats(m, env) {
     return send(env, m.chat.id, "⚙️ /stats пока не настроена." + NL + "Твой Telegram ID: <code>" + esc(fromId) + "</code>" + NL +
       "Добавь его в Cloudflare → Worker → Settings → Variables как ADMIN_CHAT_ID (тип Text).");
   }
-  if (fromId !== String(env.ADMIN_CHAT_ID).trim()) {
+  if (!isAdminUser(m, env)) {
     return send(env, m.chat.id, TEXT.fallback, { reply_markup: appKeyboard() });
   }
   if (!env.DB || !(await ensureSchema(env))) return send(env, m.chat.id, "⚠️ База не подключена (нет binding DB).");
@@ -865,25 +986,48 @@ async function onStats(m, env) {
   let top = await dbFirst(env, "SELECT track, COUNT(*) AS n FROM events WHERE event = 'round_completed' AND track IN ('es', 'en') GROUP BY track ORDER BY n DESC LIMIT 1");
   if (!top) top = await dbFirst(env, "SELECT track, COUNT(*) AS n FROM events WHERE event = 'topic_selected' AND track IN ('es', 'en') GROUP BY track ORDER BY n DESC LIMIT 1");
   const low = await dbFirst(env, "SELECT COUNT(*) AS n FROM events WHERE event = 'energy_mode_used'");
+  const subs = await dbFirst(env, "SELECT COUNT(*) AS n FROM subs WHERE until > ?1", [now()]);
+  const remOn = await dbFirst(env, "SELECT COUNT(*) AS n FROM remind WHERE enabled = 1 AND blocked = 0");
+  const errs24 = await dbFirst(env, "SELECT COUNT(*) AS n FROM app_logs WHERE ts >= ?1", [day]);
   const v = (r, k) => (r && r[k] != null ? r[k] : "?");
   const lines = [
-    "📊 <b>Lingo Brain: статистика</b>",
+    "📊 <b>Lingo Brain: статистика</b> (" + WORKER_VERSION + ")",
     "",
     "👥 Всего юзеров: <b>" + v(total, "n") + "</b>",
     "🔥 Активные за 24 ч (DAU): <b>" + v(dau, "n") + "</b>",
     "✅ Раундов за всё время: <b>" + v(rounds, "n") + "</b> (за 24 ч: " + v(rounds24, "n") + ")",
     "🏆 Самый популярный трек: <b>" + (top && top.track ? TRACK_NAME[top.track] + " (" + top.n + ")" : "пока нет данных") + "</b>",
     "🪫 Режим «Нет сил»: " + v(low, "n") + " раз",
-    "⭐ XP заработано: " + v(rounds, "xp")
+    "⭐ XP заработано: " + v(rounds, "xp"),
+    "👑 Поддержали проект: " + v(subs, "n") + " · ⏰ Напоминания: " + v(remOn, "n"),
+    "🐞 Ошибок за 24 ч: " + v(errs24, "n") + " (/logs)"
   ];
   if ([total, dau, rounds].some((x) => x === null)) lines.push("", "⚠️ Часть запросов к базе не удалась, смотри логи Worker.");
   return send(env, m.chat.id, lines.join(NL));
 }
 
+// /logs: последние ошибки (только для ADMIN_CHAT_ID)
+async function onLogsCmd(m, env) {
+  if (!isAdminUser(m, env)) return send(env, m.chat.id, TEXT.fallback, { reply_markup: appKeyboard() });
+  let rows = [];
+  if (env.DB && (await ensureSchema(env))) {
+    try {
+      const r = await env.DB.prepare("SELECT ts, kind, tg_id, message, source, lineno FROM app_logs ORDER BY id DESC LIMIT 8").all();
+      rows = (r && r.results) || [];
+    } catch (e) {}
+  }
+  if (!rows.length) return send(env, m.chat.id, "✅ Ошибок в журнале нет.");
+  const lines = ["🐞 <b>Последние ошибки (" + rows.length + ")</b>", ""];
+  for (const x of rows) {
+    const dt = new Date((x.ts || 0) * 1000).toISOString().slice(5, 16).replace("T", " ");
+    lines.push("• <code>" + esc(dt) + "</code> [<b>" + esc(x.kind) + "</b>] " + esc(String(x.message || "").slice(0, 120)) + (x.source ? " (" + esc(x.source) + (x.lineno ? ":" + x.lineno : "") + ")" : ""));
+  }
+  return send(env, m.chat.id, lines.join(NL));
+}
+
 // /gift: бесплатное переключение Плюс-косметики для админа (или /gift off)
 async function onGift(m, env) {
-  const fromId = String((m.from && m.from.id) || "");
-  if (!env.ADMIN_CHAT_ID || fromId !== String(env.ADMIN_CHAT_ID).trim()) {
+  if (!isAdminUser(m, env)) {
     return send(env, m.chat.id, TEXT.fallback, { reply_markup: appKeyboard() });
   }
   if (!env.DB || !(await ensureSchema(env))) return send(env, m.chat.id, "⚠️ База не подключена.");
@@ -937,7 +1081,9 @@ async function onUpdate(update, env) {
 
   const cmd = text.startsWith("/") ? text.split(" ")[0].split("@")[0].slice(1).toLowerCase() : "";
   if (cmd === "stats") return onStats(m, env);
+  if (cmd === "logs") return onLogsCmd(m, env);
   if (cmd === "gift") return onGift(m, env);
+  if (cmd === "streak" || cmd === "today") return onStreakCmd(m, env);
   if (cmd === "start") {
     let extra = "";
     const ref = parseRef(text.split(" ")[1]);
@@ -963,7 +1109,7 @@ async function onUpdate(update, env) {
   return send(env, chatId, TEXT.fallback, { reply_markup: appKeyboard() });
 }
 
-// Автообновление кнопки меню: если APP_URL поменялся — бот сам переставит кнопку (без /setup и SETUP_KEY)
+// Автообновление кнопки меню: если APP_URL поменялся — бот сам переставит кнопку
 let menuSynced = false;
 async function syncMenu(env, force) {
   if (menuSynced && !force) return { ok: true, cached: true };
@@ -975,13 +1121,13 @@ async function syncMenu(env, force) {
   return res;
 }
 
-async function setup(url, env) {
-  if (url.searchParams.get("key") !== env.SETUP_KEY) return new Response("forbidden", { status: 403 });
+async function setup(request, url, env) {
+  if (!isAdminKey(reqKey(request, url), env, false)) return new Response("forbidden", { status: 403, headers: SEC_HEADERS });
   const check = tokenCheck(env);
   const me = await tg(env, "getMe", {});
   if (!me.ok) {
     return new Response(JSON.stringify({ allOk: false, tokenCheck: check, getMe: me }, null, 2), {
-      headers: { "content-type": "application/json; charset=utf-8" }
+      headers: { ...SEC_HEADERS, "content-type": "application/json; charset=utf-8" }
     });
   }
   const out = {};
@@ -998,8 +1144,8 @@ async function setup(url, env) {
     menu_button: { type: "web_app", text: BOT.menuButtonText, web_app: { url: APP_URL } }
   });
   const allOk = Object.values(out).every((x) => x && x.ok);
-  return new Response(JSON.stringify({ allOk: allOk, bot: "@" + me.result.username, results: out }, null, 2), {
-    headers: { "content-type": "application/json; charset=utf-8" }
+  return new Response(JSON.stringify({ allOk: allOk, bot: "@" + me.result.username, version: WORKER_VERSION, results: out }, null, 2), {
+    headers: { ...SEC_HEADERS, "content-type": "application/json; charset=utf-8" }
   });
 }
 
@@ -1007,8 +1153,9 @@ export default {
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
     if (url.pathname === "/sync-menu") {
+      if (!isAdminKey(reqKey(request, url), env, false)) return json({ ok: false, error: "forbidden" }, 403);
       const res = await syncMenu(env, url.searchParams.has("force"));
-      return new Response(JSON.stringify({ app: APP_URL, result: res }), { headers: { "content-type": "application/json; charset=utf-8" } });
+      return json({ app: APP_URL, result: res });
     }
     if (url.pathname === "/api/event") {
       if (request.method === "OPTIONS") return cors();
@@ -1026,13 +1173,16 @@ export default {
       return cors(405);
     }
     if (url.pathname === "/api/health") {
-      const hh = { "content-type": "application/json; charset=utf-8", "cache-control": "no-store", "Access-Control-Allow-Origin": "*" };
-      // Player count and sync diagnostics are admin-only: /api/health?key=<SETUP_KEY>
-      if (!env.SETUP_KEY || url.searchParams.get("key") !== env.SETUP_KEY) return new Response(JSON.stringify({ ok: true }), { headers: hh });
-      const db = await ensureSchema(env); const out = { db, now: now(), tok: /^[0-9]{6,}:[A-Za-z0-9_-]{30,}$/.test(token(env)) };
+      const hh = { ...SEC_HEADERS, "content-type": "application/json; charset=utf-8", "cache-control": "no-store", "Access-Control-Allow-Origin": "*" };
+      // Diagnostics are admin-only: /api/health?key=<SETUP_KEY>
+      if (!isAdminKey(reqKey(request, url), env, false)) return new Response(JSON.stringify({ ok: true }), { headers: hh });
+      const db = await ensureSchema(env);
+      const out = { ok: true, version: WORKER_VERSION, db, now: now(), tok: /^[0-9]{6,}:[A-Za-z0-9_-]{30,}$/.test(token(env)) };
       if (db) {
         try { out.players = (await env.DB.prepare("SELECT COUNT(*) AS n FROM players").first()).n; } catch (e) { out.pe = String(e && e.message).slice(0, 120); }
-        try { const r = await env.DB.prepare("SELECT k, v FROM meta WHERE k IN ('last_sync_err','last_sync_ok')").all(); (r.results || []).forEach((x) => { out[x.k] = JSON.parse(x.v); }); } catch (e) {}
+        try { out.subs = (await env.DB.prepare("SELECT COUNT(*) AS n FROM subs WHERE until > ?1").bind(now()).first()).n; } catch (e) {}
+        try { out.logs24h = (await env.DB.prepare("SELECT COUNT(*) AS n FROM app_logs WHERE ts >= ?1").bind(now() - 86400).first()).n; } catch (e) {}
+        try { const r = await env.DB.prepare("SELECT k, v FROM meta WHERE k IN ('last_sync_err','last_sync_ok','last_remind')").all(); (r.results || []).forEach((x) => { out[x.k] = JSON.parse(x.v); }); } catch (e) {}
       }
       return new Response(JSON.stringify(out), { headers: hh });
     }
@@ -1045,32 +1195,38 @@ export default {
         if (url.pathname === "/api/remind") return await onRemindApi(request, env);
         return await onCard(request, env);
       }
-      catch (e) { console.error("[API_ERR]", url.pathname, e && e.stack); await noteMeta(env, "last_sync_err", { t: now(), e: "server", m: String((e && e.message) || e).slice(0, 200), p: url.pathname }); return json({ ok: false, error: "server" }, 500); }
+      catch (e) {
+        console.error("[API_ERR]", url.pathname, e && e.stack);
+        await noteMeta(env, "last_sync_err", { t: now(), e: "server", m: String((e && e.message) || e).slice(0, 200), p: url.pathname });
+        await pushLog(env, { kind: "api_err", message: String((e && e.message) || e), source: url.pathname });
+        return json({ ok: false, error: "server" }, 500);
+      }
     }
     if (url.pathname.startsWith("/ava/") && request.method === "GET") {
-      try { return await onAva(url.pathname.slice(5).replace(".jpg", ""), env); } catch (e) { console.error("[AVA_ERR] unhandled:", e && (e.stack || e.message)); return new Response("err", { status: 500, headers: { "Access-Control-Allow-Origin": "*" } }); }
+      try { return await onAva(url.pathname.slice(5).replace(".jpg", ""), env); } catch (e) { console.error("[AVA_ERR] unhandled:", e && (e.stack || e.message)); return new Response("err", { status: 500, headers: { ...SEC_HEADERS, "Access-Control-Allow-Origin": "*" } }); }
     }
     if (url.pathname.startsWith("/card/") && request.method === "GET") {
       return onCardGet(url.pathname.slice(6).replace(".jpg", ""), env);
     }
     if (url.pathname === "/setup") {
-      try { return await setup(url, env); }
-      catch (e) { return new Response("setup error: " + ((e && e.message) || e), { status: 500 }); }
+      try { return await setup(request, url, env); }
+      catch (e) { return new Response("setup error: " + ((e && e.message) || e), { status: 500, headers: SEC_HEADERS }); }
     }
     if (url.pathname === "/webhook" && request.method === "POST") {
-      if (request.headers.get("X-Telegram-Bot-Api-Secret-Token") !== env.WEBHOOK_SECRET) {
-        return new Response("forbidden", { status: 403 });
+      if (!safeEq(request.headers.get("X-Telegram-Bot-Api-Secret-Token") || "", String(env.WEBHOOK_SECRET || ""))) {
+        return new Response("forbidden", { status: 403, headers: SEC_HEADERS });
       }
       try {
         if (ctx && ctx.waitUntil) ctx.waitUntil(Promise.all([syncMenu(env).catch(() => {}), syncBotConfig(env).catch(() => {})]));
         await onUpdate(await request.json(), env);
       } catch (e) {
         console.log("update error", e && e.stack);
-        return new Response("error", { status: 500 });
+        await pushLog(env, { kind: "webhook_err", message: String((e && e.message) || e), source: "/webhook" });
+        return new Response("error", { status: 500, headers: SEC_HEADERS });
       }
-      return new Response("ok");
+      return new Response("ok", { headers: SEC_HEADERS });
     }
-    return new Response("Lingo Brain bot is alive 🧠");
+    return new Response("Lingo Brain bot is alive 🧠", { headers: SEC_HEADERS });
   },
 
   // Cron Trigger "0 * * * *": every hour, sends reminders to users whose local reminder hour is now.

@@ -307,8 +307,15 @@ function renderProfile() {
   var lvl = Math.floor(S.xp / 200) + 1, inL = S.xp % 200;
   $("pLvl").textContent = "Уровень " + lvl; $("pLvlTxt").textContent = "до следующего: " + (200 - inL) + " XP";
   $("pLvlDots").innerHTML = dots(Math.floor(inL / 40), 5);
+  var fill = $("pLvlFill"); if (fill) fill.style.width = Math.round((inL / 200) * 100) + "%";
   var w = $("week"), names = ["Вс", "Пн", "Вт", "Ср", "Чт", "Пт", "Сб"]; w.innerHTML = "";
-  for (var i = 6; i >= 0; i--) { var d = new Date(); d.setDate(d.getDate() - i); var el = document.createElement("div"); el.className = "day" + (S.days.indexOf(dayStr(d)) >= 0 ? " on" : ""); el.textContent = names[d.getDay()]; w.appendChild(el); }
+  for (var i = 6; i >= 0; i--) {
+    var d = new Date(); d.setDate(d.getDate() - i);
+    var el = document.createElement("div");
+    el.className = "day" + (S.days.indexOf(dayStr(d)) >= 0 ? " on" : "") + (i === 0 ? " today" : "");
+    el.textContent = names[d.getDay()];
+    w.appendChild(el);
+  }
 }
 
 // ================= ЗВУК, ТОСТЫ, КОНФЕТТИ =================
@@ -321,22 +328,38 @@ function speak(text, lang) {
   speechSynthesis.cancel(); speechSynthesis.speak(u); haptic("light");
 }
 var toastT;
-function toast(m) { var t = $("toast"); t.textContent = m; t.classList.add("show"); clearTimeout(toastT); toastT = setTimeout(function () { t.classList.remove("show"); }, 1600); }
+function toast(m) { var t = $("toast"); t.textContent = m; t.classList.add("show"); clearTimeout(toastT); toastT = setTimeout(function () { t.classList.remove("show"); }, 1900); }
 function confetti() {
+  if (window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches) return;
   var cv = $("confetti"), ctx = cv.getContext("2d"); cv.width = innerWidth; cv.height = innerHeight;
-  var cols = ["#F7A046", "#9D7CD8", "#10B981", "#EEEEFF", "#7AA2F7"], ps = [];
-  for (var i = 0; i < 120; i++) ps.push({ x: Math.random() * cv.width, y: -20 - Math.random() * cv.height * 0.5, w: 6 + Math.random() * 6, h: 8 + Math.random() * 8, vy: 2 + Math.random() * 3.5, vx: -1.5 + Math.random() * 3, r: Math.random() * 6, vr: -0.15 + Math.random() * 0.3, c: cols[i % cols.length] });
+  var cols = ["#F59E3F", "#9D7CD8", "#10B981", "#F2F4FF", "#7AA2F7"], ps = [];
+  for (var i = 0; i < 110; i++) ps.push({ x: Math.random() * cv.width, y: -20 - Math.random() * cv.height * 0.5, w: 6 + Math.random() * 6, h: 8 + Math.random() * 8, vy: 2 + Math.random() * 3.5, vx: -1.5 + Math.random() * 3, r: Math.random() * 6, vr: -0.15 + Math.random() * 0.3, c: cols[i % cols.length] });
   var t0 = performance.now();
   (function f(t) { ctx.clearRect(0, 0, cv.width, cv.height); ps.forEach(function (p) { p.x += p.vx; p.y += p.vy; p.r += p.vr; ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.r); ctx.fillStyle = p.c; ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h); ctx.restore(); }); if (t - t0 < 2200) requestAnimationFrame(f); else ctx.clearRect(0, 0, cv.width, cv.height); })(t0);
 }
 
 // ================= СТАРТ =================
+function applySafeAreas() {
+  try {
+    var root = document.documentElement;
+    var top = (tg && tg.safeAreaInset && tg.safeAreaInset.top) || 0;
+    var ctop = (tg && tg.contentSafeAreaInset && tg.contentSafeAreaInset.top) || 0;
+    var bot = (tg && tg.safeAreaInset && tg.safeAreaInset.bottom) || 0;
+    if (top + ctop > 0) root.style.setProperty("--safe-top", (top + ctop) + "px");
+    if (bot > 0) root.style.setProperty("--safe-bottom", bot + "px");
+  } catch (e) {}
+}
+
 var user = null;
 if (tg) {
   tg.ready(); tg.expand();
-  if (ver("6.1")) { try { tg.setHeaderColor(ver("6.9") ? "#1A1B26" : "bg_color"); } catch (e) {} try { tg.setBackgroundColor("#1A1B26"); } catch (e) {} tg.BackButton.onClick(goBack); }
-  if (ver("7.7") && tg.disableVerticalSwipes) tg.disableVerticalSwipes(); // свайп вниз не закрывает приложение при скролле
-  if (ver("7.10") && tg.setBottomBarColor) tg.setBottomBarColor("#12131C");
+  if (ver("6.1")) { try { tg.setHeaderColor(ver("6.9") ? "#13151F" : "bg_color"); } catch (e) {} try { tg.setBackgroundColor("#13151F"); } catch (e) {} tg.BackButton.onClick(goBack); }
+  if (ver("7.7") && tg.disableVerticalSwipes) tg.disableVerticalSwipes();
+  if (ver("7.10") && tg.setBottomBarColor) tg.setBottomBarColor("#0D0F17");
+  applySafeAreas();
+  if (tg.onEvent) {
+    try { tg.onEvent("safeAreaChanged", applySafeAreas); tg.onEvent("contentSafeAreaChanged", applySafeAreas); } catch (e) {}
+  }
   user = tg.initDataUnsafe && tg.initDataUnsafe.user;
 }
 var nm = (user && user.first_name) || "друг";
@@ -356,45 +379,13 @@ if (user && (user.photo_url || user.id)) {
 var POKES = ["Ты зашёл — это уже победа 💛", "Привет-привет 👋", "Мозг, мы справимся 🧠", "2 минуты — и день засчитан ⚡", "Горжусь тобой 🔥"];
 function poke() { haptic("soft"); toast(pick(POKES)); }
 var hr = new Date().getHours();
-$("hello").textContent = hr < 12 ? "Доброе утро ☀️" : hr < 18 ? "Привет 👋" : "Добрый вечер 🌙";
+$("hello").textContent = (hr >= 5 && hr < 12) ? "Доброе утро ☀️" : (hr >= 12 && hr < 18) ? "Привет 👋" : (hr >= 18 && hr < 23) ? "Добрый вечер 🌙" : "Доброй ночи 🌙";
+document.addEventListener("keydown", function (e) {
+  if (e.key !== "Escape") return;
+  var ov = $("cardOv"); if (ov && ov.classList.contains("on")) { ov.classList.remove("on"); return; }
+  var m = $("v3modal"); if (m && m.classList.contains("show")) { m.classList.remove("show"); return; }
+});
 renderHome(); cloudLoad();
-
-// Сквозное логирование ошибок клиента -> POST /api/client-log (дебаунс 10 сек)
-(function () {
-  var LOG_URL = "https://lingo-brain-bot.lingobrain.workers.dev/api/client-log";
-  var seenErr = {};
-  function sendClientLog(message, source, lineno) {
-    try {
-      var msg = String(message || "unknown").slice(0, 500);
-      if (msg === "Script error.") return;
-      var src = String(source || "").slice(0, 240);
-      var ln = Number(lineno) || 0;
-      var key = msg + "|" + src + "|" + ln;
-      var nowT = Date.now();
-      if (seenErr[key] && nowT - seenErr[key] < 10000) return;
-      seenErr[key] = nowT;
-      var payload = JSON.stringify({
-        message: msg,
-        source: src,
-        lineno: ln,
-        tg_id: (user && user.id) || null,
-        build: "v6.5"
-      });
-      if (navigator.sendBeacon) {
-        try { if (navigator.sendBeacon(LOG_URL, new Blob([payload], { type: "text/plain" }))) return; } catch (e) {}
-      }
-      fetch(LOG_URL, { method: "POST", headers: { "content-type": "text/plain" }, body: payload, keepalive: true }).catch(function () {});
-    } catch (e) {}
-  }
-  window.addEventListener("error", function (e) {
-    sendClientLog((e && (e.message || (e.error && e.error.message))) || "window error", e && e.filename, e && e.lineno);
-  });
-  window.addEventListener("unhandledrejection", function (e) {
-    var r = e && e.reason;
-    sendClientLog((r && (r.stack || r.message)) || String(r || "unhandledrejection"), "promise", 0);
-  });
-  window.lbSendClientLog = sendClientLog;
-})();
 
 // Демо для скриншотов (в Telegram не срабатывает)
 var hs = location.hash;
@@ -404,3 +395,4 @@ if (hs === "#answer") { start("es", "cafe"); var bb = $("opts").children; for (v
 if (hs === "#speak") { start("en", "speak"); $("talkBtn").classList.add("rec"); $("talkHint").textContent = "Говори… отпусти, когда закончишь"; }
 if (hs === "#result") { LAST = { lang: "es", topic: "cafe" }; complete(5, 5, 50); }
 if (hs === "#profile") { S.xp = 340; S.rounds = 7; S.streak = 3; S.bestStreak = 3; S.lastDay = dayStr(); S.days = [dayStr(), yesterday()]; show("profile"); }
+

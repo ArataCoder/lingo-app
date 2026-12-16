@@ -91,101 +91,7 @@
     { id: "sup",  icon: "💛", title: "Меценат Lingo Brain", desc: "Поддержать проект звёздами Telegram",   max: 1,    val: function () { return LB.isPremium() ? 1 : 0; }, reward: "Золотая VIP-рамка + титул «Меценат» + 4 темы карточки" }
   ];
 
-  // ---------- стили ----------
-  var css = document.createElement("style");
-  css.textContent = [
-    ".fr{padding:18px 16px 120px}.fr h2{margin:4px 0 6px;font-size:26px}.frsub{color:var(--dim);margin:0 0 14px;font-size:14px}",
-    ".seg{display:flex;gap:6px;padding:4px;border-radius:16px;background:rgba(255,255,255,.05);margin-bottom:14px}",
-    ".seg button{flex:1;border:none;background:none;color:var(--dim);font:800 14px inherit;font-family:inherit;padding:10px;border-radius:12px;cursor:pointer}",
-    ".seg button.on{background:rgba(255,255,255,.1);color:var(--text)}",
-    ".frow{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:18px;margin-bottom:8px;position:relative}",
-    ".frow.me{outline:2px solid rgba(247,160,70,.6)}.frk{width:30px;text-align:center;font-weight:900;font-size:18px;color:var(--dim)}",
-    ".frow.plus{background:linear-gradient(135deg,rgba(247,160,70,.12),rgba(157,124,216,.1));border:1px solid rgba(247,160,70,.38)}",
-    ".fav{width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:18px;color:#12131C;flex:none;position:relative;overflow:hidden}",
-    ".fav img:not(.emj){position:absolute;left:0;top:0;width:100%;height:100%;object-fit:cover}",
-    /* Frame styles on avatars (.avatar, .fav, .ach-av) */
-    ".fr-default{box-shadow:0 0 0 2px rgba(122,162,247,.45)}",
-    ".fr-fire{box-shadow:0 0 0 2.5px #F7A046,0 0 12px rgba(247,160,70,.55)}",
-    ".fr-emerald{box-shadow:0 0 0 2.5px #10B981,0 0 12px rgba(16,185,129,.55)}",
-    ".fr-neon{box-shadow:0 0 0 2.5px #9D7CD8,0 0 14px rgba(157,124,216,.65)}",
-    ".fr-gold{box-shadow:0 0 0 2.5px #FFD166,0 0 16px rgba(255,209,102,.7)}",
-    ".avatar.fr-default::before{background:conic-gradient(#7AA2F7,#3B4261,#7AA2F7)}",
-    ".avatar.fr-fire::before{background:conic-gradient(#F7A046,#F7768E,#FFD166,#F7A046)}",
-    ".avatar.fr-emerald::before{background:conic-gradient(#10B981,#2DD4BF,#6EE7B7,#10B981)}",
-    ".avatar.fr-neon::before{background:conic-gradient(#9D7CD8,#38BDF8,#F472B6,#9D7CD8)}",
-    ".avatar.fr-gold::before{background:conic-gradient(#FFD166,#F7A046,#FFF3B0,#FFD166)}",
-    ".utitle{display:inline-flex;align-items:center;gap:4px;margin-top:4px;padding:2px 8px;border-radius:999px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);color:var(--text);font-size:11px;font-weight:800;cursor:pointer;max-width:fit-content}",
-    ".utitle.vip{background:rgba(255,209,102,.15);border-color:rgba(255,209,102,.45);color:#FFD166}",
-    ".ftitle{display:inline-block;margin-left:6px;padding:1px 7px;border-radius:999px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14);color:#D6D9F0;font-size:11px;font-weight:800;vertical-align:1px}",
-    ".ftitle.vip{background:rgba(255,209,102,.16);border-color:rgba(255,209,102,.45);color:#FFD166}",
-    ".fnm{flex:1;min-width:0}.fnm b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--text)}.fnm span{color:var(--dim);font-size:13px}",
-    ".fxp{text-align:right;font-weight:900;font-size:18px}.fxp span{display:block;color:var(--dim);font-size:11px;font-weight:700}",
-    "#frList{margin-bottom:18px}.fr>.btn{display:block;position:relative;margin:0}.frretry{margin-top:14px;min-height:44px;padding:10px 20px;border-radius:12px;border:1px solid var(--line);background:rgba(255,255,255,.06);color:var(--text);font-family:inherit;font-size:15px;font-weight:800;cursor:pointer}.frspin{display:inline-block;width:14px;height:14px;margin-right:8px;vertical-align:-2px;border:2px solid rgba(255,255,255,.18);border-top-color:var(--acc);border-radius:50%;animation:frsp .8s linear infinite}@keyframes frsp{to{transform:rotate(360deg)}}",
-    ".frec{display:block;margin-top:10px;font-size:12px;color:var(--dim);font-variant-numeric:tabular-nums}",
-    ".frempty{text-align:center;color:var(--dim);padding:22px 8px;line-height:1.5}.frhint{color:var(--dim);font-size:13px;text-align:center;line-height:1.45;margin-top:10px}",
-    ".nav button{font-size:11px;padding:8px 2px}",
-    /* Fixed #cardOv modal: #cardImg selector prevents Twemoji .emj from stretching, 2x2 .cthemes prevents X overflow! */
-    "#cardOv{position:fixed;inset:0;z-index:80;background:rgba(10,11,18,.94);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);display:none;flex-direction:column;align-items:center;justify-content:center;padding:14px 16px calc(16px + env(safe-area-inset-bottom));gap:10px;overflow-y:auto}",
-    "#cardOv.on{display:flex}",
-    "#cardImg{width:min(100%,320px);max-height:48vh;object-fit:contain;border-radius:20px;box-shadow:0 16px 44px rgba(0,0,0,.55);display:block}",
-    ".cthemes{display:grid;grid-template-columns:repeat(2,1fr);gap:6px;width:min(100%,350px)}",
-    ".cthm{min-height:44px;padding:6px 8px;border-radius:12px;border:1px solid rgba(255,255,255,.14);background:rgba(36,40,59,.9);color:var(--text);font:800 12px inherit;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:4px;white-space:nowrap}",
-    ".cthm.on{border-color:#FFD166;background:rgba(255,209,102,.18);color:#FFD166}",
-    ".cthm.lk{opacity:.7}",
-    ".cacts{display:grid;grid-template-columns:1fr 1fr;gap:8px;width:min(100%,350px)}",
-    ".cacts .btn{margin:0;padding:12px 10px;font-size:14px;border-radius:14px;display:flex;align-items:center;justify-content:center;gap:6px}",
-    ".cacts .btn.full{grid-column:1/-1}",
-    /* Redesigned Support Card on Profile (#lbSupBox) */
-    ".lbsup{position:relative;overflow:hidden;border:1px solid rgba(255,209,102,.35);background:linear-gradient(145deg,rgba(247,160,70,.1),rgba(157,124,216,.08) 60%,rgba(36,40,59,.92))}",
-    ".lbsup.on{border-color:rgba(16,185,129,.45);background:linear-gradient(145deg,rgba(16,185,129,.12),rgba(247,160,70,.08) 65%,rgba(36,40,59,.92))}",
-    ".lbsup-h{display:flex;gap:12px;align-items:flex-start}.lbsup-e{font-size:26px;line-height:1;flex:none}",
-    ".lbsup-h .lbsup-t{color:#EEEEFF;font-size:16px;font-weight:800;line-height:1.25;display:block}",
-    ".lbsup-h p{color:var(--muted);font-size:13px;line-height:1.4;margin:4px 0 0}",
-    ".lbsup-perks{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 12px}",
-    ".lbsup-tag{padding:5px 10px;border-radius:999px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);font-size:12px;font-weight:700;color:#EEEEFF}",
-    ".lbsup-tiers{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:8px}",
-    ".lbsup-tier{min-height:56px;padding:8px 6px;border-radius:14px;border:1px solid rgba(255,209,102,.35);background:rgba(255,209,102,.1);color:#EEEEFF;font-family:inherit;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;transition:transform .1s}",
-    ".lbsup-tier.hit{background:linear-gradient(135deg,#F7A046,#FFD166);color:#12131C;border-color:transparent;box-shadow:0 6px 16px -4px rgba(247,160,70,.45)}",
-    ".lbsup-tier strong{font-size:14px;font-weight:900;display:block;color:inherit;line-height:1.15}",
-    ".lbsup-tier small{font-size:11px;font-weight:700;opacity:.85;display:block;color:inherit;line-height:1.15}",
-    ".lbsup-act{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-top:6px;font-size:13px;color:#10B981;font-weight:800}",
-    ".lbsup-preview{min-height:44px;padding:8px 12px;border-radius:12px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.06);color:#EEEEFF;font:800 13px inherit;cursor:pointer}",
-    /* Achievements & Style Screen (#scr_ach) */
-    ".ach-hero{display:flex;align-items:center;gap:14px;padding:16px}",
-    ".ach-av{width:64px;height:64px;border-radius:50%;background:linear-gradient(135deg,var(--acc),#9D7CD8);display:grid;place-items:center;font-weight:900;font-size:24px;color:#12131C;flex:none;position:relative;overflow:hidden}",
-    ".ach-av img:not(.emj){position:absolute;inset:0;width:100%;height:100%;object-fit:cover}",
-    ".ach-info{flex:1;min-width:0}.ach-info h3{font-size:19px;margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#EEEEFF}",
-    ".ach-info p{font-size:12px;color:var(--muted);margin:4px 0 0;font-weight:700}",
-    ".ach-sec{font-size:15px;font-weight:800;margin:16px 2px 8px;display:flex;align-items:center;justify-content:space-between;gap:8px;color:#EEEEFF}",
-    ".ach-sec span{font-size:12px;color:var(--muted);font-weight:700}",
-    ".ach-frames{display:grid;grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:8px;margin-bottom:6px}",
-    ".ach-fr{padding:10px 8px;border-radius:16px;background:var(--card);border:1.5px solid var(--line);text-align:center;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:5px;color:#EEEEFF;font-family:inherit}",
-    ".ach-fr.on{border-color:var(--acc);background:rgba(247,160,70,.12)}",
-    ".ach-fr.lk{opacity:.58}",
-    ".ach-fr-ring{width:36px;height:36px;border-radius:50%;background:#1A1B26;display:grid;place-items:center;font-size:17px}",
-    ".ach-fr strong{font-size:12px;font-weight:800;color:#EEEEFF;display:block;margin-bottom:2px}",
-    ".ach-fr small{font-size:10px;color:var(--muted);font-weight:700;line-height:1.25;display:block}",
-    ".ach-titles{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:6px}",
-    ".ach-tl{padding:8px 12px;border-radius:13px;background:var(--card);border:1.5px solid var(--line);color:#EEEEFF;font:800 13px inherit;cursor:pointer;display:inline-flex;align-items:center;gap:5px}",
-    ".ach-tl.on{border-color:var(--acc);background:rgba(247,160,70,.14);color:#FFD166}",
-    ".ach-tl.lk{opacity:.55}",
-    ".ach-list{display:flex;flex-direction:column;gap:8px;padding-bottom:24px}",
-    ".ach-item{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:18px;background:var(--card);border:1px solid var(--line)}",
-    ".ach-item.done{border-color:rgba(16,185,129,.45);background:rgba(16,185,129,.1)}",
-    ".ach-ic{width:44px;height:44px;border-radius:14px;background:rgba(255,255,255,.06);display:grid;place-items:center;font-size:22px;flex:none}",
-    ".ach-item:not(.done) .ach-ic{filter:grayscale(.85);opacity:.65}",
-    ".ach-bd{flex:1;min-width:0}",
-    ".ach-top{display:flex;align-items:baseline;justify-content:space-between;gap:8px}",
-    ".ach-top strong{font-size:14px;font-weight:800;color:#EEEEFF}",
-    ".ach-top span{font-size:12px;font-weight:800;color:var(--muted);white-space:nowrap;font-variant-numeric:tabular-nums}",
-    ".ach-item.done .ach-top span{color:#10B981}",
-    ".ach-bd p{font-size:12px;color:var(--muted);margin:3px 0 6px;line-height:1.3}",
-    ".ach-rw{display:inline-block;font-size:11px;font-weight:700;color:#FFD166;background:rgba(255,209,102,.12);padding:2px 7px;border-radius:6px;margin-bottom:6px}",
-    ".ach-bar{height:6px;border-radius:99px;background:rgba(255,255,255,.08);overflow:hidden}",
-    ".ach-bar i{display:block;height:100%;border-radius:99px;background:var(--acc);transition:width .3s}",
-    ".ach-item.done .ach-bar i{background:#10B981}"
-  ].join("");
-  document.head.appendChild(css);
+  // ---------- Стили перенесены в css/app.css ----------
 
   // ---------- Косметика, Рамки, Титулы и Premium ----------
   var PKEY = "lingo_premium", CKEY = "lingo_cosmetic", PREM = { enabled: false, active: false, until: 0, stars: 150 };
@@ -270,12 +176,15 @@
 
   LB.buyPremium = function (tier) {
     var stars = [50, 150, 500].indexOf(Number(tier)) >= 0 ? Number(tier) : 150;
-    if (!tg || !tg.openInvoice || !ver("6.1")) { window.lbToggleDemo(); return Promise.resolve(LB.isPremium()); }
+    if (!tg || !tg.openInvoice || !ver("6.1")) {
+      note("⭐ Оплата звёздами работает в Telegram. Попробуй кнопку «Примерить VIP-косметику» 🎁");
+      return Promise.resolve(false);
+    }
     trk("premium_checkout", { tier: stars });
     return post("/api/invoice", { initData: tg.initData, tier: stars }).then(function (j) {
       if (!j || !j.ok || !j.url) {
-        window.lbToggleDemo();
-        return LB.isPremium();
+        note("Не удалось открыть оплату 😕 Попробуй чуть позже");
+        return false;
       }
       return new Promise(function (res) {
         tg.openInvoice(j.url, function (status) {
@@ -292,6 +201,19 @@
     }).catch(function () { note("Нет связи, попробуй ещё раз"); return false; });
   };
 
+  function hydrateFromServer(st) {
+    if (!st || typeof st !== "object" || !window.S) return;
+    var dirty = false;
+    if (Number(st.xp) > (window.S.xp || 0)) { window.S.xp = Number(st.xp); dirty = true; }
+    if (Number(st.rounds) > (window.S.rounds || 0)) { window.S.rounds = Number(st.rounds); dirty = true; }
+    if (Number(st.streak) > (window.S.bestStreak || 0)) { window.S.bestStreak = Number(st.streak); dirty = true; }
+    if (dirty) {
+      try { if (window.save) window.save(); } catch (e) {}
+      if (window.current === "home" && window.renderHome) window.renderHome();
+      if (window.current === "profile" && window.renderProfile) window.renderProfile();
+    }
+  }
+
   // ---------- синхронизация / рейтинг ----------
   function sync(force) {
     if (!tg || BUSY) return Promise.resolve(FR);
@@ -301,7 +223,15 @@
     var tz = -new Date().getTimezoneOffset();
     return post("/api/sync", { initData: tg.initData, stats: myStats(), ref: sp, tz: tz }).then(function (j) {
       BUSY = false; FR_ERR = !(j && j.ok); FR_EC = FR_ERR ? String((j && (j.error || (j.status ? "http " + j.status : ""))) || "empty") : ""; if (FR_ERR && window.current === "friends") render();
-      if (j && j.ok) { FR = { list: j.friends || [], ts: Date.now() }; try { localStorage.setItem(FKEY, JSON.stringify(FR)); } catch (e) {} applyCosmetics(); if (window.current === "friends") render(); if (window.current === "ach") renderAchScreen(); }
+      if (j && j.ok) {
+        FR = { list: j.friends || [], ts: Date.now() };
+        try { localStorage.setItem(FKEY, JSON.stringify(FR)); } catch (e) {}
+        if (j.serverStats) hydrateFromServer(j.serverStats);
+        if (j.remind && window.__v5 && window.__v5.syncRemind) window.__v5.syncRemind(j.remind);
+        applyCosmetics();
+        if (window.current === "friends") render();
+        if (window.current === "ach") renderAchScreen();
+      }
       if (j && j.ok && j.premium) setPremium(j.premium);
       return FR;
     }).catch(function (e) { BUSY = false; FR_ERR = true; FR_EC = String((e && e.name) || "network"); if (window.current === "friends") render(); return FR; });
@@ -397,7 +327,7 @@
         '<button type="button" class="lbsup-preview" onclick="lbCard()">🖼 Карточка</button>' +
       '</div>';
 
-    h += '<div class="ach-sec">🖼 Рамка аватара<span>Видна в шапке, карточке и у друзей</span></div><div class="ach-frames">';
+    h += '<div class="ach-sec"><b>🖼 Рамка аватара</b><span>Видна в шапке, карточке и у друзей</span></div><div class="ach-frames">';
     FRAMES.forEach(function (f) {
       var ok = f.check(st), on = eq.frame === f.id;
       h += '<button type="button" class="ach-fr' + (on ? " on" : "") + (ok ? "" : " lk") + '" data-fr="' + f.id + '">' +
@@ -408,7 +338,7 @@
     });
     h += '</div>';
 
-    h += '<div class="ach-sec">🏷 Титул игрока<span>Под твоим именем и в рейтинге</span></div><div class="ach-titles">';
+    h += '<div class="ach-sec"><b>🏷 Титул игрока</b><span>Под твоим именем и в рейтинге</span></div><div class="ach-titles">';
     TITLES.forEach(function (t) {
       var ok = t.check(st), on = eq.titleId === t.id;
       h += '<button type="button" class="ach-tl' + (on ? " on" : "") + (ok ? "" : " lk") + '" data-tl="' + t.id + '">' +
@@ -417,7 +347,7 @@
     });
     h += '</div>';
 
-    h += '<div class="ach-sec">🏅 Достижения<span>Открыто ' + ac.done + ' из ' + ac.total + '</span></div><div class="ach-list">';
+    h += '<div class="ach-sec"><b>🏅 Достижения</b><span>Открыто ' + ac.done + ' из ' + ac.total + '</span></div><div class="ach-list">';
     ACHS.forEach(function (a) {
       var cur = Math.min(a.max, Math.max(0, a.val(st))), done = cur >= a.max, pct = Math.round((cur / a.max) * 100);
       h += '<div class="ach-item' + (done ? " done" : "") + '">' +
@@ -561,7 +491,7 @@
         '<p>Все 80 тем всегда 100% бесплатны. Разовый донат открывает Золотую VIP-рамку, титул «⭐ Меценат» и все стили карточки навсегда:</p></div></div>' +
         '<div class="lbsup-tiers">' +
           '<button type="button" class="lbsup-tier" data-tier="50"><strong>☕ 50 ⭐</strong><small>Спасибо</small></button>' +
-          '<button type="button" class="lbsup-tier hit" id="lbSupBtn" data-tier="150"><strong>⭐ 150 ⭐</strong><small>Хит выбора</small></button>' +
+          '<button type="button" class="lbsup-tier hit" id="lbSupBtn" data-tier="150"><strong>💎 150 ⭐</strong><small>Хит выбора</small></button>' +
           '<button type="button" class="lbsup-tier" data-tier="500"><strong>🚀 500 ⭐</strong><small>Меценат</small></button>' +
         '</div>' +
         '<button type="button" class="lbsup-preview" style="width:100%" onclick="lbToggleDemo()">🎁 Примерить VIP-косметику бесплатно (тест)</button>';
