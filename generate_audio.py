@@ -23,14 +23,32 @@ learning project that is fine. Plan B is a local Piper voice with the same manif
 """
 import argparse, asyncio, hashlib, json, os, re, sys, unicodedata
 
-VOICES = {"es": "es-ES-AlvaroNeural", "en": "en-US-GuyNeural"}
-# Voices of the oldest files (name = sha1(key)). Any other voice: name = sha1(key|voice).
+VOICES = {
+    "es": ["es-ES-XimenaNeural"],
+    "en": ["en-US-AndrewMultilingualNeural", "en-US-AvaMultilingualNeural"],
+}
+# Voices of the oldest files (name = sha1(key)). Any other voice: name = sha1(key|voice[|rate]).
 LEGACY_VOICES = {"es": "es-ES-ElviraNeural", "en": "en-US-AriaNeural"}
+DEFAULT_RATE = "+0%"
 SPOKEN_KEYS = {"term", "ex", "front", "text", "say", "phrase", "target"}
 CYR = re.compile("[\u0400-\u04ff]")
 TAG = re.compile("<[^>]*>")
 WORD = re.compile(r"[^\W_]+", re.UNICODE)
 EMOJI = re.compile("[\U0001F000-\U0001FAFF\u2600-\u27BF\uFE0F]")
+
+
+def parse_voices(spec):
+    if isinstance(spec, (list, tuple)):
+        return [str(v).strip() for v in spec if str(v).strip()]
+    return [v.strip() for v in str(spec or "").split(",") if v.strip()]
+
+
+def voice_for(key, lg):
+    pool = parse_voices(VOICES[lg])
+    if len(pool) <= 1:
+        return pool[0]
+    idx = hashlib.sha1(key.encode("utf-8")).digest()[0] % len(pool)
+    return pool[idx]
 
 
 def clean(text):
@@ -92,8 +110,14 @@ def load_items(root):
     return items, missing
 
 
-def rel_for(key, lg):
-    hk = key if VOICES[lg] == LEGACY_VOICES.get(lg) else key + "|" + VOICES[lg]
+def rel_for(key, lg, rate=DEFAULT_RATE):
+    voice = voice_for(key, lg)
+    if voice == LEGACY_VOICES.get(lg) and rate == "-5%":
+        hk = key
+    elif rate == "-5%":
+        hk = key + "|" + voice
+    else:
+        hk = key + "|" + voice + "|" + rate
     return lg + "/" + hashlib.sha1(hk.encode("utf-8")).hexdigest()[:12] + ".mp3"
 
 
@@ -101,7 +125,7 @@ def good(path):
     return os.path.exists(path) and os.path.getsize(path) > 500
 
 
-def check(root, items, missing):
+def check(root, items, missing, rate=DEFAULT_RATE):
     """CI mode: no network. Fails only on real breakage (bad JSON, dangling paths)."""
     man_path = os.path.join(root, "assets", "audio", "manifest.json")
     problems = ["topic file missing: " + m for m in missing]
@@ -114,7 +138,7 @@ def check(root, items, missing):
     have_files = os.path.isdir(os.path.join(root, "assets", "audio", "es")) or os.path.isdir(os.path.join(root, "assets", "audio", "en"))
     dangling = [k for k, v in man["items"].items() if have_files and not good(os.path.join(root, "assets", "audio", v))]
     covered = sum(1 for k in items if k in man["items"])
-    new_voice = sum(1 for k, (lg, _) in items.items() if man["items"].get(k) == rel_for(k, lg))
+    new_voice = sum(1 for k, (lg, _) in items.items() if man["items"].get(k) == rel_for(k, lg, rate))
     print("phrases: %d, in manifest: %d (%.0f%%), already in the new voice: %d" % (len(items), covered, 100.0 * covered / max(1, len(items)), new_voice))
     if dangling:
         problems.append("%d manifest entries point to missing mp3, e.g. %s" % (len(dangling), dangling[0]))
@@ -123,11 +147,12 @@ def check(root, items, missing):
     return 1 if problems else 0
 
 
-def save(path, manifest, items):
+def save(path, manifest, items, rate=DEFAULT_RATE):
     # drop entries for phrases that are no longer in the content
     manifest["items"] = {k: v for k, v in sorted(manifest["items"].items()) if k in items}
     manifest["version"] = 2
-    manifest["voices"] = dict(VOICES)
+    manifest["voices"] = {k: (v[0] if len(v) == 1 else list(v)) for k, v in VOICES.items()}
+    manifest["rate"] = rate
     manifest["count"] = len(manifest["items"])
     os.makedirs(os.path.dirname(path), exist_ok=True)
     tmp = path + ".tmp"
@@ -154,22 +179,22 @@ def prune(out_dir, manifest):
 def main():
     ap = argparse.ArgumentParser(description="Generate mp3 voice-over for Lingo Brain")
     ap.add_argument("--root", default=os.path.dirname(os.path.abspath(__file__)))
-    ap.add_argument("--voice-es", default=VOICES["es"])
-    ap.add_argument("--voice-en", default=VOICES["en"])
-    ap.add_argument("--rate", default="-5%", help="speed, e.g. -10%% (slower) or +0%%")
+    ap.add_argument("--voice-es", default=",".join(VOICES["es"]))
+    ap.add_argument("--voice-en", default=",".join(VOICES["en"]))
+    ap.add_argument("--rate", default=DEFAULT_RATE, help="speed, e.g. -10%% (slower) or +0%%")
     ap.add_argument("--lang", choices=["es", "en"], help="only one language")
     ap.add_argument("--limit", type=int, default=0)
-    ap.add_argument("--concurrency", type=int, default=4)
+    ap.add_argument("--concurrency", type=int, default=6)
     ap.add_argument("--dry-run", action="store_true")
     ap.add_argument("--check", action="store_true")
     ap.add_argument("--prune", action="store_true")
     a = ap.parse_args()
-    VOICES["es"], VOICES["en"] = a.voice_es, a.voice_en
+    VOICES["es"], VOICES["en"] = parse_voices(a.voice_es), parse_voices(a.voice_en)
 
     root = a.root
     items, missing = load_items(root)
     if a.check:
-        sys.exit(check(root, items, missing))
+        sys.exit(check(root, items, missing, a.rate))
 
     out_dir = os.path.join(root, "assets", "audio")
     man_path = os.path.join(out_dir, "manifest.json")
@@ -185,18 +210,21 @@ def main():
     for key, (lg, text) in sorted(items.items()):
         if a.lang and lg != a.lang:
             continue
-        rel = rel_for(key, lg)
+        voice = voice_for(key, lg)
+        rel = rel_for(key, lg, a.rate)
         full = os.path.join(out_dir, rel)
         if good(full):
             manifest["items"][key] = rel
         else:
-            todo.append((key, lg, text, rel, full))
+            todo.append((key, lg, voice, text, rel, full))
     if a.limit:
         todo = todo[: a.limit]
-    print("voices: %s | phrases: %d, to generate: %d" % (VOICES, len(items), len(todo)))
-    if a.dry_run or not todo:
-        save(man_path, manifest, items)
-        if a.prune and not a.dry_run:
+    print("voices: %s | rate: %s | phrases: %d, to generate: %d" % (VOICES, a.rate, len(items), len(todo)))
+    if a.dry_run:
+        return
+    if not todo:
+        save(man_path, manifest, items, a.rate)
+        if a.prune:
             prune(out_dir, manifest)
         return
 
@@ -208,17 +236,17 @@ def main():
     sem = asyncio.Semaphore(max(1, a.concurrency))
     stats = {"ok": 0, "fail": 0}
 
-    async def one(key, lg, text, rel, full):
+    async def one(key, lg, voice, text, rel, full):
         async with sem:
             os.makedirs(os.path.dirname(full), exist_ok=True)
             for attempt in range(4):
                 try:
-                    await edge_tts.Communicate(text, VOICES[lg], rate=a.rate).save(full)
+                    await edge_tts.Communicate(text, voice, rate=a.rate).save(full)
                     if good(full):
                         manifest["items"][key] = rel
                         stats["ok"] += 1
                         if stats["ok"] % 200 == 0:
-                            save(man_path, manifest, items)  # checkpoint: progress survives a crash
+                            save(man_path, manifest, items, a.rate)  # checkpoint: progress survives a crash
                         return
                 except Exception:
                     pass
@@ -232,7 +260,7 @@ def main():
         await asyncio.gather(*[one(*t) for t in todo])
 
     asyncio.run(run())
-    save(man_path, manifest, items)
+    save(man_path, manifest, items, a.rate)
     if a.prune and stats["fail"] == 0:
         prune(out_dir, manifest)
     print("done: +%d mp3, failed: %d" % (stats["ok"], stats["fail"]))

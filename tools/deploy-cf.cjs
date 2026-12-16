@@ -9,7 +9,7 @@ const ACC = "6744b480c4663e86edadcfff8ecbeed3";
 const D1_ID = "a6acc254-9562-4724-b94b-f9a8f448a521";
 const TOKEN = (process.env.CF_API_TOKEN || "").trim();
 const API = "https://api.cloudflare.com/client/v4/accounts/" + ACC + "/workers/scripts";
-const APP_VERSION = "v9.0";
+const APP_VERSION = "v9.1";
 
 if (!TOKEN) {
   console.log("CF_API_TOKEN is not set — skipping Cloudflare deploy.");
@@ -95,15 +95,17 @@ async function deployApp() {
     "    }",
     '    if (p.startsWith("/assets/")) {',
     '      const ext = p.split(".").pop().toLowerCase();',
-    "      let r = await fetch(GH_PAGES + p, { cf: { cacheTtl: 86400, cacheEverything: true } });",
-    "      if (!r.ok) r = await fetch(GH_RAW + p, { cf: { cacheTtl: 86400, cacheEverything: true } });",
+    '      const isManifest = p === "/assets/audio/manifest.json";',
+    '      const ttl = isManifest ? 180 : 86400;',
+    '      let r = await fetch(GH_RAW + p, { cf: { cacheTtl: ttl, cacheEverything: true } });',
+    '      if (!r.ok) r = await fetch(GH_PAGES + p, { cf: { cacheTtl: ttl, cacheEverything: true } });',
     "      if (r.ok) {",
     "        return new Response(r.body, {",
     "          status: 200,",
     "          headers: {",
     "            ...SEC,",
     '            "content-type": MIME[ext] || r.headers.get("content-type") || "application/octet-stream",',
-    '            "cache-control": "public, max-age=86400",',
+    '            "cache-control": isManifest ? "public, max-age=180" : "public, max-age=604800, immutable",',
     '            "access-control-allow-origin": "*"',
     "          }",
     "        });",

@@ -27,8 +27,8 @@ jobs:
           cache: pip
           cache-dependency-path: generate_audio.py
       - run: pip install edge-tts
-      - name: Generate mp3 (es-ES-AlvaroNeural / en-US-GuyNeural)
-        run: python generate_audio.py --prune
+      - name: Generate mp3 (es-ES-XimenaNeural / en-US-Andrew+Ava Multilingual +0%)
+        run: python generate_audio.py --prune --concurrency 8
       - run: python generate_audio.py --check
       - name: Commit mp3
         run: |
