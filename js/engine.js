@@ -618,7 +618,8 @@
         if (open && tp.id === nextId) cls += " next";
         var st = open ? (done ? ICO("check") : ICO("play")) : (has ? ICO("lock") : ICO("slow"));
         var subLine = pv ? "<small>Откроется после «" + esc(pv.title) + "» от 60%</small>" : (open && tp.id === nextId ? '<small class="next-lbl">Следующая по порядку</small>' : "");
-        var r = E("div", "v3t " + cls, '<span class="em">' + tp.emoji + '</span><span class="tt">' + esc(tp.title) + subLine + '</span><span class="lv">' + esc(tp.level) + '</span><span class="st" aria-hidden="true">' + st + "</span>");
+        var lvCls = "lv lv-" + String(tp.level || "a0").toLowerCase().replace(/[^a-z0-9]+/g, "");
+        var r = E("div", "v3t " + cls, '<span class="em">' + tp.emoji + '</span><span class="tt">' + esc(tp.title) + subLine + '</span><span class="' + lvCls + '">' + esc(tp.level) + '</span><span class="st" aria-hidden="true">' + st + "</span>");
         r.onclick = function () { if (open) { haptic("medium"); V.fresh = null; openTopic(tp.id); } else if (has) { haptic("warning"); toast("Откроется после «" + (pv ? pv.title : "предыдущей темы") + "» от 60% · или сразу с Lingo Plus"); } else { haptic("soft"); toast("Тема в работе"); } };
         rows.push(r);
       });
@@ -773,12 +774,45 @@
 
   var timerT = null;
   function stopTimer() { if (timerT) { clearInterval(timerT); timerT = null; } }
-  function popXp(pts) {
+  window.lbSpark = function (anchorEl) {
+    try {
+      if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+      var x = window.innerWidth / 2, y = window.innerHeight * 0.35;
+      if (anchorEl && anchorEl.getBoundingClientRect) {
+        var rc = anchorEl.getBoundingClientRect();
+        if (rc.width > 0 || rc.height > 0) {
+          x = rc.left + rc.width / 2;
+          y = rc.top + rc.height / 2;
+        }
+      }
+      var wrap = document.createElement("div");
+      wrap.className = "spark-wrap";
+      wrap.setAttribute("aria-hidden", "true");
+      wrap.style.left = Math.round(x) + "px";
+      wrap.style.top = Math.round(y) + "px";
+      var colors = ["#FF8A2B", "#FF5C93", "#2DD4BF", "#FFD166", "#38BDF8", "#A78BFA", "#12B886", "#FB7185"];
+      for (var i = 0; i < 8; i++) {
+        var ang = (Math.PI * 2 * i) / 8 + (Math.random() - 0.5) * 0.35;
+        var dist = 28 + Math.random() * 26;
+        var dot = document.createElement("span");
+        dot.className = "spark-dot";
+        dot.style.setProperty("--dx", Math.round(Math.cos(ang) * dist) + "px");
+        dot.style.setProperty("--dy", Math.round(Math.sin(ang) * dist) + "px");
+        var col = colors[i % colors.length];
+        dot.style.setProperty("--c", col);
+        dot.style.setProperty("--sc", col);
+        wrap.appendChild(dot);
+      }
+      document.body.appendChild(wrap);
+      setTimeout(function () { if (wrap.parentNode) wrap.parentNode.removeChild(wrap); }, 600);
+    } catch (e) {}
+  };
+  function popXp(pts, boosted) {
     var n = Number(pts) || 0;
     if (n <= 0) return;
     var qtop = document.querySelector("#scr_play .qtop");
     if (!qtop) return;
-    var el = E("span", "xp-pop", "+" + n + " XP");
+    var el = E("span", "xp-pop" + (boosted ? " plus" : ""), "+" + n + " XP" + (boosted ? " ⚡" : ""));
     el.setAttribute("aria-hidden", "true");
     qtop.appendChild(el);
     setTimeout(function () { if (el.parentNode) el.parentNode.removeChild(el); }, 850);
@@ -819,7 +853,10 @@
     var un = (r.topicId && V.topics[r.topicId]) ? checkUnlock(r.topicId, r.score / n) : null;
     complete(r.score, n, Math.round(r.xp * (r.mult || 1)));
     if (r.hadReview) { try { $("resTitle").textContent = "Идеально!"; $("resEmoji").textContent = "⚡"; $("resSub").textContent = "Сразу верно " + r.score + " из " + n + " · ошибки исправлены: " + r.fixed + "."; } catch (e) {} }
-    if (un) setTimeout(function () { haptic("success"); toast("Открыта новая тема: " + un.title); }, 1600); else if (V.nextHint) { var nh = V.nextHint; V.nextHint = null; setTimeout(function () { toast("Дальше по порядку: " + nh.title); }, 1600); }
+    if (un) {
+      if (window.LB && LB.emit) LB.emit("unlock", un);
+      setTimeout(function () { haptic("success"); toast("Открыта новая тема: " + un.title); }, 1600);
+    } else if (V.nextHint) { var nh = V.nextHint; V.nextHint = null; setTimeout(function () { toast("Дальше по порядку: " + nh.title); }, 1600); }
     renderFreeze();
   }
   function endMain() {
@@ -854,22 +891,33 @@
     try { if (window.lbOnGrade) window.lbOnGrade(V.run && V.run.cards && V.run.cards[V.run.pos], ok, V.run); } catch (e) {}
     try { wordMark(V.run && V.run.cards && V.run.cards[V.run.pos], ok); } catch (e) {}
     var r = V.run, cur = r.cards && r.cards[r.pos];
+    var hasBoost = !!(window.LB && LB.hasPerk && LB.hasPerk("xpBoost"));
     if (!ok && r.mistakes && cur && r.mistakes.indexOf(cur) < 0) r.mistakes.push(cur);
     if (ok && r.review) {
-      var rGain = Math.round(cfgXp("correct", 10) / 2);
+      var rBase = Math.round(cfgXp("correct", 10) / 2);
+      var rGain = hasBoost ? Math.round(rBase * 1.25) : rBase;
       r.fixed++; r.combo++; r.xp += rGain;
-      popXp(rGain); setComboBadge(r.combo); haptic("success");
+      popXp(rGain, hasBoost); setComboBadge(r.combo); haptic("success");
+      var rAnchor = document.querySelector("#v3body .opt.ok") || document.querySelector("#v3body .qcard");
+      if (window.lbSpark) window.lbSpark(rAnchor);
+      if (r.combo >= 2 && window.LB && LB.emit) LB.emit("combo", r.combo);
+      if (window.LB && LB.emit) LB.emit("answer", { ok: true, run: r });
       return;
     }
     if (ok) {
-      var gain = pts || cfgXp("correct", 10);
-      r.score++; r.combo++; r.xp += gain;
-      popXp(gain); setComboBadge(r.combo); haptic("success");
+      var basePts = pts || cfgXp("correct", 10);
+      var awarded = hasBoost ? Math.round(basePts * 1.25) : basePts;
+      r.score++; r.combo++; r.xp += awarded;
+      popXp(awarded, hasBoost); setComboBadge(r.combo); haptic("success");
+      var anchor = document.querySelector("#v3body .opt.ok") || document.querySelector("#v3body .qcard");
+      if (window.lbSpark) window.lbSpark(anchor);
+      if (r.combo >= 2 && window.LB && LB.emit) LB.emit("combo", r.combo);
       if (r.combo >= 3) toast("Комбо x" + r.combo + "!");
     } else {
       r.combo = 0; r.xp += cfgXp("wrongButTried", 3);
       setComboBadge(0); haptic("error");
     }
+    if (window.LB && LB.emit) LB.emit("answer", { ok: !!ok, run: r });
   }
   function options(c, onDone) {
     var wrap = E("div"), locked = false;
@@ -889,6 +937,7 @@
     var r = V.run, c = r.cards[r.pos], body = $("v3body");
     if (!c) { finishRun(); return; }
     setTrack(c.track); body.innerHTML = "";
+    if (window.LB && LB.emit) LB.emit("step", r);
     $("v3dots").innerHTML = stepProgress(r.pos, r.cards.length, true);
     var card = E("div", "qcard panel" + (r.review ? " is-review" : "")); body.appendChild(card);
     var label = { choice: "Выбор", flash: "Карточка", listen: "На слух", build: "Конструктор", speak: "Вслух" }[c.type] || "";
@@ -991,7 +1040,9 @@
         markFeat("scen");
         checkNightFeat();
         save();
-        complete(r.pts, Math.max(1, r.max), r.pts * cfgXp("scenarioChoicePerPoint", 5));
+        var scenBase = r.pts * cfgXp("scenarioChoicePerPoint", 5);
+        var scenXp = (window.LB && LB.hasPerk && LB.hasPerk("xpBoost")) ? Math.round(scenBase * 1.25) : scenBase;
+        complete(r.pts, Math.max(1, r.max), scenXp);
         renderFreeze();
       };
       ch.appendChild(fin); haptic("success");

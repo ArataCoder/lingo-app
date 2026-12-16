@@ -92,7 +92,7 @@ function dots(done, total, cur) { var h = ""; for (var i = 0; i < total; i++) h 
 function setTrack(l) { document.body.setAttribute("data-track", l); }
 
 // ================= ПРОГРЕСС =================
-function blank() { return { xp: 0, streak: 0, bestStreak: 0, lastDay: null, days: [], best: {}, rounds: 0, todayDate: null, todayRounds: 0, freezes: 0, surpriseDay: null, passed: [], unlocked: [] }; }
+function blank() { return { xp: 0, streak: 0, bestStreak: 0, lastDay: null, days: [], best: {}, rounds: 0, todayDate: null, todayRounds: 0, freezes: 0, surpriseDay: null, passed: [], unlocked: [], feats: {} }; }
 function merge(src) { var b = blank(); if (src) { for (var k in b) { if (src[k] !== undefined) b[k] = src[k]; } } return b; }
 function load() { var s = null; try { s = JSON.parse(localStorage.getItem(KEY) || "null"); } catch (e) {} return merge(s); }
 var S = load();
@@ -340,7 +340,7 @@ function confetti() {
   if (window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches) return;
   stopConfetti();
   var cv = $("confetti"), ctx = cv.getContext("2d"); cv.width = innerWidth; cv.height = innerHeight;
-  var cols = ["#F59E3F", "#8E90F5", "#12B886", "#F4F5F8", "#F4C44E"], ps = [];
+  var cols = ["#FF9F3F", "#A78BFA", "#12E09F", "#38BDF8", "#FFD15C", "#FF6B8B"], ps = [];
   for (var i = 0; i < 85; i++) ps.push({ x: Math.random() * cv.width, y: -20 - Math.random() * cv.height * 0.45, w: 5 + Math.random() * 5, h: 7 + Math.random() * 6, vy: 2 + Math.random() * 3.2, vx: -1.3 + Math.random() * 2.6, r: Math.random() * 6, vr: -0.14 + Math.random() * 0.28, c: cols[i % cols.length] });
   var t0 = performance.now();
   (function f(t) {
@@ -366,9 +366,9 @@ function applySafeAreas() {
 var user = null;
 if (tg) {
   tg.ready(); tg.expand();
-  if (ver("6.1")) { try { tg.setHeaderColor(ver("6.9") ? "#0E0F14" : "bg_color"); } catch (e) {} try { tg.setBackgroundColor("#0E0F14"); } catch (e) {} tg.BackButton.onClick(goBack); }
+  if (ver("6.1")) { try { tg.setHeaderColor(ver("6.9") ? "#101223" : "bg_color"); } catch (e) {} try { tg.setBackgroundColor("#101223"); } catch (e) {} tg.BackButton.onClick(goBack); }
   if (ver("7.7") && tg.disableVerticalSwipes) tg.disableVerticalSwipes();
-  if (ver("7.10") && tg.setBottomBarColor) tg.setBottomBarColor("#0B0C11");
+  if (ver("7.10") && tg.setBottomBarColor) tg.setBottomBarColor("#0D0F1E");
   applySafeAreas();
   if (tg.onEvent) {
     try { tg.onEvent("safeAreaChanged", applySafeAreas); tg.onEvent("contentSafeAreaChanged", applySafeAreas); } catch (e) {}

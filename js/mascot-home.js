@@ -1,7 +1,11 @@
-/* Lingo Brain v9.0: interactive mascot greeting on the home screen (with VIP pose & comeback tracking). Loaded after js/mascot-fx.js. */
+/* Lingo Brain v9.2: interactive mascot greeting on the home screen (with VIP pose, micro-sparks & comeback tracking). Loaded after js/mascot-fx.js. */
 (function () {
   "use strict";
   function pick(a) { return a[Math.floor(Math.random() * a.length)]; }
+  function pickOther(a, cur) {
+    var rest = a.filter(function (x) { return x !== cur; });
+    return pick(rest.length ? rest : a);
+  }
   function name() {
     var u = document.getElementById("uname"), t = u ? (u.textContent || "").trim() : "";
     if (!t || t === "друг") { try { t = Telegram.WebApp.initDataUnsafe.user.first_name || ""; } catch (e) { t = ""; } }
@@ -22,20 +26,38 @@
     "Не идеально, но регулярно — это суперсила ⚡",
     "Если устал, жми «Нет сил» — 45 секунд и серия жива 🪫",
     "Произноси вслух — память схватывает в 2 раза быстрее 🎙",
-    "Ты уже молодец, что заглянул сегодня 💛"
+    "Ты уже молодец, что заглянул сегодня 💛",
+    "Мяу! 2 минуты сейчас — и чувство вины на нуле 😺",
+    "Лови дофамин: один раунд и +XP уже в кармане ✨"
   ];
   var tries = 0, lastGap = 0;
   function desiredPose() {
     return (window.LB && LB.isPremium && LB.isPremium()) ? "vip" : "start";
   }
+  function bouncePic(pic) {
+    try {
+      if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+      if (pic && pic.animate) {
+        pic.animate([
+          { transform: "scale(1)" },
+          { transform: "scale(1.14) translateY(-4px) rotate(-4deg)" },
+          { transform: "scale(0.95) translateY(1px) rotate(3deg)" },
+          { transform: "scale(1)" }
+        ], { duration: 360, easing: "cubic-bezier(.34,1.56,.64,1)" });
+      }
+    } catch (e) {}
+  }
   function buildHome(M, pose, msg) {
     var m = M(pose, msg);
     m.classList.add("home");
     m.addEventListener("click", function () {
+      var pic = m.querySelector(".pic");
       try { if (window.haptic) window.haptic("soft"); } catch (e) {}
       try { if (window.__v53 && window.__v53.pulse) window.__v53.pulse(m); } catch (e) {}
+      bouncePic(pic);
+      try { if (window.lbSpark) window.lbSpark(pic || m); } catch (e) {}
       var s = m.querySelector(".say");
-      if (s) s.textContent = pick(TAP_LINES);
+      if (s) s.textContent = pickOther(TAP_LINES, s.textContent);
     });
     return m;
   }

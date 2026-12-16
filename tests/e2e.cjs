@@ -66,7 +66,7 @@ const SKIP_ONB = `try { if (!localStorage.getItem('lingo_p')) localStorage.setIt
   await p.waitForTimeout(1500);
   const onbP = await p.evaluate(() => JSON.parse(localStorage.getItem('lingo_p') || '{}'));
   ok(onbP.onb === 1 && onbP.lang === 'es' && onbP.lvl && onbP.lvl.es === 1, 'A0 choice saves ES track + level', JSON.stringify({ onb: onbP.onb, lang: onbP.lang, lvl: onbP.lvl }));
-  ok(await p.evaluate(() => window.current === 'cheat' && !!document.querySelector('#v3cheat .lbm[data-pose=start]')), 'A0 starts the first lesson with the mascot', await p.evaluate(() => window.current));
+  ok(await p.evaluate(() => window.current === 'cheat' && !!document.querySelector('#v3cheat .lbm[data-pose=study]')), 'A0 starts the first lesson with the study mascot', await p.evaluate(() => window.current));
   await p.waitForTimeout(300);
   await p.evaluate(() => show('home')); await p.waitForTimeout(400);
   const tabs = await p.evaluate(() => Array.from(document.querySelectorAll('.nav button')).filter(b => b.offsetParent !== null).map(b => b.getAttribute('data-go')).join(','));
@@ -173,9 +173,17 @@ const SKIP_ONB = `try { if (!localStorage.getItem('lingo_p')) localStorage.setIt
     });
     ok(adhd.total === 94 && adhd.blocks === 12 && adhd.bad.length === 0, 'v9.0: 94 topics across 12 blocks with strict sequential ADHD unlock', JSON.stringify(adhd));
     await r.p.evaluate(() => window.lbOpenPlus('test')); await r.p.waitForTimeout(250);
-    ok(await r.p.isVisible('#lbPlusModal') && await r.p.isVisible('#plusClose'), 'v9.0: Lingo Plus showcase modal opens cleanly');
+    ok(await r.p.isVisible('#lbPlusModal') && await r.p.isVisible('#plusClose') && await r.p.isVisible('#plusBuyBtn'), 'v9.2: Lingo Plus showcase modal & buy CTA open cleanly');
+    await r.p.click('#lbPlusModal .plus-tier[data-tier="75"]'); await r.p.waitForTimeout(150);
+    const tier75 = await r.p.evaluate(() => ({ dimmed: document.querySelectorAll('#lbPlusModal .plus-perk.dimmed').length, cta: document.getElementById('plusBuyBtn')?.textContent || '' }));
+    ok(tier75.dimmed >= 4 && /75/.test(tier75.cta), 'v9.2: selecting 75★ highlights coffee perks & updates CTA', JSON.stringify(tier75));
     await r.p.click('#plusClose'); await r.p.waitForTimeout(150);
     await r.p.evaluate(() => window.lbToggleDemo()); await r.p.waitForTimeout(250);
+    await r.p.evaluate(() => show('ach')); await r.p.waitForTimeout(250);
+    const moodsN = await r.p.evaluate(() => document.querySelectorAll('.ach-moods button').length);
+    ok(moodsN === 4, 'v9.2: 4 selectable Plus interface moods shown on style screen', 'moods=' + moodsN);
+    await r.p.evaluate(() => window.lbPeek && window.lbPeek('Тест пик!', 'peek')); await r.p.waitForTimeout(200);
+    ok(await r.p.isVisible('#lbPeek.show .lb-peek-btn'), 'v9.2: Peek-a-boo mascot pops in cleanly');
     const vip = await r.p.evaluate(() => {
       const cat = window.__v3.V.cat;
       let openN = 0;

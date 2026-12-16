@@ -1,4 +1,4 @@
-/* Lingo Brain v9.0 mascot (start / error / win / tired / focus / vip) + 1-step onboarding.
+/* Lingo Brain v9.2 mascot (9 poses + inline screen companions) + 1-step onboarding.
    Loaded after js/shell.js and js/mascot-img.js. Styles live in css/app.css. */
 (function () {
   "use strict";
@@ -9,15 +9,19 @@
   function trk(ev, p) { try { if (window.lbTrack) window.lbTrack(ev, p || {}); } catch (e) {} }
   function E(tag, cls, html) { var e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; }
 
-  // ---------- 1. Маскот (6 поз: start / error / win / tired / focus / vip) ----------
-  var HV = "3", HI = {};
+  // ---------- 1. Маскот (9 поз: start / error / win / tired / focus / vip / peek / cheer / study) ----------
+  var HV = "4", HI = {};
+  var ALL_POSES = ["start", "error", "win", "tired", "focus", "vip", "peek", "cheer", "study"];
   var POSE = {
     start: { fb: "🧠", cls: "st", lines: ["Поехали! Пара минут — и готово.", "Одна карточка за раз. Я рядом.", "Начинаем с лёгкого, не спеши."] },
     error: { fb: "🧠", cls: "err", lines: ["Почти! Давай закрепим эти карточки.", "Ошибки — это и есть учёба. Ещё разок!", "Ничего, сейчас запомнится 🌱"] },
     win:   { fb: "🏆", cls: "win", lines: ["Красава! Мозг прокачан.", "Вот это да! XP засчитаны.", "Супер! Так и запоминается."] },
     tired: { fb: "☕", cls: "tired", lines: ["Нет сил? Норм. 3 лёгкие карточки — и серия цела.", "Медленно и с кофе. Минута — и свободен.", "Сегодня без подвигов. Просто тапай."] },
     focus: { fb: "⚡", cls: "focus", lines: ["Гиперфокус включён! Все карточки и XP ×1.5.", "Наушники на месте — разбираем всю тему целиком!", "Полный заряд! Прокачаем мозг на максимум."] },
-    vip:   { fb: "👑", cls: "vip", lines: ["Lingo Plus активен — все 94 темы открыты!", "Щит серии готов, мозг в потоке ✨", "С тобой проект растёт. Поехали!"] }
+    vip:   { fb: "👑", cls: "vip", lines: ["Lingo Plus активен — все 94 темы открыты!", "Щит серии готов, мозг в потоке ✨", "С тобой проект растёт. Поехали!"] },
+    peek:  { fb: "😺", cls: "peek", lines: ["Я тут! Поехали дальше ✨", "Не скучай, я рядом 😼"] },
+    cheer: { fb: "⚡", cls: "cheer", lines: ["Огонь! Ты в ударе 🔥", "Вот это темп! Так держать ✨", "Ещё один шаг к свободному языку 🚀"] },
+    study: { fb: "📚", cls: "study", lines: ["Шпаргалка за 30 сек — мозг сразу схватит суть 💡", "Каждое слово копится в твоей голове 🧠", "Спокойно и без зубрёжки — СДВГ-метод работает ✨"] }
   };
   var okImg = {};
   function hiUrl(pose) { return "assets/mascot/hd/" + pose + ".webp?v=" + HV; }
@@ -29,6 +33,26 @@
     i.src = hiUrl(pose);
   }
   function pick(a) { return a[Math.floor(Math.random() * a.length)]; }
+  function pickOther(a, cur) {
+    if (!a || !a.length) return cur || "";
+    if (a.length === 1) return a[0];
+    var rest = a.filter(function (x) { return x !== cur; });
+    return pick(rest.length ? rest : a);
+  }
+  function bouncePic(m) {
+    try {
+      if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+      var pic = m && m.querySelector(".pic");
+      if (pic && pic.animate) {
+        pic.animate([
+          { transform: "scale(1)" },
+          { transform: "scale(1.12) translateY(-3px) rotate(-3deg)" },
+          { transform: "scale(0.96) translateY(1px) rotate(2deg)" },
+          { transform: "scale(1)" }
+        ], { duration: 340, easing: "cubic-bezier(.34,1.56,.64,1)" });
+      }
+    } catch (e) {}
+  }
   function mascot(pose, text) {
     var p = POSE[pose] || POSE.start;
     var w = E("div", "lbm " + p.cls);
@@ -46,13 +70,30 @@
     w.appendChild(pic); w.appendChild(say);
     return w;
   }
-  ["start", "error", "win", "tired", "focus", "vip"].forEach(function (k) {
+  function inlineMascot(id, pose, text, tapPool) {
+    var m = mascot(pose, text);
+    if (id) m.id = id;
+    m.classList.add("lbm-inline");
+    m.style.pointerEvents = "auto";
+    m.style.cursor = "pointer";
+    var pool = (tapPool && tapPool.length) ? tapPool : ((POSE[pose] && POSE[pose].lines) || POSE.study.lines);
+    m.addEventListener("click", function () {
+      hap("light");
+      bouncePic(m);
+      try { if (window.__v53 && window.__v53.pulse) window.__v53.pulse(m); } catch (e) {}
+      try { if (window.lbSpark) window.lbSpark(m.querySelector(".pic") || m); } catch (e) {}
+      var say = m.querySelector(".say");
+      if (say) say.textContent = pickOther(pool, say.textContent);
+    });
+    return m;
+  }
+  ALL_POSES.forEach(function (k) {
     var i = new Image();
     i.onload = function () { okImg[k] = true; };
     i.onerror = function () { okImg[k] = false; };
     i.src = (window.LB_MASCOT || {})[k] || hiUrl(k);
   });
-  function warmHi() { ["start", "error", "win", "tired", "focus", "vip"].forEach(function (k) { preloadHi(k); }); }
+  function warmHi() { ALL_POSES.forEach(function (k) { preloadHi(k); }); }
   if (document.readyState === "complete") setTimeout(warmHi, 1200); else window.addEventListener("load", function () { setTimeout(warmHi, 1200); });
 
   function plural(n, a, b, c) { n = Math.abs(n) % 100; var m = n % 10; if (n > 10 && n < 20) return c; if (m > 1 && m < 5) return b; if (m === 1) return a; return c; }
@@ -74,10 +115,10 @@
     if (pose !== "start") trk("mascot_shown", { pose: pose });
   }
 
-  // 1b. Шпаргалка перед уроком
+  // 1b. Шпаргалка перед уроком (поза study)
   function onCheat() {
     var c = $("v3cheat"); if (!c || c.querySelector(".lbm")) return;
-    c.insertBefore(mascot("start", "Сначала посмотри фразы. Учить не надо — просто прочитай."), c.firstChild);
+    c.insertBefore(mascot("study", "Сначала посмотри фразы. Учить не надо — просто прочитай."), c.firstChild);
   }
 
   // 1c. Финальный экран
@@ -97,6 +138,124 @@
     hap("success"); trk("mascot_shown", { pose: "win" });
   }
 
+  // 1d. Компактные маскоты (.lbm-inline) на экранах каталога, профиля, друзей, слов и темы
+  function doneTopicsCount() {
+    var passed = (window.S && Array.isArray(window.S.passed)) ? window.S.passed : [];
+    var seen = {}, n = 0;
+    for (var i = 0; i < passed.length; i++) {
+      var id = passed[i];
+      if (id && !seen[id]) { seen[id] = 1; n++; }
+    }
+    return n;
+  }
+
+  function onCatalog() {
+    var flt = $("v3flt"), cat = $("v3cat"); if (!flt || !cat || !flt.parentNode) return;
+    var done = doneTopicsCount();
+    var pose = done > 0 ? "cheer" : "study";
+    var line = done > 0
+      ? ("Ты уже прошёл " + done + " " + plural(done, "тему", "темы", "тем") + "! Так держать 🔥")
+      : "Выбери любую открытую тему — первый раунд всего 2 минуты!";
+    var sig = pose + "|" + done;
+    var cur = $("lbmCat");
+    if (cur && cur.getAttribute("data-sig") === sig) return;
+    var pool = [
+      line,
+      "Начни со «Шпаргалки за 30 сек» — и карточки пойдут легко 💡",
+      "Вот это темп! Так держать ✨",
+      "Ещё один шаг к свободному языку 🚀",
+      "Спокойно и без зубрёжки — СДВГ-метод работает ✨"
+    ];
+    var m = inlineMascot("lbmCat", pose, line, pool);
+    m.setAttribute("data-sig", sig);
+    if (cur && cur.parentNode) cur.parentNode.replaceChild(m, cur);
+    else flt.parentNode.insertBefore(m, flt.nextSibling);
+  }
+
+  function onProfile() {
+    var scr = $("scr_profile"); if (!scr) return;
+    var hdr = scr.querySelector(".header"); if (!hdr || !hdr.parentNode) return;
+    var isPlus = !!(window.LB && LB.isPremium && LB.isPremium());
+    var xp = (window.S && window.S.xp) || 0;
+    var lvl = Math.floor(xp / 200) + 1;
+    var st = window.currentStreak ? window.currentStreak() : ((window.S && window.S.streak) || 0);
+    var pose = isPlus ? "vip" : "study";
+    var line = "Уровень " + lvl + " и серия " + st + " дн. — мозг качается каждый день ✨";
+    var sig = pose + "|" + lvl + "|" + st;
+    var cur = $("lbmProf");
+    if (cur && cur.getAttribute("data-sig") === sig) return;
+    var pool = isPlus ? [
+      line,
+      "Lingo Plus активен — +25% XP и все 94 темы твои 👑",
+      "Щит серии готов, мозг в потоке ✨",
+      "Попробуй 4 цветовые темы в «Достижения и стиль» 🎨"
+    ] : [
+      line,
+      "Каждое слово копится в твоей голове 🧠",
+      "Спокойно и без зубрёжки — СДВГ-метод работает ✨",
+      "Загляни в «Достижения и стиль» — там рамки и титулы 🏆"
+    ];
+    var m = inlineMascot("lbmProf", pose, line, pool);
+    m.setAttribute("data-sig", sig);
+    if (cur && cur.parentNode) cur.parentNode.replaceChild(m, cur);
+    else hdr.parentNode.insertBefore(m, hdr.nextSibling);
+  }
+
+  function onFriends() {
+    var list = $("frList"); if (!list || !list.parentNode) return;
+    var rows = list.querySelectorAll(".frow").length;
+    var cur = $("lbmFr");
+    if (rows > 1) {
+      if (cur && cur.parentNode) cur.parentNode.removeChild(cur);
+      return;
+    }
+    if (cur) return;
+    var line = "Позови друга — соревноваться по XP в 2 раза веселее ⚡";
+    var m = inlineMascot("lbmFr", "cheer", line, [
+      line,
+      "С другом легче держать серию каждый день 🔥",
+      "Отправь карточку игрока — пусть попробует обогнать 🚀"
+    ]);
+    list.parentNode.insertBefore(m, list);
+  }
+
+  function onWords() {
+    var list = $("wList"); if (!list || !list.parentNode) return;
+    var c = { learning: 0, learned: 0 };
+    try { if (V3().wCounts) c = V3().wCounts(); } catch (e) {}
+    var line = c.learned > 0
+      ? ("Выучено " + c.learned + " " + plural(c.learned, "слово", "слова", "слов") + "! Каждое слово копится в твоей голове 🧠")
+      : (c.learning > 0
+        ? ("В работе " + c.learning + " " + plural(c.learning, "слово", "слова", "слов") + " — 5 верных ответов и они твои навсегда 💡")
+        : "Каждое слово копится в твоей голове 🧠");
+    var sig = c.learning + "|" + c.learned;
+    var cur = $("lbmWords");
+    if (cur && cur.getAttribute("data-sig") === sig) return;
+    var m = inlineMascot("lbmWords", "study", line, [
+      line,
+      "Нажимай на динамик и повторяй вслух — память любит звук 🎧",
+      "Спокойно и без зубрёжки — СДВГ-метод работает ✨"
+    ]);
+    m.setAttribute("data-sig", sig);
+    if (cur && cur.parentNode) cur.parentNode.replaceChild(m, cur);
+    else list.parentNode.insertBefore(m, list);
+  }
+
+  function onTopic() {
+    var box = $("v3topic"); if (!box || box.querySelector(".lbm")) return;
+    var acts = box.querySelector(".v3acts"); if (!acts) return;
+    var isDone = !!(box.querySelector(".v3done-pill"));
+    var line = isDone
+      ? "Тема уже пройдена! Загляни в «Гиперфокус» для мощного закрепления ⚡"
+      : "Шпаргалка за 30 сек — мозг сразу схватит суть, а потом 2-минутный раунд 💡";
+    var m = inlineMascot("lbmTopic", "study", line, [
+      line,
+      "Спокойно и без зубрёжки — СДВГ-метод работает ✨",
+      "Каждое слово копится в твоей голове 🧠"
+    ]);
+    box.insertBefore(m, acts);
+  }
+
   function watch(id, fn) {
     var tries = 0;
     (function hook() {
@@ -107,10 +266,22 @@
   }
   watch("v3body", onPlay);
   watch("v3cheat", onCheat);
+  watch("v3cat", onCatalog);
+  watch("v3topic", onTopic);
+  watch("frList", onFriends);
+  watch("wList", onWords);
+  LB.on("premium", function () {
+    if (window.current === "profile" || $("lbmProf")) onProfile();
+  });
   LB.on("show", function (name) {
     if (name === "result") setTimeout(onResult, 0);
     if (name === "cheat") setTimeout(onCheat, 0);
     if (name === "play") setTimeout(onPlay, 0);
+    if (name === "catalog") setTimeout(onCatalog, 0);
+    if (name === "profile") setTimeout(onProfile, 0);
+    if (name === "friends") setTimeout(onFriends, 0);
+    if (name === "words") setTimeout(onWords, 0);
+    if (name === "topic") setTimeout(onTopic, 0);
   });
 
   // ---------- 2. Онбординг в 1 шаг ----------

@@ -267,7 +267,7 @@ ok("missing tz keeps the stored one", db.prepare("SELECT tz FROM remind WHERE us
   ok("non-admin /logs hidden", sent.length === 1 && !/Последние ошибки/.test(sent[0].text));
   // /api/health?key=K includes last_remind and version
   const h = await (await W.fetch(new Request("https://x.dev/api/health?key=K"), env)).json();
-  ok("admin health includes version, last_remind, logs24h", h.version === "v9.0" && !!h.last_remind && typeof h.logs24h === "number");
+  ok("admin health includes version, last_remind, logs24h", h.version === "v9.2" && !!h.last_remind && typeof h.logs24h === "number");
   // Empty client log rejected
   ok("empty client log -> 400", (await post("/api/client-log", { message: "   " })).status === 400);
   // Multi-payment refund preserves lifetime support donation
@@ -281,15 +281,15 @@ ok("missing tz keeps the stored one", db.prepare("SELECT tz FROM remind WHERE us
   ok("refunding one donation preserves another active support donation", afterRef.premium && afterRef.premium.active === true && afterRef.premium.tier === "coffee");
 }
 
-// v9.0 value-stack tiers, perks, partial refund downgrade, anti-spoof, /gift tiers, /plus & topic_ deep links
+// v9.0-v9.2 value-stack tiers, perks (incl. xpBoost & customMoods), partial refund downgrade, anti-spoof, /gift tiers, /plus & topic_ deep links
 {
   const uid = 950;
   // 1) Free user perks & anti-spoof for aurora/founder frames and Основатель/Plus titles
   let s = await (await post("/api/sync", { initData: initData(uid, "Leo"), stats: { xp: 120, streak: 2, learned: 3, rounds: 4, frame: "aurora", title: "👑 Основатель" } })).json();
   let me = s.friends.find((f) => f.me);
-  ok("v9.0 free user has tier='free' and all perks false",
+  ok("v9.2 free user has tier='free' and all perks false (incl. xpBoost & customMoods)",
     s.premium.tier === "free" && s.premium.active === false && JSON.stringify(s.premium.tiers) === "[75,150,350]" &&
-    s.premium.perks.unlockAll === false && s.premium.perks.freeFreezes === false && s.premium.perks.allCosmetics === false && s.premium.perks.founder === false &&
+    s.premium.perks.unlockAll === false && s.premium.perks.freeFreezes === false && s.premium.perks.xpBoost === false && s.premium.perks.customMoods === false && s.premium.perks.allCosmetics === false && s.premium.perks.founder === false &&
     me && me.tier === "free" && me.plus === false);
   ok("v9.0 free user cannot spoof aurora frame or Основатель title", me.frame !== "aurora" && (!me.title || !/Основатель/.test(me.title)));
   s = await (await post("/api/sync", { initData: initData(uid, "Leo"), stats: { xp: 120, streak: 2, learned: 3, rounds: 4, frame: "founder", title: "⭐ Lingo Plus" } })).json();
@@ -303,9 +303,9 @@ ok("missing tz keeps the stored one", db.prepare("SELECT tz FROM remind WHERE us
   ok("v9.0 75-star purchase sends coffee thank-you", sent.some((m) => m.chat_id === uid && /кофе/i.test(m.text)));
   s = await (await post("/api/sync", { initData: initData(uid, "Leo"), stats: { xp: 130, streak: 2, learned: 3, rounds: 4, frame: "aurora", title: "👑 Основатель" } })).json();
   me = s.friends.find((f) => f.me);
-  ok("v9.0 coffee tier perks: allCosmetics only, no unlockAll/freeFreezes/founder",
+  ok("v9.2 coffee tier perks: allCosmetics only, no unlockAll/freeFreezes/xpBoost/customMoods/founder",
     s.premium.active === true && s.premium.tier === "coffee" && me.tier === "coffee" &&
-    s.premium.perks.allCosmetics === true && s.premium.perks.unlockAll === false && s.premium.perks.freeFreezes === false && s.premium.perks.founder === false);
+    s.premium.perks.allCosmetics === true && s.premium.perks.unlockAll === false && s.premium.perks.freeFreezes === false && s.premium.perks.xpBoost === false && s.premium.perks.customMoods === false && s.premium.perks.founder === false);
   ok("v9.0 coffee tier cannot spoof aurora frame or Основатель title", me.frame !== "aurora" && (!me.title || !/Основатель/.test(me.title)));
   s = await (await post("/api/sync", { initData: initData(uid, "Leo"), stats: { xp: 130, streak: 2, learned: 3, rounds: 4, frame: "gold", title: "⭐ Меценат" } })).json();
   me = s.friends.find((f) => f.me);
@@ -317,9 +317,9 @@ ok("missing tz keeps the stored one", db.prepare("SELECT tz FROM remind WHERE us
   ok("v9.0 150-star upgrade sends Lingo Plus thank-you", sent.some((m) => m.chat_id === uid && /Lingo Plus/.test(m.text)));
   s = await (await post("/api/sync", { initData: initData(uid, "Leo"), stats: { xp: 140, streak: 2, learned: 3, rounds: 4, frame: "founder", title: "👑 Основатель" } })).json();
   me = s.friends.find((f) => f.me);
-  ok("v9.0 plus tier promotes from coffee with unlockAll + freeFreezes",
+  ok("v9.2 plus tier promotes from coffee with unlockAll + freeFreezes + xpBoost + customMoods",
     s.premium.tier === "plus" && me.tier === "plus" &&
-    s.premium.perks.unlockAll === true && s.premium.perks.freeFreezes === true && s.premium.perks.allCosmetics === true && s.premium.perks.founder === false);
+    s.premium.perks.unlockAll === true && s.premium.perks.freeFreezes === true && s.premium.perks.xpBoost === true && s.premium.perks.customMoods === true && s.premium.perks.allCosmetics === true && s.premium.perks.founder === false);
   ok("v9.0 plus tier cannot spoof founder frame or Основатель title", me.frame !== "founder" && (!me.title || !/Основатель/.test(me.title)));
   s = await (await post("/api/sync", { initData: initData(uid, "Leo"), stats: { xp: 140, streak: 2, learned: 3, rounds: 4, frame: "aurora" } })).json();
   me = s.friends.find((f) => f.me);
@@ -331,9 +331,9 @@ ok("missing tz keeps the stored one", db.prepare("SELECT tz FROM remind WHERE us
   ok("v9.0 350-star upgrade sends Founder thank-you", sent.some((m) => m.chat_id === uid && /Основател/.test(m.text)));
   s = await (await post("/api/sync", { initData: initData(uid, "Leo"), stats: { xp: 150, streak: 2, learned: 3, rounds: 4, frame: "founder", title: "👑 Основатель" } })).json();
   me = s.friends.find((f) => f.me);
-  ok("v9.0 founder tier unlocks all perks, founder frame & title",
+  ok("v9.2 founder tier unlocks all perks (incl. xpBoost & customMoods), founder frame & title",
     s.premium.tier === "founder" && me.tier === "founder" &&
-    s.premium.perks.unlockAll === true && s.premium.perks.freeFreezes === true && s.premium.perks.allCosmetics === true && s.premium.perks.founder === true &&
+    s.premium.perks.unlockAll === true && s.premium.perks.freeFreezes === true && s.premium.perks.xpBoost === true && s.premium.perks.customMoods === true && s.premium.perks.allCosmetics === true && s.premium.perks.founder === true &&
     me.frame === "founder" && me.title === "👑 Основатель");
 
   // Buying a smaller tier (75) while founder must NEVER downgrade!
@@ -347,32 +347,33 @@ ok("missing tz keeps the stored one", db.prepare("SELECT tz FROM remind WHERE us
     refunded_payment: { currency: "XTR", total_amount: 350, invoice_payload: "support:950:350", telegram_payment_charge_id: "ch_v9_350" } } });
   s = await (await post("/api/sync", { initData: initData(uid, "Leo") })).json();
   me = s.friends.find((f) => f.me);
-  ok("v9.0 refunding 350 downgrades cleanly to remaining 150 plus tier",
-    s.premium.active === true && s.premium.tier === "plus" && s.premium.perks.unlockAll === true && s.premium.perks.founder === false &&
+  ok("v9.2 refunding 350 downgrades cleanly to remaining 150 plus tier (keeps xpBoost & customMoods)",
+    s.premium.active === true && s.premium.tier === "plus" && s.premium.perks.unlockAll === true && s.premium.perks.xpBoost === true && s.premium.perks.customMoods === true && s.premium.perks.founder === false &&
     me.tier === "plus" && me.frame !== "founder" && (!me.title || !/Основатель/.test(me.title)));
 
   await upd({ update_id: 205, message: { message_id: 205, chat: { id: uid, type: "private" }, from: { id: uid, first_name: "Leo" },
     refunded_payment: { currency: "XTR", total_amount: 150, invoice_payload: "support:950:150", telegram_payment_charge_id: "ch_v9_150" } } });
   s = await (await post("/api/sync", { initData: initData(uid, "Leo") })).json();
-  ok("v9.0 refunding 150 drops to remaining 75 coffee tier", s.premium.active === true && s.premium.tier === "coffee" && s.premium.perks.unlockAll === false && s.premium.perks.allCosmetics === true);
+  ok("v9.2 refunding 150 drops to remaining 75 coffee tier (revokes xpBoost & customMoods)",
+    s.premium.active === true && s.premium.tier === "coffee" && s.premium.perks.unlockAll === false && s.premium.perks.xpBoost === false && s.premium.perks.customMoods === false && s.premium.perks.allCosmetics === true);
 
   await upd({ update_id: 206, message: { message_id: 206, chat: { id: uid, type: "private" }, from: { id: uid, first_name: "Leo" },
     refunded_payment: { currency: "XTR", total_amount: 75, invoice_payload: "support:950:75", telegram_payment_charge_id: "ch_v9_75" } } });
   await upd({ update_id: 207, message: { message_id: 207, chat: { id: uid, type: "private" }, from: { id: uid, first_name: "Leo" },
     refunded_payment: { currency: "XTR", total_amount: 75, invoice_payload: "support:950:75", telegram_payment_charge_id: "ch_v9_tip" } } });
   s = await (await post("/api/sync", { initData: initData(uid, "Leo") })).json();
-  ok("v9.0 refunding all payments revokes to free tier", s.premium.active === false && s.premium.tier === "free" && s.premium.until === 0 && s.premium.perks.allCosmetics === false);
+  ok("v9.2 refunding all payments revokes to free tier", s.premium.active === false && s.premium.tier === "free" && s.premium.until === 0 && s.premium.perks.allCosmetics === false && s.premium.perks.xpBoost === false && s.premium.perks.customMoods === false);
 
   // 4) Admin /gift tier switching: /gift -> founder, /gift plus -> plus, /gift coffee -> coffee, /gift off -> free
   sent = []; await hook("/gift", 777, "Aleks");
   s = await (await post("/api/sync", { initData: initData(777, "Aleks") })).json();
-  ok("v9.0 /gift activates founder tier", s.premium.active === true && s.premium.tier === "founder" && s.premium.perks.founder === true);
+  ok("v9.2 /gift activates founder tier with xpBoost & customMoods", s.premium.active === true && s.premium.tier === "founder" && s.premium.perks.founder === true && s.premium.perks.xpBoost === true && s.premium.perks.customMoods === true);
   sent = []; await hook("/gift plus", 777, "Aleks");
   s = await (await post("/api/sync", { initData: initData(777, "Aleks") })).json();
-  ok("v9.0 /gift plus activates plus tier", s.premium.active === true && s.premium.tier === "plus" && s.premium.perks.unlockAll === true && s.premium.perks.founder === false);
+  ok("v9.2 /gift plus activates plus tier with xpBoost & customMoods", s.premium.active === true && s.premium.tier === "plus" && s.premium.perks.unlockAll === true && s.premium.perks.xpBoost === true && s.premium.perks.customMoods === true && s.premium.perks.founder === false);
   sent = []; await hook("/gift coffee", 777, "Aleks");
   s = await (await post("/api/sync", { initData: initData(777, "Aleks") })).json();
-  ok("v9.0 /gift coffee activates coffee tier", s.premium.active === true && s.premium.tier === "coffee" && s.premium.perks.allCosmetics === true && s.premium.perks.unlockAll === false);
+  ok("v9.2 /gift coffee activates coffee tier without xpBoost/customMoods", s.premium.active === true && s.premium.tier === "coffee" && s.premium.perks.allCosmetics === true && s.premium.perks.unlockAll === false && s.premium.perks.xpBoost === false && s.premium.perks.customMoods === false);
   sent = []; await hook("/gift off", 777, "Aleks");
   s = await (await post("/api/sync", { initData: initData(777, "Aleks") })).json();
   ok("v9.0 /gift off disables to free tier", s.premium.active === false && s.premium.tier === "free");
@@ -381,8 +382,8 @@ ok("missing tz keeps the stored one", db.prepare("SELECT tz FROM remind WHERE us
   sent = []; await hook("/plus", uid, "Leo");
   const plusMsg = sent[0] || {};
   const plusKb = (plusMsg.reply_markup && plusMsg.reply_markup.inline_keyboard) || [];
-  ok("v9.0 /plus sends showcase with 94 topics and 3-row inline keyboard",
-    sent.length === 1 && /94/.test(plusMsg.text) &&
+  ok("v9.2 /plus sends showcase with 94 topics, +25% XP, 4 UI moods, and 3-row inline keyboard",
+    sent.length === 1 && /94/.test(plusMsg.text) && /\+25% XP/.test(plusMsg.text) && /4 цветовые темы/.test(plusMsg.text) &&
     plusKb.length === 3 &&
     plusKb[0][0].callback_data === "plus:150" &&
     plusKb[1][0].callback_data === "plus:75" && plusKb[1][1].callback_data === "plus:350" &&
