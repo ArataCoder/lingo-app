@@ -1,10 +1,10 @@
-/* Lingo Brain v9.2: друзья + рейтинг, 16 достижений, 7 рамок Nano Banana, 4 темы UI и 12 титулов, карточка игрока с маскотом, Lingo Plus (75/150/350 ★) */
+/* Lingo Brain v9.3: друзья + рейтинг, 16 достижений, 7 рамок Nano Banana, 4 тёплые темы UI и 12 титулов, карточка игрока с маскотом, Lingo Plus (75/150/350 ★) */
 (function () {
   "use strict";
   var BOT = "LingoBrainBOT", API = "https://lingo-brain-bot.lingobrain.workers.dev";
   var tg = window.Telegram && Telegram.WebApp && Telegram.WebApp.initData ? Telegram.WebApp : null;
   var me = tg && tg.initDataUnsafe && tg.initDataUnsafe.user ? tg.initDataUnsafe.user : null;
-  var COL = { es: "#F7A046", en: "#9D7CD8" }, OK = "#10B981";
+  var COL = { es: "#EE8B3B", en: "#5496E8" }, OK = "#34BE82";
   var FKEY = "lingo_friends", MODE = "week", LAST_SYNC = 0, BUSY = false, FR_ERR = false, FR_EC = "";
   var FR = null; try { FR = JSON.parse(localStorage.getItem(FKEY) || "null"); } catch (e) { FR = null; }
   function $(id) { return document.getElementById(id); }
@@ -103,13 +103,13 @@
   };
   var VALID_FRAME_IDS = ["default", "fire", "emerald", "neon", "gold", "aurora", "founder"];
   var FRAMES = [
-    { id: "default", name: "Стандарт",   icon: "⚪", desc: "Базовая рамка",         col: "#7AA2F7", c2: "#3B4261", check: function () { return true; } },
-    { id: "fire",    name: "Огненная",   icon: "🔥", desc: "Серия 3+ дня",          col: "#F7A046", c2: "#F7768E", check: function (st) { return st.bestStreak >= 3; } },
-    { id: "emerald", name: "Изумрудная", icon: "🎓", desc: "10+ выученных слов",    col: "#10B981", c2: "#2DD4BF", check: function (st) { return st.learned >= 10; } },
-    { id: "neon",    name: "Неоновая",   icon: "⚡", desc: "10+ раундов или 300 XP", col: "#9D7CD8", c2: "#38BDF8", check: function (st) { return st.rounds >= 10 || st.xp >= 300; } },
-    { id: "gold",    name: "Золотая",    icon: "👑", desc: "Кофе 75★ / Plus",       col: "#FFD166", c2: "#F7A046", vip: true, art: FRAME_ART.gold, check: function () { return LB.isPremium(); } },
-    { id: "aurora",  name: "Аврора",     icon: "✨", desc: "Lingo Plus 150★",       col: "#2DD4BF", c2: "#A78BFA", vip: true, reqTier: "plus", art: FRAME_ART.aurora, check: function () { return LB.hasPerk("unlockAll"); } },
-    { id: "founder", name: "Основатель", icon: "👑", desc: "Основатель 350★",       col: "#F4C44E", c2: "#38BDF8", vip: true, reqTier: "founder", art: FRAME_ART.founder, check: function () { return LB.hasPerk("founder"); } }
+    { id: "default", name: "Стандарт",   icon: "⚪", desc: "Базовая рамка",         col: "#9D9488", c2: "#5C564E", check: function () { return true; } },
+    { id: "fire",    name: "Огненная",   icon: "🔥", desc: "Серия 3+ дня",          col: "#EE8B3B", c2: "#E56B6F", check: function (st) { return st.bestStreak >= 3; } },
+    { id: "emerald", name: "Изумрудная", icon: "🎓", desc: "10+ выученных слов",    col: "#34BE82", c2: "#5BB5C4", check: function (st) { return st.learned >= 10; } },
+    { id: "neon",    name: "Кобальт",    icon: "⚡", desc: "10+ раундов или 300 XP", col: "#5496E8", c2: "#5BB5C4", check: function (st) { return st.rounds >= 10 || st.xp >= 300; } },
+    { id: "gold",    name: "Золотая",    icon: "👑", desc: "Кофе 75★ / Plus",       col: "#E6B84C", c2: "#EE8B3B", vip: true, art: FRAME_ART.gold, check: function () { return LB.isPremium(); } },
+    { id: "aurora",  name: "Аврора",     icon: "✨", desc: "Lingo Plus 150★",       col: "#5BB5C4", c2: "#5496E8", vip: true, reqTier: "plus", art: FRAME_ART.aurora, check: function () { return LB.hasPerk("unlockAll"); } },
+    { id: "founder", name: "Основатель", icon: "👑", desc: "Основатель 350★",       col: "#E6B84C", c2: "#5BB5C4", vip: true, reqTier: "founder", art: FRAME_ART.founder, check: function () { return LB.hasPerk("founder"); } }
   ];
   var TITLES = [
     { id: "newbie",    label: "🌱 Новичок",           desc: "Доступен со старта",                  check: function () { return true; } },
@@ -127,12 +127,12 @@
   ];
   var ACHS = [
     { id: "r1",     icon: "🚀", title: "Первый шаг",           desc: "Пройти первый раунд до конца",                          max: 1,    val: function (s) { return s.rounds; } },
-    { id: "r10",    icon: "⚡", title: "Разгон мозга",         desc: "Пройти 10 раундов",                                     max: 10,   val: function (s) { return s.rounds; }, reward: "Рамка «Неоновая» + титул «Кибермозг»" },
+    { id: "r10",    icon: "⚡", title: "Разгон мозга",         desc: "Пройти 10 раундов",                                     max: 10,   val: function (s) { return s.rounds; }, reward: "Рамка «Кобальт» + титул «Кибермозг»" },
     { id: "s3",     icon: "🔥", title: "Огонь в глазах",       desc: "Держать серию 3 дня подряд",                            max: 3,    val: function (s) { return s.bestStreak; }, reward: "Рамка «Огненная» + титул «Машина серии»" },
     { id: "s7",     icon: "🗓", title: "Неделя без пропусков", desc: "Держать серию 7 дней подряд",                           max: 7,    val: function (s) { return s.bestStreak; }, reward: "Титул «Легенда Lingo»" },
     { id: "w10",    icon: "📗", title: "Первая десятка",       desc: "Выучить 10 слов в карточках",                           max: 10,   val: function (s) { return s.learned; }, reward: "Рамка «Изумрудная» + титул «Полиглот»" },
     { id: "w50",    icon: "🎓", title: "Словарь в голове",     desc: "Выучить 50 слов",                                       max: 50,   val: function (s) { return s.learned; } },
-    { id: "x300",   icon: "💎", title: "300 XP",               desc: "Набрать 300 очков опыта",                               max: 300,  val: function (s) { return s.xp; }, reward: "Рамка «Неоновая» + титул «Кибермозг»" },
+    { id: "x300",   icon: "💎", title: "300 XP",               desc: "Набрать 300 очков опыта",                               max: 300,  val: function (s) { return s.xp; }, reward: "Рамка «Кобальт» + титул «Кибермозг»" },
     { id: "x1k",    icon: "🏆", title: "Тысячник",             desc: "Набрать 1000 очков опыта",                              max: 1000, val: function (s) { return s.xp; }, reward: "Титул «Легенда Lingo»" },
     { id: "t5",     icon: "🗺", title: "Первооткрыватель",     desc: "Пройти 5 тем на 60% и выше",                            max: 5,    val: function (s) { return s.topics; } },
     { id: "low1",   icon: "🪫", title: "Режим выживания",      desc: "Пройти мини-раунд «Нет сил» за 45 сек",                 max: 1,    val: function (s) { return s.low >= 1 ? 1 : 0; } },
@@ -146,14 +146,15 @@
 
   // ---------- Стили перенесены в css/app.css ----------
 
-  // ---------- Косметика, Рамки, Титулы, Темы интерфейса и Premium (v9.2) ----------
+  // ---------- Косметика, Рамки, Титулы, Темы интерфейса и Premium (v9.3) ----------
   var MOODS = [
-    { id: "sunset",  name: "Закат",   c1: "#FF9F3F", c2: "#FF5E7E" },
-    { id: "neon",    name: "Неон",    c1: "#38BDF8", c2: "#C084FC" },
-    { id: "emerald", name: "Изумруд", c1: "#12E09F", c2: "#38BDF8" },
-    { id: "gold",    name: "Золото",  c1: "#FFD15C", c2: "#FF8A3D" }
+    { id: "terracotta", name: "Терракота", c1: "#EE8B3B" },
+    { id: "ocean",      name: "Океан",     c1: "#5496E8" },
+    { id: "matcha",     name: "Матча",     c1: "#34BE82" },
+    { id: "honey",      name: "Мёд",       c1: "#E6B84C" }
   ];
-  var VALID_MOODS = ["sunset", "neon", "emerald", "gold"];
+  var VALID_MOODS = ["terracotta", "ocean", "matcha", "honey"];
+  var LEGACY_MOOD_MAP = { sunset: "terracotta", neon: "ocean", emerald: "matcha", gold: "honey" };
   var PKEY = "lingo_premium", CKEY = "lingo_cosmetic";
   var PREM = {
     enabled: false,
@@ -197,6 +198,7 @@
     }
   } catch (e) {}
   try { COS = Object.assign(COS, JSON.parse(localStorage.getItem(CKEY) || "null") || {}); } catch (e) {}
+  if (COS.mood && LEGACY_MOOD_MAP[COS.mood]) COS.mood = LEGACY_MOOD_MAP[COS.mood];
   function saveCos() { try { localStorage.setItem(CKEY, JSON.stringify(COS)); } catch (e) {} }
   function applyMood() {
     var has = LB.hasPerk && LB.hasPerk("customMoods");
@@ -583,11 +585,11 @@
 
     var hasMoods = LB.hasPerk("customMoods");
     var curMood = (hasMoods && VALID_MOODS.indexOf(COS.mood) >= 0) ? COS.mood : "auto";
-    h += '<div class="ach-sec"><b>Цветовая тема интерфейса (Lingo Plus)</b><span>' + (hasMoods ? (curMood === "auto" ? "Выбери настроение" : "Тап ещё раз — авто") : "Lingo Plus") + '</span></div><div class="ach-moods">';
+    h += '<div class="ach-sec"><b>Палитра интерфейса</b><span>' + (hasMoods ? (curMood === "auto" ? "Выбери палитру" : "Тап ещё раз — авто") : "Lingo Plus") + '</span></div><div class="ach-moods">';
     MOODS.forEach(function (md) {
       var on = curMood === md.id;
       h += '<button type="button" class="ach-mood' + (on ? " on" : "") + (hasMoods ? "" : " lk") + '" data-mood="' + md.id + '">' +
-        '<span class="mood-dot" style="background:linear-gradient(135deg,' + md.c1 + "," + md.c2 + ')" aria-hidden="true"></span>' +
+        '<span class="mood-dot" style="background:' + md.c1 + '" aria-hidden="true"></span>' +
         '<span style="display:inline-flex;align-items:center;gap:2px">' + esc(md.name) + (on ? ico("check", "ic-xs") : (hasMoods ? "" : ico("lock", "ic-xs"))) + "</span>" +
       "</button>";
     });
@@ -709,7 +711,7 @@
     if (!list.length) { box.innerHTML = FR_ERR ? '<div class="frempty panel" role="status"><b>Рейтинг не загрузился</b><br>' + (FR_ERR && FR_EC === "auth" ? "Telegram не подтвердил вход. Закрой приложение и открой заново через @" + BOT + "." : "Проверь интернет и попробуй ещё раз.") + '<br><button type="button" class="frretry" onclick="lbFrRetry()">Повторить</button><small class="frec">код: ' + esc(FR_EC) + "</small></div>" : '<div class="frempty panel" role="status"><span class="frspin" aria-hidden="true"></span>Загружаю рейтинг…</div>'; if (!FR_ERR && !BUSY) sync(true); return; }
     var key = MODE === "week" ? "week" : "xp";
     list.sort(function (a, b) { return (b[key] - a[key]) || (b.xp - a.xp); });
-    var pal = ["#F59E3F", "#8E90F5", "#12B886", "#60A5FA", "#F26D85", "#F4C44E"];
+    var pal = ["#EE8B3B", "#5496E8", "#34BE82", "#5BB5C4", "#E56B6F", "#E6B84C"];
     var h = '<div class="fr-board panel">';
     list.forEach(function (p, i) {
       var nm = p.me ? "Ты" : (p.name || "Игрок"), letter = String(p.name || "?").charAt(0).toUpperCase();
@@ -889,7 +891,7 @@
           '<div class="plus-perk active" data-min="150"><span class="plus-perk-ic">' + plusIco("bolt") + '</span><div class="plus-perk-bd"><b>Все 94 темы открыты сразу</b><small>Прыгай в любую тему без ожидания цепочки</small></div></div>' +
           '<div class="plus-perk active" data-min="150"><span class="plus-perk-ic">' + plusIco("shield") + '</span><div class="plus-perk-bd"><b>Бесплатный щит серии (0 XP)</b><small>Запас до 3 заморозок, ноль вины за пропуски</small></div></div>' +
           '<div class="plus-perk active" data-min="150"><span class="plus-perk-ic">' + plusIco("spark") + '</span><div class="plus-perk-bd"><b>+25% XP ко всем раундам</b><small>Быстрее уровни и лидерство среди друзей</small></div></div>' +
-          '<div class="plus-perk active" data-min="150"><span class="plus-perk-ic">' + plusIco("diamond") + '</span><div class="plus-perk-bd"><b>4 цветовые темы интерфейса</b><small>Закат, Неон, Изумруд и Золото под настроение</small></div></div>' +
+          '<div class="plus-perk active" data-min="150"><span class="plus-perk-ic">' + plusIco("diamond") + '</span><div class="plus-perk-bd"><b>4 цветовые темы интерфейса</b><small>Терракота, Океан, Матча и Мёд — мягкие палитры без рези в глазах</small></div></div>' +
           '<div class="plus-perk active" data-min="75"><span class="plus-perk-ic">' + plusIco("crown") + '</span><div class="plus-perk-bd"><b>3D-рамки Nano Banana + VIP-маскот + Карточки</b><small>Золото, Аврора, титул «Меценат» и 4 стиля карточки</small></div></div>' +
           '<div class="plus-perk dimmed" data-min="350"><span class="plus-perk-ic">' + plusIco("star") + '</span><div class="plus-perk-bd"><b>Легендарный статус «Основатель»</b><small>3D-рамка с короной и особый титул в рейтинге</small></div></div>' +
         "</div>" +
@@ -966,10 +968,10 @@
 
   // ---------- Карточка игрока (Canvas) + кастомные темы + арт Nano Banana 3 ----------
   var CARD_THEMES = {
-    classic: { id: "classic", label: "Классика", free: true,  bg0: "#14161F", bg1: "#0E0F14", card: "rgba(24,27,38,0.86)", badge: "" },
-    gold:    { id: "gold",    label: "Золото",   free: false, bg0: "#241C14", bg1: "#121018", card: "rgba(44,35,26,0.82)", c1: "#FFD166", c2: "#F59E3F", badge: "VIP SUPPORTER" },
-    aurora:  { id: "aurora",  label: "Аврора",   free: false, bg0: "#112233", bg1: "#0E1324", card: "rgba(22,38,58,0.80)", c1: "#2DD4BF", c2: "#A78BFA", badge: "AURORA" },
-    cyber:   { id: "cyber",   label: "Неон",     free: false, bg0: "#1F1135", bg1: "#110B22", card: "rgba(38,20,66,0.80)", c1: "#F472B6", c2: "#38BDF8", badge: "CYBER" }
+    classic: { id: "classic", label: "Классика", free: true,  bg0: "#1D1A16", bg1: "#141210", card: "rgba(33,30,26,0.92)", badge: "" },
+    gold:    { id: "gold",    label: "Золото",   free: false, bg0: "#262016", bg1: "#15120E", card: "rgba(42,36,26,0.90)", c1: "#E6B84C", c2: "#EE8B3B", badge: "VIP SUPPORTER" },
+    aurora:  { id: "aurora",  label: "Аврора",   free: false, bg0: "#162326", bg1: "#111618", card: "rgba(25,38,42,0.90)", c1: "#5BB5C4", c2: "#34BE82", badge: "AURORA" },
+    cyber:   { id: "cyber",   label: "Сапфир",   free: false, bg0: "#161E2B", bg1: "#10141C", card: "rgba(25,33,47,0.90)", c1: "#5496E8", c2: "#E6B84C", badge: "SAPPHIRE" }
   };
   var CARD_IMGS = {};
   var CARD_IMG_SRCS = {
@@ -1033,42 +1035,37 @@
     var roundXp = txt("resXp").replace(/[^0-9]/g, "") || String(window.LB_LAST_XP || 0);
 
     var g = c.createLinearGradient(0, 0, 0, H); g.addColorStop(0, th.bg0); g.addColorStop(1, th.bg1); c.fillStyle = g; c.fillRect(0, 0, W, H);
-    function glow(x, y, r, col, a) { var rg = c.createRadialGradient(x, y, 0, x, y, r); c.globalAlpha = a; rg.addColorStop(0, col); rg.addColorStop(1, "rgba(0,0,0,0)"); c.fillStyle = rg; c.fillRect(0, 0, W, H); c.globalAlpha = 1; }
-    glow(900, 170, 620, A, 0.38); glow(140, 1240, 520, B, 0.24);
     if (th.id !== "classic") {
-      glow(540, 580, 480, A, 0.14);
-      [[150, 190, 10], [930, 460, 12], [170, 780, 9], [910, 820, 11], [860, 1180, 9]].forEach(function (s) { drawStar(c, s[0], s[1], s[2], A); });
+      [[150, 190, 8], [930, 460, 10], [170, 780, 7], [910, 820, 9], [860, 1180, 7]].forEach(function (s) { drawStar(c, s[0], s[1], s[2], A); });
     }
     rr(c, 60, 60, 960, 1230, 56); c.fillStyle = th.card; c.fill();
-    var sg = c.createLinearGradient(60, 60, 1020, 1290); sg.addColorStop(0, A); sg.addColorStop(1, B); c.lineWidth = th.id === "classic" ? 4 : 6; c.strokeStyle = sg; c.stroke();
-    c.textBaseline = "middle"; c.textAlign = "left"; c.fillStyle = "#EEEEFF"; c.font = "900 42px " + FONT; c.fillText("LINGO BRAIN 🧠", 120, 160);
+    c.lineWidth = th.id === "classic" ? 3 : 4.5; c.strokeStyle = th.id === "classic" ? "rgba(242,232,215,0.16)" : A; c.stroke();
+    c.textBaseline = "middle"; c.textAlign = "left"; c.fillStyle = "#F6F1E8"; c.font = "900 42px " + FONT; c.fillText("LINGO BRAIN 🧠", 120, 160);
     var pill = th.badge ? (th.badge + " · " + (L === "en" ? "EN" : "ES")) : (L === "en" ? "EN · Английский" : "ES · Испанский");
     c.font = "800 28px " + FONT; var pw = c.measureText(pill).width + 48;
-    rr(c, 960 - pw, 128, pw, 64, 32); c.globalAlpha = 0.2; c.fillStyle = A; c.fill(); c.globalAlpha = 1; c.lineWidth = 2.5; c.strokeStyle = A; c.stroke(); c.fillStyle = A; c.fillText(pill, 984 - pw, 161);
+    rr(c, 960 - pw, 128, pw, 64, 32); c.globalAlpha = 0.16; c.fillStyle = A; c.fill(); c.globalAlpha = 1; c.lineWidth = 2; c.strokeStyle = A; c.stroke(); c.fillStyle = A; c.fillText(pill, 984 - pw, 161);
 
     // Avatar + equipped frame ring (Nano Banana 3 WebP ring when available)
     var frImg = readyImg(CARD_IMGS[eq.frame]) ? CARD_IMGS[eq.frame] : null;
     if (!frImg) {
-      var ag = c.createLinearGradient(112, 242, 288, 418); ag.addColorStop(0, eq.frameObj.col || A); ag.addColorStop(1, eq.frameObj.c2 || B);
-      c.beginPath(); c.arc(200, 330, 86, 0, Math.PI * 2); c.fillStyle = ag; c.fill();
+      c.beginPath(); c.arc(200, 330, 85, 0, Math.PI * 2); c.fillStyle = eq.frameObj.col || A; c.fill();
     }
-    c.beginPath(); c.arc(200, 330, 76, 0, Math.PI * 2); c.fillStyle = "#1A1B26"; c.fill();
-    c.textAlign = "center"; c.fillStyle = "#EEEEFF"; c.font = "900 74px " + FONT; c.fillText(String(name).charAt(0).toUpperCase(), 200, 334);
+    c.beginPath(); c.arc(200, 330, 76, 0, Math.PI * 2); c.fillStyle = "#211E1A"; c.fill();
+    c.textAlign = "center"; c.fillStyle = "#F6F1E8"; c.font = "900 74px " + FONT; c.fillText(String(name).charAt(0).toUpperCase(), 200, 334);
     if (AVA) { try { c.save(); c.beginPath(); c.arc(200, 330, 76, 0, Math.PI * 2); c.clip(); c.drawImage(AVA, 124, 254, 152, 152); c.restore(); } catch (e) {} }
     if (frImg) { try { c.drawImage(frImg, 97, 227, 206, 206); } catch (e) {} }
-    rr(c, 145, 394, 110, 46, 23); c.fillStyle = "#12131C"; c.fill(); c.strokeStyle = eq.frameObj.col || A; c.lineWidth = 3; c.stroke(); c.fillStyle = "#EEEEFF"; c.font = "900 24px " + FONT; c.fillText("LVL " + lvl, 200, 418);
+    rr(c, 145, 394, 110, 46, 23); c.fillStyle = "#171512"; c.fill(); c.strokeStyle = eq.frameObj.col || A; c.lineWidth = 3; c.stroke(); c.fillStyle = "#F6F1E8"; c.font = "900 24px " + FONT; c.fillText("LVL " + lvl, 200, 418);
 
     // Nano Banana 3 Mascot in top-right badge area (non-overlapping with name/title & XP)
     var useVip = th.id !== "classic" || LB.isPremium();
     var mCand = useVip ? (CARD_IMGS.vip || CARD_IMGS.win) : CARD_IMGS.win;
     var mImg = readyImg(mCand) ? mCand : null;
     if (mImg) {
-      glow(870, 325, 165, A, 0.2);
       try { c.drawImage(mImg, 760, 215, 220, 220); } catch (e) {}
     }
 
     var nameMaxW = mImg ? 420 : 640;
-    c.textAlign = "left"; c.fillStyle = "#EEEEFF"; fit(c, name, nameMaxW, 60, "900"); c.fillText(name, 320, 300);
+    c.textAlign = "left"; c.fillStyle = "#F6F1E8"; fit(c, name, nameMaxW, 60, "900"); c.fillText(name, 320, 300);
     var dupLabel = eq.title && eq.frameObj && eq.frameObj.name && eq.title.toLowerCase().indexOf(eq.frameObj.name.toLowerCase()) >= 0;
     var subLine = dupLabel ? (eq.title + " · Lingo Plus") : (eq.title + " · " + eq.frameObj.icon + " " + eq.frameObj.name);
     c.fillStyle = eq.frameObj.col || A; fit(c, subLine, nameMaxW, 30, "800"); c.fillText(subLine, 320, 362);
@@ -1076,24 +1073,24 @@
     c.textAlign = "center";
     var big = fromRound ? ("+" + roundXp + " XP") : ("⚡ " + (S.xp || 0) + " XP");
     fit(c, big, 860, 175, "900");
-    var bg = c.createLinearGradient(160, 0, 920, 0); bg.addColorStop(0, A); bg.addColorStop(1, B); c.fillStyle = bg; c.fillText(big, 540, 595);
+    c.fillStyle = A; c.fillText(big, 540, 595);
 
     var title = fromRound ? (txt("resTitle") || "Раунд пройден!") : ("🏅 Достижений открыто: " + ac.done + " из " + ac.total);
-    c.fillStyle = "#EEEEFF"; fit(c, title, 860, 46, "900"); c.fillText(title, 540, 725);
+    c.fillStyle = "#F6F1E8"; fit(c, title, 860, 46, "900"); c.fillText(title, 540, 725);
     var sc = fromRound ? txt("resScore") : "";
-    c.fillStyle = "#8A91B4"; c.font = "700 33px " + FONT;
+    c.fillStyle = "#C5BCAF"; c.font = "700 33px " + FONT;
     c.fillText(sc ? ("Сделано: " + sc) : ("Выучено тем: " + st.topics + " · Раундов: " + st.rounds), 540, 785);
 
     var tiles = [["🔥", st.streak, "дн. серия"], ["🎓", st.learned, "слов выучено"], ["⚡", S.xp || 0, "XP всего"]];
     tiles.forEach(function (t, i) {
-      var x = 120 + i * 290; rr(c, x, 870, 260, 230, 32); c.fillStyle = "rgba(255,255,255,0.05)"; c.fill(); c.strokeStyle = th.id === "classic" ? "rgba(255,255,255,0.09)" : A; c.globalAlpha = th.id === "classic" ? 1 : 0.35; c.lineWidth = 2; c.stroke(); c.globalAlpha = 1;
-      c.font = "56px " + FONT; c.fillStyle = "#EEEEFF"; c.fillText(t[0], x + 130, 935);
+      var x = 120 + i * 290; rr(c, x, 870, 260, 230, 32); c.fillStyle = "rgba(242,232,215,0.05)"; c.fill(); c.strokeStyle = th.id === "classic" ? "rgba(242,232,215,0.12)" : A; c.globalAlpha = th.id === "classic" ? 1 : 0.35; c.lineWidth = 2; c.stroke(); c.globalAlpha = 1;
+      c.font = "56px " + FONT; c.fillStyle = "#F6F1E8"; c.fillText(t[0], x + 130, 935);
       fit(c, String(t[1]), 230, 64, "900"); c.fillText(String(t[1]), x + 130, 1012);
-      c.fillStyle = "#8A91B4"; c.font = "700 26px " + FONT; c.fillText(t[2], x + 130, 1066);
+      c.fillStyle = "#C5BCAF"; c.font = "700 26px " + FONT; c.fillText(t[2], x + 130, 1066);
     });
-    var tt = fromRound ? topicTitle() : ""; if (tt) { c.fillStyle = "#8A91B4"; fit(c, "Тема: " + tt, 860, 32, "700"); c.fillText("Тема: " + tt, 540, 1160); }
+    var tt = fromRound ? topicTitle() : ""; if (tt) { c.fillStyle = "#C5BCAF"; fit(c, "Тема: " + tt, 860, 32, "700"); c.fillText("Тема: " + tt, 540, 1160); }
     c.fillStyle = A; c.font = "900 36px " + FONT; c.fillText("Обгони меня → t.me/" + BOT, 540, 1222);
-    var d = new Date(); c.fillStyle = "#565F89"; c.font = "700 24px " + FONT; c.fillText(d.toLocaleDateString("ru-RU", { day: "numeric", month: "long", year: "numeric" }), 540, 1262);
+    var d = new Date(); c.fillStyle = "#9D9488"; c.font = "700 24px " + FONT; c.fillText(d.toLocaleDateString("ru-RU", { day: "numeric", month: "long", year: "numeric" }), 540, 1262);
     return cv.toDataURL("image/jpeg", 0.88);
   }
   window.lbDrawCard = drawCard;

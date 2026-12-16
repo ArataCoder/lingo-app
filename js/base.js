@@ -340,7 +340,7 @@ function confetti() {
   if (window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches) return;
   stopConfetti();
   var cv = $("confetti"), ctx = cv.getContext("2d"); cv.width = innerWidth; cv.height = innerHeight;
-  var cols = ["#FF9F3F", "#A78BFA", "#12E09F", "#38BDF8", "#FFD15C", "#FF6B8B"], ps = [];
+  var cols = ["#EE8B3B", "#5496E8", "#34BE82", "#E6B84C", "#E56B6F", "#5BB5C4"], ps = [];
   for (var i = 0; i < 85; i++) ps.push({ x: Math.random() * cv.width, y: -20 - Math.random() * cv.height * 0.45, w: 5 + Math.random() * 5, h: 7 + Math.random() * 6, vy: 2 + Math.random() * 3.2, vx: -1.3 + Math.random() * 2.6, r: Math.random() * 6, vr: -0.14 + Math.random() * 0.28, c: cols[i % cols.length] });
   var t0 = performance.now();
   (function f(t) {
@@ -366,9 +366,9 @@ function applySafeAreas() {
 var user = null;
 if (tg) {
   tg.ready(); tg.expand();
-  if (ver("6.1")) { try { tg.setHeaderColor(ver("6.9") ? "#101223" : "bg_color"); } catch (e) {} try { tg.setBackgroundColor("#101223"); } catch (e) {} tg.BackButton.onClick(goBack); }
+  if (ver("6.1")) { try { tg.setHeaderColor(ver("6.9") ? "#171512" : "bg_color"); } catch (e) {} try { tg.setBackgroundColor("#171512"); } catch (e) {} tg.BackButton.onClick(goBack); }
   if (ver("7.7") && tg.disableVerticalSwipes) tg.disableVerticalSwipes();
-  if (ver("7.10") && tg.setBottomBarColor) tg.setBottomBarColor("#0D0F1E");
+  if (ver("7.10") && tg.setBottomBarColor) tg.setBottomBarColor("#12100E");
   applySafeAreas();
   if (tg.onEvent) {
     try { tg.onEvent("safeAreaChanged", applySafeAreas); tg.onEvent("contentSafeAreaChanged", applySafeAreas); } catch (e) {}

@@ -790,7 +790,7 @@
       wrap.setAttribute("aria-hidden", "true");
       wrap.style.left = Math.round(x) + "px";
       wrap.style.top = Math.round(y) + "px";
-      var colors = ["#FF8A2B", "#FF5C93", "#2DD4BF", "#FFD166", "#38BDF8", "#A78BFA", "#12B886", "#FB7185"];
+      var colors = ["#EE8B3B", "#E6B84C", "#34BE82", "#5496E8", "#E56B6F", "#5BB5C4", "#D9A441", "#4CA68A"];
       for (var i = 0; i < 8; i++) {
         var ang = (Math.PI * 2 * i) / 8 + (Math.random() - 0.5) * 0.35;
         var dist = 28 + Math.random() * 26;

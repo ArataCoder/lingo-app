@@ -267,7 +267,7 @@ ok("missing tz keeps the stored one", db.prepare("SELECT tz FROM remind WHERE us
   ok("non-admin /logs hidden", sent.length === 1 && !/Последние ошибки/.test(sent[0].text));
   // /api/health?key=K includes last_remind and version
   const h = await (await W.fetch(new Request("https://x.dev/api/health?key=K"), env)).json();
-  ok("admin health includes version, last_remind, logs24h", h.version === "v9.2" && !!h.last_remind && typeof h.logs24h === "number");
+  ok("admin health includes version, last_remind, logs24h", h.version === "v9.3" && !!h.last_remind && typeof h.logs24h === "number");
   // Empty client log rejected
   ok("empty client log -> 400", (await post("/api/client-log", { message: "   " })).status === 400);
   // Multi-payment refund preserves lifetime support donation

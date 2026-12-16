@@ -7,7 +7,7 @@
 // Binding D1 (имя DB): база lingo-brain-db
 // Настройка одним кликом: открой https://<твой-воркер>.workers.dev/setup?key=<SETUP_KEY>
 
-const WORKER_VERSION = "v9.2";
+const WORKER_VERSION = "v9.3";
 const APP_URL = "https://lingo-brain-app.lingobrain.workers.dev/";
 const APP_URL_FALLBACK = "https://aratacoder.github.io/lingo-app/";
 const BOT_USERNAME = "LingoBrainBOT";
