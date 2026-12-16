@@ -246,10 +246,17 @@
     el.classList.add("fr-" + (frameId || "default"));
   }
   function applyCosmetics() {
-    var eq = equippedCos();
+    var eq = equippedCos(), ico = window.lbIcon || function () { return ""; };
     var av = $("avatar"), un = $("uname");
-    if (av) {
-      setFrameClass(av, eq.frame);
+    var userBox = document.querySelector("#scr_home .user");
+    if (av) setFrameClass(av, eq.frame);
+    if (userBox) {
+      userBox.style.cursor = "pointer";
+      userBox.setAttribute("role", "button");
+      userBox.tabIndex = 0;
+      userBox.setAttribute("aria-label", "Профиль, достижения и стиль");
+      userBox.onclick = function () { hap("light"); window.show("ach"); };
+    } else if (av) {
       av.style.cursor = "pointer";
       av.onclick = function () { hap("light"); window.show("ach"); };
     }
@@ -257,26 +264,26 @@
       var oldSt = un.querySelector(".fstar"); if (oldSt) oldSt.remove();
       var pill = $("uTitlePill");
       if (!pill) {
-        pill = document.createElement("div");
+        pill = document.createElement("span");
         pill.id = "uTitlePill";
-        pill.onclick = function () { hap("light"); window.show("ach"); };
         un.parentNode.appendChild(pill);
       }
       pill.className = "utitle" + (eq.titleObj && eq.titleObj.vip ? " vip" : "");
-      pill.textContent = eq.title + " ›";
+      pill.innerHTML = "<span>" + esc(eq.title.replace(/^[^\s]+\s+/, "")) + "</span>" + ico("chevron");
     }
     renderProfileAchLink();
     renderSupportBox();
   }
 
-  // ---------- Экран «🏅 Достижения и стиль» (scr_ach) ----------
+  // ---------- Экран «Достижения и стиль» (scr_ach) ----------
   function ensureAchScreen() {
     var s = $("scr_ach"); if (s) return s;
+    var ico = window.lbIcon || function () { return ""; };
     s = document.createElement("section");
     s.id = "scr_ach";
     s.className = "screen";
     s.innerHTML =
-      '<div class="header"><button type="button" class="iconbtn" onclick="show(\'profile\')" aria-label="Назад">←</button><h1>🏅 Достижения и стиль</h1></div>' +
+      '<div class="header"><button type="button" class="iconbtn" onclick="show(\'profile\')" aria-label="Назад">' + ico("back") + '</button><h1>Достижения и стиль</h1></div>' +
       '<div id="achBody"></div>';
     var sh = $("sheet");
     if (sh && sh.parentNode) sh.parentNode.insertBefore(s, sh);
@@ -287,81 +294,83 @@
   function renderProfileAchLink() {
     var prof = $("scr_profile"); if (!prof) return;
     ensureAchScreen();
+    var ico = window.lbIcon || function () { return ""; };
+    var navGroup = $("profNavGroup") || prof;
     var btn = $("lbAchBtn");
     if (!btn) {
       btn = document.createElement("button");
       btn.type = "button";
       btn.id = "lbAchBtn";
-      btn.className = "pcard glass v5lnk";
-      btn.innerHTML = '<span class="e">🏅</span><span class="x">Достижения и стиль<small id="lbAchSub"></small></span><span class="go">›</span>';
+      btn.className = "v5lnk";
+      btn.innerHTML = '<span class="e">' + ico("trophy") + '</span><span class="x">Достижения и стиль<small id="lbAchSub"></small></span><span class="go">' + ico("chevron") + "</span>";
       btn.onclick = function () { hap("light"); window.show("ach"); };
-      var wordsBtn = $("v5pWords") || prof.querySelector(".v5lnk");
-      var tiles = prof.querySelector(".tiles");
-      if (wordsBtn && wordsBtn.parentNode === prof) prof.insertBefore(btn, wordsBtn);
-      else if (tiles && tiles.nextSibling) prof.insertBefore(btn, tiles.nextSibling);
-      else prof.appendChild(btn);
+      navGroup.insertBefore(btn, navGroup.firstChild);
     }
     var ac = achCount(), eq = equippedCos(), sub = $("lbAchSub");
-    if (sub) sub.textContent = "Открыто " + ac.done + " из " + ac.total + " · " + eq.frameObj.icon + " " + eq.frameObj.name + " · " + eq.title;
+    if (sub) sub.textContent = "Открыто " + ac.done + " из " + ac.total + " · " + eq.frameObj.name;
   }
 
   function renderAchScreen() {
     ensureAchScreen();
     var body = $("achBody"); if (!body) return;
+    var ico = window.lbIcon || function () { return ""; };
     var st = rawStats(), eq = equippedCos(), ac = achCount(), S = window.S || {};
     var lvl = Math.floor((S.xp || 0) / 200) + 1;
     var name = (me && me.first_name) || window.nm || "Игрок";
-    var ch = Array.from(String(name).trim())[0] || "🙂";
+    var ch = Array.from(String(name).trim())[0] || "A";
     var avaSrc = me ? ((me.photo_url) || (base() + "/ava/" + me.id + ".jpg")) : "";
 
     var h =
-      '<div class="pcard glass ach-hero">' +
+      '<div class="panel ach-hero">' +
         '<div class="ach-av fr-' + esc(eq.frame) + '">' + esc(ch.toUpperCase()) +
-          (avaSrc ? '<img alt="" src="' + esc(avaSrc) + '" onerror="this.remove()">' : '') +
-        '</div>' +
+          (avaSrc ? '<img alt="" src="' + esc(avaSrc) + '" onerror="this.remove()">' : "") +
+        "</div>" +
         '<div class="ach-info">' +
-          '<h3>' + esc(name) + '</h3>' +
-          '<div class="utitle' + (eq.titleObj && eq.titleObj.vip ? " vip" : "") + '" style="cursor:default;margin-top:4px">' + esc(eq.title) + '</div>' +
-          '<p>Уровень ' + lvl + ' · ⚡ ' + (S.xp || 0) + ' XP · Рамка: ' + esc(eq.frameObj.name) + '</p>' +
-        '</div>' +
-        '<button type="button" class="lbsup-preview" onclick="lbCard()">🖼 Карточка</button>' +
-      '</div>';
+          "<h3>" + esc(name) + "</h3>" +
+          '<p>Уровень ' + lvl + " · " + (S.xp || 0) + " XP · " + esc(eq.frameObj.name) + "</p>" +
+        "</div>" +
+        '<button type="button" class="lbsup-preview" onclick="lbCard()">' + ico("image") + "<span>Карточка</span></button>" +
+      "</div>";
 
-    h += '<div class="ach-sec"><b>🖼 Рамка аватара</b><span>Видна в шапке, карточке и у друзей</span></div><div class="ach-frames">';
+    h += '<div class="ach-sec"><b>Рамка аватара</b><span>Видна в шапке и у друзей</span></div><div class="ach-frames">';
     FRAMES.forEach(function (f) {
       var ok = f.check(st), on = eq.frame === f.id;
+      var icMap = { default: "spark", fire: "flame", emerald: "book", neon: "bolt", gold: "crown" };
       h += '<button type="button" class="ach-fr' + (on ? " on" : "") + (ok ? "" : " lk") + '" data-fr="' + f.id + '">' +
-        '<div class="ach-fr-ring fr-' + f.id + '">' + f.icon + '</div>' +
-        '<strong>' + esc(f.name) + (on ? " ✓" : (ok ? "" : " 🔒")) + '</strong>' +
-        '<small>' + esc(f.desc) + '</small>' +
-      '</button>';
+        '<div class="ach-fr-ring fr-' + f.id + '">' + ico(icMap[f.id] || "spark") + "</div>" +
+        '<strong class="ach-fr-nm"><span>' + esc(f.name) + "</span>" + (on ? ico("check", "ic-xs") : (ok ? "" : ico("lock", "ic-xs"))) + "</strong>" +
+        "<small>" + esc(f.desc) + "</small>" +
+      "</button>";
     });
-    h += '</div>';
+    h += "</div>";
 
-    h += '<div class="ach-sec"><b>🏷 Титул игрока</b><span>Под твоим именем и в рейтинге</span></div><div class="ach-titles">';
+    h += '<div class="ach-sec"><b>Титул игрока</b><span>Под именем и в рейтинге</span></div><div class="ach-titles">';
     TITLES.forEach(function (t) {
       var ok = t.check(st), on = eq.titleId === t.id;
+      var cleanLbl = t.label.replace(/^[^\s]+\s+/, "");
       h += '<button type="button" class="ach-tl' + (on ? " on" : "") + (ok ? "" : " lk") + '" data-tl="' + t.id + '">' +
-        esc(t.label) + (on ? " ✓" : (ok ? "" : " 🔒")) +
-      '</button>';
+        "<span>" + esc(cleanLbl) + "</span>" + (on ? ico("check", "ic-xs") : (ok ? "" : ico("lock", "ic-xs"))) +
+      "</button>";
     });
-    h += '</div>';
+    h += "</div>";
 
-    h += '<div class="ach-sec"><b>🏅 Достижения</b><span>Открыто ' + ac.done + ' из ' + ac.total + '</span></div><div class="ach-list">';
+    h += '<div class="ach-sec"><b>Достижения</b><span>Открыто ' + ac.done + " из " + ac.total + '</span></div><div class="ach-list panel">';
     ACHS.forEach(function (a) {
       var cur = Math.min(a.max, Math.max(0, a.val(st))), done = cur >= a.max, pct = Math.round((cur / a.max) * 100);
       h += '<div class="ach-item' + (done ? " done" : "") + '">' +
-        '<div class="ach-ic">' + a.icon + '</div>' +
+        '<div class="ach-ic">' + (done ? ico("check") : ico("trophy")) + "</div>" +
         '<div class="ach-bd">' +
-          '<div class="ach-top"><strong>' + esc(a.title) + '</strong><span>' + (done ? "✅ Открыто" : (cur + " / " + a.max)) + '</span></div>' +
-          '<p>' + esc(a.desc) + '</p>' +
-          (a.reward ? '<span class="ach-rw">🎁 ' + esc(a.reward) + '</span>' : '') +
+          '<div class="ach-top"><strong>' + esc(a.title) + "</strong><span>" + (done ? "Открыто" : (cur + " / " + a.max)) + "</span></div>" +
+          "<p>" + esc(a.desc) + "</p>" +
+          (a.reward ? '<span class="ach-rw">' + esc(a.reward) + "</span>" : "") +
           '<div class="ach-bar"><i style="width:' + pct + '%"></i></div>' +
-        '</div>' +
-      '</div>';
+        "</div>" +
+      "</div>";
     });
-    h += '</div>';
+    h += "</div>";
     body.innerHTML = h;
+    var activeFr = body.querySelector(".ach-fr.on");
+    if (activeFr && activeFr.scrollIntoView) { try { activeFr.scrollIntoView({ inline: "center", block: "nearest" }); } catch (e) {} }
 
     Array.prototype.forEach.call(body.querySelectorAll(".ach-fr"), function (b) {
       b.onclick = function () {
@@ -369,13 +378,13 @@
         if (!f) return;
         if (!f.check(st)) {
           hap("light");
-          if (f.vip) note("👑 Золотая VIP-рамка открывается за поддержку проекта (или нажми «Тест косметики» во вкладке Прогресс)");
-          else note("🔒 Чтобы открыть рамку «" + f.name + "»: " + f.desc);
+          if (f.vip) note("Золотая VIP-рамка открывается за поддержку проекта (или через тест косметики в Прогрессе)");
+          else note("Чтобы открыть рамку «" + f.name + "»: " + f.desc);
           return;
         }
         COS.frame = f.id; saveCos(); hap("medium");
-        applyCosmetics(); renderAchScreen(); sync( true );
-        note("🖼 Выбрана рамка: " + f.name);
+        applyCosmetics(); renderAchScreen(); sync(true);
+        note("Выбрана рамка: " + f.name);
       };
     });
     Array.prototype.forEach.call(body.querySelectorAll(".ach-tl"), function (b) {
@@ -384,13 +393,13 @@
         if (!t) return;
         if (!t.check(st)) {
           hap("light");
-          if (t.vip) note("⭐ Титул «Меценат» открывается за поддержку проекта (или через «Тест косметики» в Прогрессе)");
-          else note("🔒 Чтобы открыть титул «" + t.label + "»: " + t.desc);
+          if (t.vip) note("Титул «Меценат» открывается за поддержку проекта (или через тест косметики в Прогрессе)");
+          else note("Чтобы открыть титул «" + t.label + "»: " + t.desc);
           return;
         }
         COS.title = t.id; saveCos(); hap("medium");
         applyCosmetics(); renderAchScreen(); sync(true);
-        note("🏷 Выбран титул: " + t.label);
+        note("Выбран титул: " + t.label);
       };
     });
   }
@@ -422,24 +431,26 @@
 
   function render() {
     var box = $("frList"); if (!box) return;
-    if (!tg) { box.innerHTML = '<div class="frempty glass">👥 Рейтинг друзей работает внутри Telegram.<br>Открой приложение через @' + BOT + '</div>'; return; }
+    if (!tg) { box.innerHTML = '<div class="frempty panel">Рейтинг друзей работает внутри Telegram.<br>Открой приложение через @' + BOT + "</div>"; return; }
     var list = (FR && FR.list ? FR.list : []).slice();
-    if (!list.length) { box.innerHTML = FR_ERR ? '<div class="frempty glass" role="status"><b>Рейтинг не загрузился</b><br>' + (FR_EC === "auth" ? "Telegram не подтвердил вход. Закрой приложение и открой заново через @" + BOT + "." : "Проверь интернет и попробуй ещё раз.") + '<br><button type="button" class="frretry" onclick="lbFrRetry()">Повторить</button><small class="frec">код: ' + esc(FR_EC) + '</small></div>' : '<div class="frempty glass" role="status"><span class="frspin" aria-hidden="true"></span>Загружаю рейтинг…</div>'; if (!FR_ERR && !BUSY) sync(true); return; }
+    if (!list.length) { box.innerHTML = FR_ERR ? '<div class="frempty panel" role="status"><b>Рейтинг не загрузился</b><br>' + (FR_ERR && FR_EC === "auth" ? "Telegram не подтвердил вход. Закрой приложение и открой заново через @" + BOT + "." : "Проверь интернет и попробуй ещё раз.") + '<br><button type="button" class="frretry" onclick="lbFrRetry()">Повторить</button><small class="frec">код: ' + esc(FR_EC) + "</small></div>" : '<div class="frempty panel" role="status"><span class="frspin" aria-hidden="true"></span>Загружаю рейтинг…</div>'; if (!FR_ERR && !BUSY) sync(true); return; }
     var key = MODE === "week" ? "week" : "xp";
     list.sort(function (a, b) { return (b[key] - a[key]) || (b.xp - a.xp); });
-    var medals = ["🥇", "🥈", "🥉"], pal = ["#F7A046", "#9D7CD8", "#10B981", "#7AA2F7", "#F7768E", "#E0AF68"];
-    var h = "";
+    var pal = ["#F59E3F", "#8E90F5", "#12B886", "#60A5FA", "#F26D85", "#F4C44E"];
+    var h = '<div class="fr-board panel">';
     list.forEach(function (p, i) {
       var nm = p.me ? "Ты" : (p.name || "Игрок"), letter = String(p.name || "?").charAt(0).toUpperCase();
       var isPlus = !!(p.plus || (p.me && LB.isPremium()));
-      var frId = friendFrame(p), tlTxt = friendTitle(p);
-      var tlBadge = tlTxt ? '<span class="ftitle' + (isPlus || tlTxt.indexOf("Меценат") >= 0 ? " vip" : "") + '">' + esc(tlTxt) + '</span>' : "";
-      h += '<div class="frow glass' + (p.me ? " me" : "") + (isPlus ? " plus" : "") + '"><div class="frk">' + (i < 3 && p[key] > 0 ? medals[i] : (i + 1)) + '</div>' +
+      var frId = friendFrame(p), tlTxt = friendTitle(p).replace(/^[^\s]+\s+/, "");
+      var tlBadge = tlTxt ? '<span class="ftitle' + (isPlus || tlTxt.indexOf("Меценат") >= 0 ? " vip" : "") + '">' + esc(tlTxt) + "</span>" : "";
+      var rkCls = (i < 3 && p[key] > 0) ? (" r" + (i + 1)) : "";
+      h += '<div class="frow' + (p.me ? " me" : "") + (isPlus ? " plus" : "") + '"><div class="frk' + rkCls + '">' + (i + 1) + "</div>" +
         '<div class="fav fr-' + esc(frId) + '" style="background:' + pal[Math.abs(p.id) % pal.length] + '">' + esc(letter) + '<img alt="" src="' + esc(avaUrl(p)) + '" onerror="this.remove()"></div>' +
-        '<div class="fnm"><b>' + esc(nm) + tlBadge + '</b><span>🔥 ' + (p.streak || 0) + ' · 🎓 ' + (p.learned || 0) + ' слов · LVL ' + (Math.floor((p.xp || 0) / 200) + 1) + '</span></div>' +
-        '<div class="fxp">' + (p[key] || 0) + '<span>' + (MODE === "week" ? "XP за неделю" : "XP всего") + '</span></div></div>';
+        '<div class="fnm"><b>' + esc(nm) + tlBadge + "</b><span>" + (p.streak || 0) + " дн. · " + (p.learned || 0) + " слов · LVL " + (Math.floor((p.xp || 0) / 200) + 1) + "</span></div>" +
+        '<div class="fxp">' + (p[key] || 0) + "<span>" + (MODE === "week" ? "XP / нед" : "XP всего") + "</span></div></div>";
     });
-    if (list.length === 1) h += '<div class="frempty">Пока тут только ты 🙂<br>Пригласи друга — соревноваться вдвоём веселее.</div>';
+    h += "</div>";
+    if (list.length === 1) h += '<div class="frempty">Пока тут только ты. Пригласи друга — соревноваться вдвоём веселее.</div>';
     box.innerHTML = h;
   }
   window.lbFriendsMode = function (m) {
@@ -469,32 +480,35 @@
     var prof = $("scr_profile"); if (!prof || $("lbSupBox")) return;
     var box = document.createElement("div");
     box.id = "lbSupBox";
-    box.className = "pcard glass lbsup";
-    prof.appendChild(box);
+    box.className = "panel lbsup";
+    var noteEl = prof.querySelector(".prof-note");
+    if (noteEl) prof.insertBefore(box, noteEl);
+    else prof.appendChild(box);
   }
   function renderSupportBox() {
     buildSupportBox();
     var box = $("lbSupBox"); if (!box) return;
+    var ico = window.lbIcon || function () { return ""; };
     var pr = LB.premium(), active = pr.active;
     box.classList.toggle("on", active);
     if (active) {
       box.innerHTML =
-        '<div class="lbsup-h"><span class="lbsup-e">👑</span><div><span class="lbsup-t">' + (pr.demo ? "Тест-режим косметики активен 🎁" : "Спасибо за поддержку Lingo Brain!") + '</span>' +
-        '<p>Все 80 тем бесплатны для всех — в том числе благодаря тебе 💛 VIP-рамка, титул «Меценат» и 4 стиля карточки открыты.</p></div></div>' +
-        '<div class="lbsup-act"><span>✅ VIP-косметика доступна</span>' +
-        '<div style="display:flex;gap:6px"><button type="button" class="lbsup-preview" onclick="show(\'ach\')">🏅 Стиль</button>' +
-        '<button type="button" class="lbsup-preview" onclick="lbCard()">🖼 Карточка</button>' +
-        (pr.demo ? '<button type="button" class="lbsup-preview" onclick="lbToggleDemo()">Выкл тест</button>' : '') + '</div></div>';
+        '<div class="lbsup-h"><span class="lbsup-e">' + ico("crown") + '</span><div><span class="lbsup-t">' + (pr.demo ? "Тест-режим косметики активен" : "Спасибо за поддержку Lingo Brain!") + "</span>" +
+        "<p>Все 80 тем бесплатны для всех. VIP-рамка, титул «Меценат» и 4 стиля карточки открыты.</p></div></div>" +
+        '<div class="lbsup-act"><span>VIP-косметика активна</span>' +
+        '<div class="lbsup-btns"><button type="button" class="lbsup-preview" onclick="show(\'ach\')">Стиль</button>' +
+        '<button type="button" class="lbsup-preview" onclick="lbCard()">Карточка</button>' +
+        (pr.demo ? '<button type="button" class="lbsup-preview" onclick="lbToggleDemo()">Выкл тест</button>' : "") + "</div></div>";
     } else {
       box.innerHTML =
-        '<div class="lbsup-h"><span class="lbsup-e">💛</span><div><span class="lbsup-t">Поддержать Lingo Brain</span>' +
-        '<p>Все 80 тем всегда 100% бесплатны. Разовый донат открывает Золотую VIP-рамку, титул «⭐ Меценат» и все стили карточки навсегда:</p></div></div>' +
+        '<div class="lbsup-h"><span class="lbsup-e">' + ico("crown") + '</span><div><span class="lbsup-t">Поддержать проект</span>' +
+        "<p>Все 80 тем всегда бесплатны. Разовая поддержка звёздами открывает золотую рамку, титул «Меценат» и все стили карточки навсегда.</p></div></div>" +
         '<div class="lbsup-tiers">' +
-          '<button type="button" class="lbsup-tier" data-tier="50"><strong>☕ 50 ⭐</strong><small>Спасибо</small></button>' +
-          '<button type="button" class="lbsup-tier hit" id="lbSupBtn" data-tier="150"><strong>💎 150 ⭐</strong><small>Хит выбора</small></button>' +
-          '<button type="button" class="lbsup-tier" data-tier="500"><strong>🚀 500 ⭐</strong><small>Меценат</small></button>' +
-        '</div>' +
-        '<button type="button" class="lbsup-preview" style="width:100%" onclick="lbToggleDemo()">🎁 Примерить VIP-косметику бесплатно (тест)</button>';
+          '<button type="button" class="lbsup-tier" data-tier="50"><strong>50 ★</strong><small>Спасибо</small></button>' +
+          '<button type="button" class="lbsup-tier hit" id="lbSupBtn" data-tier="150"><strong>150 ★</strong><small>Популярный</small></button>' +
+          '<button type="button" class="lbsup-tier" data-tier="500"><strong>500 ★</strong><small>Меценат</small></button>' +
+        "</div>" +
+        '<button type="button" class="lbsup-demo" onclick="lbToggleDemo()">Примерить VIP-косметику бесплатно</button>';
       Array.prototype.forEach.call(box.querySelectorAll(".lbsup-tier"), function (b) {
         b.onclick = function () { hap("light"); LB.buyPremium(Number(b.getAttribute("data-tier")) || 150); };
       });
@@ -519,10 +533,10 @@
 
   // ---------- Карточка игрока (Canvas) + кастомные темы ----------
   var CARD_THEMES = {
-    classic: { id: "classic", label: "🌙 Классика", free: true,  bg0: "#1A1B26", bg1: "#12131C", card: "rgba(36,40,59,0.75)", badge: "" },
-    gold:    { id: "gold",    label: "⭐ Золото",   free: false, bg0: "#241C14", bg1: "#121018", card: "rgba(44,35,26,0.80)", c1: "#FFD166", c2: "#F7A046", badge: "👑 VIP SUPPORTER" },
-    aurora:  { id: "aurora",  label: "🌌 Аврора",   free: false, bg0: "#112233", bg1: "#0E1324", card: "rgba(22,38,58,0.78)", c1: "#2DD4BF", c2: "#A78BFA", badge: "✨ AURORA" },
-    cyber:   { id: "cyber",   label: "⚡ Неон",     free: false, bg0: "#1F1135", bg1: "#110B22", card: "rgba(38,20,66,0.78)", c1: "#F472B6", c2: "#38BDF8", badge: "⚡ CYBER" }
+    classic: { id: "classic", label: "Классика", free: true,  bg0: "#14161F", bg1: "#0E0F14", card: "rgba(24,27,38,0.86)", badge: "" },
+    gold:    { id: "gold",    label: "Золото",   free: false, bg0: "#241C14", bg1: "#121018", card: "rgba(44,35,26,0.82)", c1: "#FFD166", c2: "#F59E3F", badge: "VIP SUPPORTER" },
+    aurora:  { id: "aurora",  label: "Аврора",   free: false, bg0: "#112233", bg1: "#0E1324", card: "rgba(22,38,58,0.80)", c1: "#2DD4BF", c2: "#A78BFA", badge: "AURORA" },
+    cyber:   { id: "cyber",   label: "Неон",     free: false, bg0: "#1F1135", bg1: "#110B22", card: "rgba(38,20,66,0.80)", c1: "#F472B6", c2: "#38BDF8", badge: "CYBER" }
   };
   function rr(c, x, y, w, h, r) { c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r); c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath(); }
   function fit(c, text, max, size, weight) { var s = size; do { c.font = weight + " " + s + "px " + FONT; s -= 2; } while (c.measureText(text).width > max && s > 18); return s + 2; }
@@ -604,11 +618,12 @@
   var CARD = null, CARD_URL = null;
   function renderThemeBar() {
     var bar = $("cardThemes"); if (!bar) return;
+    var ico = window.lbIcon || function () { return ""; };
     var cur = LB.isPremium() ? (COS.theme || "gold") : "classic";
     var h = "";
     Object.keys(CARD_THEMES).forEach(function (k) {
       var t = CARD_THEMES[k], locked = !t.free && !LB.isPremium();
-      h += '<button type="button" class="cthm' + (cur === k ? " on" : "") + (locked ? " lk" : "") + '" data-th="' + k + '">' + t.label + (locked ? " 🔒" : "") + '</button>';
+      h += '<button type="button" class="cthm' + (cur === k ? " on" : "") + (locked ? " lk" : "") + '" data-th="' + k + '"><span>' + t.label + "</span>" + (locked ? ico("lock", "ic-xs") : "") + "</button>";
     });
     bar.innerHTML = h;
     Array.prototype.forEach.call(bar.querySelectorAll("button"), function (b) {
@@ -630,16 +645,17 @@
   }
   function ov() {
     var o = $("cardOv"); if (o) return o;
+    var ico = window.lbIcon || function () { return ""; };
     o = document.createElement("div"); o.id = "cardOv";
     o.innerHTML =
       '<img id="cardImg" alt="Карточка игрока">' +
       '<div class="cthemes" id="cardThemes" role="group" aria-label="Стиль карточки"></div>' +
       '<div class="cacts">' +
-        '<button type="button" class="btn ok full" id="cardSend">📨 Прислать в чат Telegram</button>' +
-        '<button type="button" class="btn" id="cardStory">📲 В сторис</button>' +
-        '<button type="button" class="btn ghost" id="cardSave">💾 Скачать</button>' +
-        '<button type="button" class="btn ghost full" id="cardClose">Закрыть</button>' +
-      '</div>';
+        '<button type="button" class="btn full" id="cardSend">' + ico("share") + '<span>Прислать в чат Telegram</span></button>' +
+        '<button type="button" class="btn ghost" id="cardStory">В сторис</button>' +
+        '<button type="button" class="btn ghost" id="cardSave">Скачать</button>' +
+        '<button type="button" class="btn subtle full" id="cardClose">Закрыть</button>' +
+      "</div>";
     document.body.appendChild(o);
     o.addEventListener("click", function (e) { if (e.target === o) o.classList.remove("on"); });
     $("cardClose").onclick = function () { o.classList.remove("on"); };

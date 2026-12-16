@@ -408,14 +408,15 @@
         items.push({ v: v, c: cd });
       }
       if (!items.length) return;
-      var g = E("div", "wgrp glass");
+      var ico = window.lbIcon || function () { return ""; };
+      var g = E("div", "wgrp panel");
       g.appendChild(E("div", "wgh", esc((tp.emoji || "") + " " + (tp.title || tid)) + " <span>" + (tp.track === "es" ? "испанский" : "английский") + "</span>"));
       items.sort(function (x, y) { return y.v - x.v; }).forEach(function (it) {
         var en = wEntry(it.c), done = it.v >= WMAX, row = E("div", "wrow" + (done ? " done" : ""));
         var dotsHtml = ""; for (var d = 0; d < WMAX; d++) dotsHtml += '<i class="' + (d < it.v ? "on" : "") + '"></i>';
-        row.innerHTML = '<div class="wtx"><b>' + esc(en.t) + "</b><small>" + esc(en.r) + '</small></div><div class="wdots">' + (done ? "🎓" : dotsHtml) + "</div>";
+        row.innerHTML = '<div class="wtx"><b>' + esc(en.t) + "</b><small>" + esc(en.r) + '</small></div><div class="wdots">' + (done ? '<span class="wdone-ic">' + ico("check") + "</span>" : dotsHtml) + "</div>";
         if (en.t && !hasCyr(en.t)) {
-          var sb = E("button", "v3sb sayb", "🔊"), lang = DEF_LANG[tp.track];
+          var sb = E("button", "v3sb sayb", ico("volume")), lang = DEF_LANG[tp.track];
           sb.type = "button"; sb.setAttribute("aria-label", "Озвучить");
           sb.onclick = function () { haptic("light"); say(en.t, lang, 0.9); };
           row.appendChild(sb);
@@ -424,15 +425,15 @@
       });
       box.appendChild(g);
     });
-    if (!shown) box.appendChild(E("div", "wempty glass", WF === "learned" ? "Пока пусто. Ответь верно 5 раз на слово — и оно переедет сюда 🎓" : "Пройди любой раунд — слова из него появятся здесь 📚"));
+    if (!shown) box.appendChild(E("div", "wempty panel", WF === "learned" ? "Пока пусто. Ответь верно 5 раз на слово — и оно переедет сюда." : "Пройди любой раунд — слова из него появятся здесь."));
     renderVoiceBox();
   };
   var SAMPLE = { es: "Hola, ¿qué tal? Me alegro mucho de verte.", en: "Hi! Nice to meet you. How's your day going?" };
   function renderVoiceBox() {
     var vb = document.getElementById("voiceBox"); if (!vb) return;
-    var r0 = VS.rate || 1;
+    var r0 = VS.rate || 1, ico = window.lbIcon || function () { return ""; };
     var activeLang = (window.lbLang && window.lbLang()) || V.track || "es";
-    vb.innerHTML = '<div class="vrow" style="margin:0"><span>🐢 Темп речи</span><div class="vrate">' +
+    vb.innerHTML = '<div class="vrow"><span class="vrow-lbl">' + ico("slow") + '<span>Темп речи</span></span><div class="vrate">' +
       [[0.8, "медленно"], [1, "норм"], [1.15, "быстро"]].map(function (x) {
         return '<button type="button" data-vr="' + x[0] + '" class="' + (Math.abs(r0 - x[0]) < 0.01 ? "on" : "") + '">' + x[1] + "</button>";
       }).join("") + "</div></div>";
@@ -453,34 +454,35 @@
     var tg = window.Telegram && Telegram.WebApp;
     try { if (tg && tg.initData && tg.openTelegramLink) { tg.openTelegramLink(url); return; } } catch (e) {}
     try { if (navigator.share) { navigator.share({ text: text, url: app }).catch(function () {}); return; } } catch (e) {}
-    try { if (navigator.clipboard) navigator.clipboard.writeText(text + " " + app); toast("📋 Текст скопирован"); } catch (e) {}
+    try { if (navigator.clipboard) navigator.clipboard.writeText(text + " " + app); toast("Текст скопирован"); } catch (e) {}
     try { window.open(url, "_blank"); } catch (e) {}
   }
   window.shareResult = function () { LB.run("share", shareDefault); };
 
   window.__v3.say = say; window.__v3.wordMark = wordMark; window.__v3.wCounts = wCounts; window.__v3.WD = function () { return WD; }; window.__v3.wMerge = wMerge; window.__v3.startRun = startRun; window.__v3.aKey = aKey; window.__v3.audioFor = audioFor; window.__v3.audioInfo = function () { return { count: AUD_N }; }; window.__v3.setNeural = function (on) { VS.neural = !!on; vsSave(); }; loadAudioMap(); window.__v3.wEntry = wEntry; window.__v3.voicesFor = voicesFor; window.__v3.pickVoice = pickVoice; window.__v3.VS = function () { return VS; };
 
-  // ---------- Разметка экранов v3+ ----------
+  // ---------- Разметка экранов v8.0 ----------
+  var ICO = window.lbIcon || function () { return ""; };
   function section(id, html) { var s = E("section", "screen", html); s.id = "scr_" + id; $("sheet").parentNode.insertBefore(s, $("sheet")); return s; }
-  section("catalog", '<div class="header"><button type="button" class="iconbtn" onclick="show(\'home\')" aria-label="Назад">←</button><h1>📚 Все темы</h1></div><div class="v3seg"><button type="button" data-t="es">🇪🇸 Испанский</button><button type="button" data-t="en">🇬🇧 Английский</button></div><div class="v3flt" id="v3flt"><button type="button" data-f="all" class="on">Все</button><button type="button" data-f="open">Доступные</button><button type="button" data-f="done">Пройдены</button></div><div id="v3cat"></div>');
-  section("topic", '<div class="header"><button type="button" class="iconbtn" onclick="show(\'catalog\')" aria-label="Назад">←</button><h1 id="v3tTitle"></h1></div><div id="v3topic"></div>');
-  section("cheat", '<div class="header"><button type="button" class="iconbtn" id="v3cBack" aria-label="Назад">←</button><h1>⚡ Шпаргалка · 30 сек</h1></div><div class="v3bar"><i id="v3cBar"></i></div><div id="v3cheat"></div>');
-  section("play", '<div class="qtop"><button type="button" class="iconbtn" onclick="goBack()" aria-label="Закрыть" style="font-size:24px">×</button><div class="dots center big" id="v3dots"></div><div class="v3timer" id="v3timer">⚡</div></div><div id="v3body"></div>');
-  section("scen", '<div class="qtop"><button type="button" class="iconbtn" onclick="goBack()" aria-label="Закрыть" style="font-size:24px">×</button><div class="v3stitle" id="v3sTitle"></div><div class="v3timer" id="v3sPts">0</div></div><div class="v3chat" id="v3chat"></div><div id="v3choices"></div>');
-  var modal = E("div", "v3modal", '<div class="v3box glass" id="v3box" role="dialog" aria-modal="true"></div>'); modal.id = "v3modal"; document.body.appendChild(modal);
+  section("catalog", '<div class="header"><button type="button" class="iconbtn" onclick="show(\'home\')" aria-label="Назад">' + ICO("back") + '</button><h1>Все темы</h1></div><div class="v3seg"><button type="button" data-t="es">🇪🇸 Испанский</button><button type="button" data-t="en">🇬🇧 Английский</button></div><div class="v3flt" id="v3flt"><button type="button" data-f="all" class="on">Все</button><button type="button" data-f="open">Доступные</button><button type="button" data-f="done">Пройдены</button></div><div id="v3cat"></div>');
+  section("topic", '<div class="header"><button type="button" class="iconbtn" onclick="show(\'catalog\')" aria-label="Назад">' + ICO("back") + '</button><h1 id="v3tTitle"></h1></div><div id="v3topic"></div>');
+  section("cheat", '<div class="header"><button type="button" class="iconbtn" id="v3cBack" aria-label="Назад">' + ICO("back") + '</button><h1>Шпаргалка · 30 сек</h1></div><div class="v3bar"><i id="v3cBar"></i></div><div id="v3cheat"></div>');
+  section("play", '<div class="qtop"><button type="button" class="iconbtn" onclick="goBack()" aria-label="Закрыть">' + ICO("close") + '</button><div class="dots center big" id="v3dots"></div><div class="v3timer" id="v3timer">' + ICO("bolt") + '</div></div><div id="v3body"></div>');
+  section("scen", '<div class="qtop"><button type="button" class="iconbtn" onclick="goBack()" aria-label="Закрыть">' + ICO("close") + '</button><div class="v3stitle" id="v3sTitle"></div><div class="v3timer" id="v3sPts">0</div></div><div class="v3chat" id="v3chat"></div><div id="v3choices"></div>');
+  var modal = E("div", "v3modal", '<div class="v3box" id="v3box" role="dialog" aria-modal="true"></div>'); modal.id = "v3modal"; document.body.appendChild(modal);
   modal.addEventListener("click", function (e) { if (e.target === modal) modal.classList.remove("show"); });
 
   var quick = document.querySelector(".quick");
-  var row = E("div", "v3row", '<button type="button" class="v3b low" id="v3low"><span class="e">🪫</span>Нет сил<small>45 сек</small></button><button type="button" class="v3b sur" id="v3sur"><span class="e">🎁</span>Сюрприз<small>+5 XP</small></button><button type="button" class="v3b cat" id="v3catBtn"><span class="e">📚</span>Все темы<small id="v3catN">80</small></button>');
+  var row = E("div", "v3row", '<button type="button" class="v3b low" id="v3low">Нет сил<small>45 сек</small></button><button type="button" class="v3b sur" id="v3sur">Сюрприз<small>+5 XP</small></button><button type="button" class="v3b cat" id="v3catBtn">Все темы<small id="v3catN">80</small></button>');
   quick.parentNode.insertBefore(row, quick.nextSibling);
   var chips = document.querySelector("#scr_home .chips");
-  var fz = E("div", "chip glass", '🧊 <span id="v3fzN">0</span>'); fz.onclick = function () { show("profile"); }; chips.insertBefore(fz, chips.firstChild);
+  var fz = E("div", "chip", '<span id="v3fzN">0</span>'); fz.onclick = function () { show("profile"); }; chips.insertBefore(fz, chips.firstChild);
   var nav = document.querySelector(".nav");
-  var nb = E("button", null, '<span class="i">📚</span>Темы'); nb.type = "button"; nb.setAttribute("data-go", "catalog"); nb.onclick = function () { show("catalog"); };
+  var nb = E("button", null, '<span class="i"></span><span>Темы</span>'); nb.type = "button"; nb.setAttribute("data-go", "catalog"); nb.onclick = function () { show("catalog"); };
   nav.insertBefore(nb, nav.lastElementChild);
-  var prof = $("scr_profile");
-  var fzCard = E("div", "pcard glass", '<div class="v3fz"><span class="e">🧊</span><div style="flex:1"><b>Заморозка серии: <span id="v3fzP">0</span>/2</b><p>День пропущен — заморозка сама спасёт серию. Без чувства вины.</p></div></div><button type="button" class="btn" id="v3fzBuy" style="margin-top:12px">Купить за 50 XP</button>');
-  prof.insertBefore(fzCard, prof.children[2] || null);
+  var setGroup = $("profSettingsGroup") || $("scr_profile");
+  var fzCard = E("div", "v5prof-item v3fz-row", '<div class="v3fz"><span class="e">' + ICO("snow") + '</span><div class="v3fz-txt"><b>Заморозка серии · <span id="v3fzP">0</span>/2</b><p>Автоматически спасает серию при пропуске дня</p></div><button type="button" class="v3fz-btn" id="v3fzBuy">50 XP</button></div>');
+  setGroup.appendChild(fzCard);
 
   $("v3low").onclick = function () { lowEnergy(); };
   $("v3sur").onclick = function () { surprise(); };
@@ -498,20 +500,21 @@
     var gap = daysBetween(S.lastDay, dayStr()), missed = gap - 1;
     if (missed < 1 || (S.freezes || 0) < missed) return;
     S.freezes -= missed; S.lastDay = yesterday(); save();
-    setTimeout(function () { toast((V.cfg && V.cfg.streakFreeze && V.cfg.streakFreeze.message) || "🧊 Серия заморожена"); }, 400);
+    setTimeout(function () { toast((V.cfg && V.cfg.streakFreeze && V.cfg.streakFreeze.message) || "Серия заморожена"); }, 400);
   }
   function buyFreeze() {
     var c = fzCost();
-    if ((S.freezes || 0) >= fzMax()) { toast("🧊 Уже максимум заморозок"); return; }
-    if (S.xp < c) { toast("Нужно ещё " + (c - S.xp) + " XP ⚡"); haptic("warning"); return; }
-    S.xp -= c; S.freezes = (S.freezes || 0) + 1; save(); haptic("success"); toast("🧊 Заморозка в запасе!"); renderFreeze();
+    if ((S.freezes || 0) >= fzMax()) { toast("Уже максимум заморозок"); return; }
+    if (S.xp < c) { toast("Нужно ещё " + (c - S.xp) + " XP"); haptic("warning"); return; }
+    S.xp -= c; S.freezes = (S.freezes || 0) + 1; save(); haptic("success"); toast("Заморозка добавлена в запас"); renderFreeze();
   }
   function renderFreeze() {
     var n = S.freezes || 0, c = fzCost();
     if ($("v3fzN")) $("v3fzN").textContent = n;
     $("v3fzP").textContent = n; $("v3fzP").parentNode.lastChild.textContent = "/" + fzMax();
-    var b = $("v3fzBuy"); b.textContent = n >= fzMax() ? "🧊 Запас полный" : "Купить за " + c + " XP";
-    b.style.opacity = (n >= fzMax() || S.xp < c) ? ".5" : "1";
+    var b = $("v3fzBuy");
+    b.textContent = n >= fzMax() ? "Полный" : "Купить · " + c + " XP";
+    b.disabled = (n >= fzMax() || S.xp < c);
   }
 
   // ---------- Хуки поверх базовых экранов ----------
@@ -543,17 +546,17 @@
     setTrack(V.track);
     var box = $("v3cat"); box.innerHTML = "";
     if (!V.cat) {
-      box.appendChild(E("div", "pcard glass v3center", V.failed ? '<p style="margin-bottom:12px">Не получилось загрузить темы 😕 Проверь интернет.</p><button type="button" class="btn" id="v3retry">🔄 Ещё раз</button>' : "<p>Загружаю темы… 🧠</p>"));
+      box.appendChild(E("div", "panel v3center", V.failed ? '<p style="margin-bottom:12px">Не получилось загрузить темы. Проверь интернет.</p><button type="button" class="btn" id="v3retry">Ещё раз</button>' : "<p>Загружаю темы…</p>"));
       if ($("v3retry")) $("v3retry").onclick = function () { V.failed = false; renderCatalog(); loadAll().then(function () { if (current === "catalog") renderCatalog(); }); };
       return;
     }
     var t = V.cat.tracks.filter(function (x) { return x.id === V.track; })[0];
-    if (V.offline) box.appendChild(E("div", "v3off", "📴 Нет интернета — показываю сохранённые темы. Прогресс сохраняется на телефоне."));
+    if (V.offline) box.appendChild(E("div", "v3off", ICO("wifiOff") + "<span>Нет интернета — показываю сохранённые темы. Прогресс сохраняется на телефоне.</span>"));
     var all = 0, rd = 0, passedAll = 0;
     t.blocks.forEach(function (b) { b.topics.forEach(function (tp) { all++; if (tp.status === "ready") rd++; if (isPassed(tp.id)) passedAll++; }); });
     var pct = Math.round((passedAll / Math.max(1, rd)) * 100);
-    box.appendChild(E("div", "v3csum glass",
-      '<div class="v3csum-t"><span>' + esc(t.subtitle) + '</span><b>' + passedAll + " / " + rd + '</b></div>' +
+    box.appendChild(E("div", "v3csum",
+      '<div class="v3csum-t"><span>' + esc(t.subtitle) + "</span><b>" + passedAll + " / " + rd + "</b></div>" +
       '<div class="v3csum-bar"><i style="width:' + pct + '%"></i></div>'
     ));
     var shownAny = 0;
@@ -571,36 +574,44 @@
         var cls = open ? (done ? "done" : "ready") : (has ? "locked" : "planned");
         if (open && V.fresh === tp.id) cls += " fresh";
         if (open && tp.id === nextId) cls += " next";
-        var st = open ? (done ? "✅" : "▶") : (has ? "🔒" : "🛠");
-        var r = E("div", "v3t glass " + cls, '<span class="em">' + tp.emoji + '</span><span class="tt">' + esc(tp.title) + (pv ? "<small>Откроется после «" + esc(pv.title) + "» от 60%</small>" : "") + (open && tp.id === nextId ? "<small>👉 Следующая по порядку</small>" : "") + '</span><span class="lv">' + esc(tp.level) + '</span><span class="st">' + st + "</span>");
-        r.onclick = function () { if (open) { haptic("medium"); V.fresh = null; openTopic(tp.id); } else if (has) { haptic("warning"); toast("🔒 Сначала пройди «" + (pv ? pv.title : "предыдущую тему") + "» — раунд от 60%"); } else { haptic("soft"); toast("🛠 Скоро! Тема в работе"); } };
+        var st = open ? (done ? ICO("check") : ICO("play")) : (has ? ICO("lock") : ICO("slow"));
+        var subLine = pv ? "<small>Откроется после «" + esc(pv.title) + "» от 60%</small>" : (open && tp.id === nextId ? '<small class="next-lbl">Следующая по порядку</small>' : "");
+        var r = E("div", "v3t " + cls, '<span class="em">' + tp.emoji + '</span><span class="tt">' + esc(tp.title) + subLine + '</span><span class="lv">' + esc(tp.level) + '</span><span class="st" aria-hidden="true">' + st + "</span>");
+        r.onclick = function () { if (open) { haptic("medium"); V.fresh = null; openTopic(tp.id); } else if (has) { haptic("warning"); toast("Сначала пройди «" + (pv ? pv.title : "предыдущую тему") + "» — раунд от 60%"); } else { haptic("soft"); toast("Тема в работе"); } };
         rows.push(r);
       });
       if (!rows.length) return;
       shownAny += rows.length;
-      var bl = E("div", "v3block", '<div class="v3bh"><b>' + b.emoji + " " + esc(b.title) + '</b><span>' + bDone + "/" + b.topics.length + " · " + esc(b.levelRange) + "</span></div>");
-      rows.forEach(function (r) { bl.appendChild(r); });
+      var bl = E("div", "v3block", '<div class="v3bh"><b>' + esc(b.title) + "</b><span>" + bDone + "/" + b.topics.length + " · " + esc(b.levelRange) + "</span></div>");
+      var list = E("div", "v3blist panel");
+      rows.forEach(function (r) { list.appendChild(r); });
+      bl.appendChild(list);
       box.appendChild(bl);
     });
     if (!shownAny) {
-      box.appendChild(E("div", "wempty glass", CAT_FILTER === "done" ? "Пока нет пройденных тем в этом языке — выбери первую в «Доступных» 🚀" : "Все открытые темы в этом треке пройдены! 🎉"));
+      box.appendChild(E("div", "wempty panel", CAT_FILTER === "done" ? "Пока нет пройденных тем в этом языке — выбери первую во вкладке «Доступные»." : "Все открытые темы в этом треке пройдены."));
     }
   }
 
   // ---------- Экран темы ----------
   function openTopic(id) {
-    if (V.cat && V.topics[id] && !isOpen(id)) { haptic("warning"); toast("🔒 Тема пока закрыта — пройди предыдущую от 60%"); return; }
-    var t = V.topics[id]; if (!t) { toast("🛠 Скоро!"); return; }
+    if (V.cat && V.topics[id] && !isOpen(id)) { haptic("warning"); toast("Тема закрыта — пройди предыдущую от 60%"); return; }
+    var t = V.topics[id]; if (!t) { toast("Скоро!"); return; }
     V.track = t.track; setTrack(t.track); LAST = { lang: t.track, topic: id }; trk("topic_selected", { topic_id: id, track: t.track, level: t.level || null });
-    $("v3tTitle").textContent = t.emoji + " " + t.title;
+    $("v3tTitle").textContent = t.title;
     var box = $("v3topic"); box.innerHTML = "";
-    var doneBadge = isPassed(id) ? '<span class="v3done-pill">✅ Пройдено</span>' : "";
-    box.appendChild(E("div", "v3hero glass", '<div class="em">' + t.emoji + "</div>" + doneBadge + "<h2>" + esc(t.title) + "</h2><p>Уровень " + esc(t.level) + " · " + t.cards.length + " карточек · " + (t.scenarios || []).length + " сценарий</p>"));
-    function act(e, title, sub, fn, primary) { var b = E("button", "v3act" + (primary ? " primary" : ""), '<span class="e">' + e + "</span><span>" + title + "<small>" + sub + "</small></span><span class=\"go\">›</span>"); b.type = "button"; b.onclick = fn; box.appendChild(b); }
-    if (t.cheatsheet && t.cheatsheet.length) act("⚡", "Шпаргалка за 30 сек", t.cheatsheet.length + " ключевых слов, " + (SAY_OK ? "нажми 🔊 — услышишь" : "прочитай и запомни"), function () { openCheat(id); }, false);
-    act("🃏", "Раунд · 2 мин", "5 карточек: выбор, слух, конструктор, речь", function () { runTopicCards(id, "normal"); }, true);
-    (t.scenarios || []).forEach(function (s) { act(s.emoji || "🎭", "Сценарий: " + esc(s.title), "Живой диалог с выбором реплик", function () { runScenario(id, s.id); }, false); });
-    act("🚀", "Гиперфокус", "Все " + t.cards.length + " карточек · XP ×1.5", function () { runTopicCards(id, "boost"); }, false);
+    var doneBadge = isPassed(id) ? '<span class="v3done-pill">' + ICO("check") + "<span>Пройдено</span></span>" : "";
+    box.appendChild(E("div", "v3hero panel", '<div class="em">' + t.emoji + "</div>" + doneBadge + "<h2>" + esc(t.title) + "</h2><p>Уровень " + esc(t.level) + " · " + t.cards.length + " карточек · " + (t.scenarios || []).length + " сценарий</p>"));
+    var acts = E("div", "v3acts panel");
+    function act(icName, title, sub, fn, primary) {
+      var b = E("button", "v3act" + (primary ? " primary" : ""), '<span class="e">' + ICO(icName) + '</span><span class="act-bd"><b>' + title + "</b><small>" + sub + '</small></span><span class="go">' + ICO("chevron") + "</span>");
+      b.type = "button"; b.onclick = fn; acts.appendChild(b);
+    }
+    act("cards", "Раунд · 2 мин", "5 карточек: выбор, слух, конструктор, речь", function () { runTopicCards(id, "normal"); }, true);
+    if (t.cheatsheet && t.cheatsheet.length) act("bolt", "Шпаргалка за 30 сек", t.cheatsheet.length + " ключевых слов с озвучкой", function () { openCheat(id); }, false);
+    (t.scenarios || []).forEach(function (s) { act("chat", "Сценарий: " + esc(s.title), "Живой диалог с выбором реплик", function () { runScenario(id, s.id); }, false); });
+    act("rocket", "Гиперфокус", "Все " + t.cards.length + " карточек · XP ×1.5", function () { runTopicCards(id, "boost"); }, false);
+    box.appendChild(acts);
     show("topic"); haptic("light");
   }
 
@@ -610,20 +621,22 @@
   function openCheat(id) {
     var t = V.topics[id]; V.cheatId = id;
     var lang = DEF_LANG[t.track], box = $("v3cheat"); box.innerHTML = "";
+    var list = E("div", "v3cslist panel");
     t.cheatsheet.forEach(function (c) {
-      var r = E("div", "v3cs glass", '<div class="w"><b></b><div class="tr"></div>' + (c.ex ? '<div class="ex"><span></span><button type="button" class="v3sb sayb x" aria-label="Озвучить пример">🔊</button></div>' : "") + '</div><button type="button" class="v3sb sayb t" aria-label="Озвучить слово">🔊</button>');
+      var r = E("div", "v3cs", '<div class="w"><b></b><div class="tr"></div>' + (c.ex ? '<div class="ex"><span></span><button type="button" class="v3sb sayb x" aria-label="Озвучить пример">' + ICO("volume") + "</button></div>" : "") + '</div><button type="button" class="v3sb sayb t" aria-label="Озвучить слово">' + ICO("volume") + "</button>");
       r.querySelector("b").textContent = c.term; r.querySelector(".tr").textContent = c.tr; if (c.ex) r.querySelector(".ex span").textContent = c.ex;
       r.querySelector(".v3sb.t").onclick = function (e) { e.stopPropagation(); haptic("light"); say(c.term, lang, 0.9); };
       if (c.ex) r.querySelector(".v3sb.x").onclick = function (e) { e.stopPropagation(); haptic("light"); say(c.ex, lang, 0.9); };
       r.onclick = function () { haptic("light"); say(c.ex && r.classList.contains("heard") ? c.ex : c.term, lang, 0.9); r.classList.add("heard"); };
-      box.appendChild(r);
+      list.appendChild(r);
     });
-    var go = E("button", "btn", "🃏 Закрепить карточками →"); go.type = "button"; go.style.marginTop = "10px"; go.onclick = function () { runTopicCards(id, "normal"); }; box.appendChild(go);
+    box.appendChild(list);
+    var go = E("button", "btn", "Закрепить карточками"); go.type = "button"; go.style.marginTop = "12px"; go.onclick = function () { runTopicCards(id, "normal"); }; box.appendChild(go);
     $("v3cBack").onclick = function () { openTopic(id); };
     var bar = $("v3cBar"), t0 = 0, DUR = 30000; bar.style.transition = "none"; bar.style.width = "100%"; bar.style.transform = "scaleX(1)";
     show("cheat");
     stopCheat();
-    var tick = function (now) { if (!t0) t0 = now; var k = Math.max(0, 1 - (now - t0) / DUR); bar.style.transform = "scaleX(" + k.toFixed(4) + ")"; if (k > 0) cheatT = requestAnimationFrame(tick); else { cheatT = null; haptic("success"); toast("⏱ 30 сек! Теперь закрепим 💪"); } };
+    var tick = function (now) { if (!t0) t0 = now; var k = Math.max(0, 1 - (now - t0) / DUR); bar.style.transform = "scaleX(" + k.toFixed(4) + ")"; if (k > 0) cheatT = requestAnimationFrame(tick); else { cheatT = null; haptic("success"); toast("30 сек прошло — закрепим на карточках"); } };
     cheatT = requestAnimationFrame(tick);
   }
 
@@ -637,7 +650,7 @@
     var cards = (mode === "boost" ? pool : shuffle(pool.slice()).slice(0, m.cards)).map(function (c) { return prep(t, c); });
     LAST = { lang: t.track, topic: id };
     V.lastRun = { key: id, mode: mode, fn: function () { runTopicCards(id, mode); } };
-    startRun({ cards: cards, topicId: id, mode: mode, mult: m.xpMultiplier || 1, seconds: 0, title: t.emoji + " " + t.title });
+    startRun({ cards: cards, topicId: id, mode: mode, mult: m.xpMultiplier || 1, seconds: 0, title: t.title });
   }
   function lowEnergy() {
     var m = (V.cfg && V.cfg.energyModes && V.cfg.energyModes.low) || { seconds: 45, cards: 3 };
@@ -648,8 +661,8 @@
     var cards = shuffle(pool).slice(0, m.cards || 3);
     LAST = { lang: cards[0] ? cards[0].track : "es", topic: "low" };
     V.lastRun = { key: "low", mode: "low", fn: lowEnergy }; trk("energy_mode_used", { track: LAST.lang, cards: cards.length });
-    toast("🪫 Мини-раунд. 3 лёгкие карточки — и серия цела 💛");
-    startRun({ cards: cards, topicId: null, mode: "low", mult: 1, seconds: m.seconds || 45, title: "🪫 Нет сил" });
+    toast("Мини-раунд: 3 лёгкие карточки — и серия цела");
+    startRun({ cards: cards, topicId: null, mode: "low", mult: 1, seconds: m.seconds || 45, title: "Нет сил" });
   }
 
   var timerT = null;
@@ -660,8 +673,11 @@
     var tm = $("v3timer");
     if (r.seconds) {
       r.left = r.seconds; tm.textContent = r.left; tm.style.color = "var(--ok)";
-      timerT = setInterval(function () { r.left--; tm.textContent = Math.max(0, r.left); if (r.left <= 10) tm.style.color = "var(--es)"; if (r.left <= 0) { stopTimer(); toast("⏱ Время! Ты всё равно молодец 💛"); endMain(); } }, 1000);
-    } else tm.textContent = r.mode === "boost" ? "🚀" : "⚡";
+      timerT = setInterval(function () { r.left--; tm.textContent = Math.max(0, r.left); if (r.left <= 10) tm.style.color = "var(--es)"; if (r.left <= 0) { stopTimer(); toast("Время вышло — ты молодец"); endMain(); } }, 1000);
+    } else {
+      tm.innerHTML = r.mode === "boost" ? ICO("rocket") : ICO("bolt");
+      tm.style.color = "var(--acc)";
+    }
     show("play"); haptic("medium"); renderStep();
   }
   function finishRun() {
@@ -669,8 +685,8 @@
     var n = Math.max(1, r.mainN || r.cards.length);
     var un = (r.topicId && V.topics[r.topicId]) ? checkUnlock(r.topicId, r.score / n) : null;
     complete(r.score, n, Math.round(r.xp * (r.mult || 1)));
-    if (r.hadReview) { try { $("resTitle").textContent = "Идеально! 💪"; $("resEmoji").textContent = "⚡️"; $("resSub").textContent = "Сразу верно " + r.score + " из " + n + " · ошибки исправлены: " + r.fixed + ". Так и запоминается!"; } catch (e) {} }
-    if (un) setTimeout(function () { haptic("success"); toast("🔓 Открыта новая тема: " + un.emoji + " " + un.title); }, 1600); else if (V.nextHint) { var nh = V.nextHint; V.nextHint = null; setTimeout(function () { toast("👉 Дальше по порядку: " + nh.emoji + " " + nh.title); }, 1600); }
+    if (r.hadReview) { try { $("resTitle").textContent = "Идеально!"; $("resEmoji").textContent = "⚡"; $("resSub").textContent = "Сразу верно " + r.score + " из " + n + " · ошибки исправлены: " + r.fixed + "."; } catch (e) {} }
+    if (un) setTimeout(function () { haptic("success"); toast("Открыта новая тема: " + un.title); }, 1600); else if (V.nextHint) { var nh = V.nextHint; V.nextHint = null; setTimeout(function () { toast("Дальше по порядку: " + nh.title); }, 1600); }
     renderFreeze();
   }
   function endMain() {
@@ -678,8 +694,8 @@
     stopTimer();
     if (r.mistakes && r.mistakes.length) {
       r.review = true; r.hadReview = true; r.cards = r.mistakes; r.mistakes = []; r.pos = 0;
-      var tm = $("v3timer"); if (tm) { tm.textContent = "⚡"; tm.style.color = "var(--es)"; }
-      haptic("medium"); toast("⚡️ Работа над ошибками — закрепи результат");
+      var tm = $("v3timer"); if (tm) { tm.innerHTML = ICO("refresh"); tm.style.color = "var(--es)"; }
+      haptic("medium"); toast("Работа над ошибками — закрепи результат");
       try { trk("mistake_review", { n: r.cards.length }); } catch (e) {}
       renderStep();
     } else finishRun();
@@ -692,10 +708,10 @@
   }
   function feedback(ok, title, tip, sayIt) {
     var r = V.run, body = $("v3body");
-    var fb = E("div", "v3fb " + (ok ? "ok" : "bad"), "<h3></h3>" + (tip ? "<p></p>" : "") + '<div class="v3row2">' + (sayIt ? '<button type="button" class="btn ghost sayb" aria-label="Озвучить" style="flex:0 0 60px;margin:0">🔊</button>' : "") + '<button type="button" class="btn ' + (ok ? "ok" : "err") + '"></button></div>');
+    var fb = E("div", "v3fb " + (ok ? "ok" : "bad"), "<h3></h3>" + (tip ? "<p></p>" : "") + '<div class="v3row2">' + (sayIt ? '<button type="button" class="btn ghost sayb" aria-label="Озвучить" style="flex:0 0 56px;margin:0">' + ICO("volume") + "</button>" : "") + '<button type="button" class="btn ' + (ok ? "ok" : "err") + '"></button></div>');
     fb.querySelector("h3").innerHTML = title; if (tip) fb.querySelector("p").innerHTML = tip;
     var btns = fb.querySelectorAll("button"), nx = btns[btns.length - 1];
-    nx.textContent = r.pos + 1 >= r.cards.length ? (r.mistakes && r.mistakes.length ? "⚡️ Работа над ошибками" : "🏁 Итог") : "Дальше →"; nx.onclick = nextStep;
+    nx.textContent = r.pos + 1 >= r.cards.length ? (r.mistakes && r.mistakes.length ? "Работа над ошибками" : "Итог раунда") : "Дальше"; nx.onclick = nextStep;
     if (sayIt) btns[0].onclick = sayIt;
     body.appendChild(fb);
     $("v3dots").innerHTML = stepProgress(r.pos + 1, r.cards.length, false);
@@ -707,7 +723,7 @@
     var r = V.run, cur = r.cards && r.cards[r.pos];
     if (!ok && r.mistakes && cur && r.mistakes.indexOf(cur) < 0) r.mistakes.push(cur);
     if (ok && r.review) { r.fixed++; r.combo++; r.xp += Math.round(cfgXp("correct", 10) / 2); haptic("success"); return; }
-    if (ok) { r.score++; r.combo++; r.xp += pts || cfgXp("correct", 10); haptic("success"); if (r.combo >= 3) toast("🔥 Комбо x" + r.combo + "!"); }
+    if (ok) { r.score++; r.combo++; r.xp += pts || cfgXp("correct", 10); haptic("success"); if (r.combo >= 3) toast("Комбо x" + r.combo + "!"); }
     else { r.combo = 0; r.xp += cfgXp("wrongButTried", 3); haptic("error"); }
   }
   function options(c, onDone) {
@@ -729,9 +745,9 @@
     if (!c) { finishRun(); return; }
     setTrack(c.track); body.innerHTML = "";
     $("v3dots").innerHTML = stepProgress(r.pos, r.cards.length, true);
-    var card = E("div", "qcard glass" + (r.review ? " is-review" : "")); body.appendChild(card);
-    var label = { choice: "🎯 Выбор", flash: "🃏 Карточка", listen: "🎧 На слух", build: "🧩 Собери фразу", speak: "🎙 Вслух" }[c.type] || "";
-    card.appendChild(E("div", "qlabel", r.review ? '<span class="qmode rev">⚡️ Ошибки</span><span class="qtop-t">' + label + "</span>" : '<span class="qmode">' + label + '</span><span class="qtop-t">' + esc(r.title) + "</span>"));
+    var card = E("div", "qcard panel" + (r.review ? " is-review" : "")); body.appendChild(card);
+    var label = { choice: "Выбор", flash: "Карточка", listen: "На слух", build: "Конструктор", speak: "Вслух" }[c.type] || "";
+    card.appendChild(E("div", "qlabel", r.review ? '<span class="qmode rev">Ошибки</span><span class="qtop-t">' + label + "</span>" : '<span class="qmode">' + label + '</span><span class="qtop-t">' + esc(r.title) + "</span>"));
 
     if (c.type === "choice") {
       card.appendChild(E("div", "qtext", c.q));
@@ -744,9 +760,9 @@
     } else if (c.type === "listen") {
       var a = c.audio, rate = a.rate || 1;
       card.appendChild(E("div", "v3center", '<div class="v3acc-meta">' + (ACCENT[a.lang] || a.lang) + " · темп " + rate + "</div>"));
-      var pb = E("button", "v3play sayb", "🔊"); pb.type = "button"; pb.setAttribute("aria-label", "Послушать фразу"); pb.onclick = function () { haptic("light"); say(a.text, a.lang, rate); }; card.appendChild(pb);
-      if (!SAY_OK && !audioFor(a.text, a.lang)) card.appendChild(E("div", "v3sub", "🔇 Озвучка недоступна — прочитай: <b>" + esc(a.text) + "</b>"));
-      var sl = E("button", "pill sayb", "🐢 Медленнее"); sl.type = "button"; sl.onclick = function () { haptic("light"); say(a.text, a.lang, Math.max(0.5, rate * 0.7)); };
+      var pb = E("button", "v3play sayb", ICO("volume")); pb.type = "button"; pb.setAttribute("aria-label", "Послушать фразу"); pb.onclick = function () { haptic("light"); say(a.text, a.lang, rate); }; card.appendChild(pb);
+      if (!SAY_OK && !audioFor(a.text, a.lang)) card.appendChild(E("div", "v3sub", "Озвучка недоступна — прочитай: <b>" + esc(a.text) + "</b>"));
+      var sl = E("button", "pill sayb", ICO("slow") + "<span>Медленнее</span>"); sl.type = "button"; sl.onclick = function () { haptic("light"); say(a.text, a.lang, Math.max(0.5, rate * 0.7)); };
       var cw = E("div", "v3center"); cw.appendChild(sl); card.appendChild(cw);
       card.appendChild(E("div", "qtext", esc(c.q))).style.marginTop = "14px";
       setTimeout(function () { say(a.text, a.lang, rate); }, 350);
@@ -758,12 +774,12 @@
     } else if (c.type === "flash") {
       card.appendChild(E("div", "v3big", esc(c.front)));
       var back = E("div", "v3sub", esc(c.back)); back.style.display = "none"; card.appendChild(back);
-      var sp = E("div", "v3center"); var pl = E("button", "pill sayb", "🔊 Послушать"); pl.type = "button"; pl.onclick = function () { say(c.front, c.lang, 0.9); }; sp.appendChild(pl); card.appendChild(sp);
-      var showB = E("button", "btn", "👀 Показать перевод"); showB.type = "button"; body.appendChild(showB);
+      var sp = E("div", "v3center"); var pl = E("button", "pill sayb", ICO("volume") + "<span>Послушать</span>"); pl.type = "button"; pl.onclick = function () { say(c.front, c.lang, 0.9); }; sp.appendChild(pl); card.appendChild(sp);
+      var showB = E("button", "btn", ICO("eye") + "<span>Показать перевод</span>"); showB.type = "button"; body.appendChild(showB);
       showB.onclick = function () {
         haptic("light"); back.style.display = "block"; showB.remove();
-        var row2 = E("div", "v3row2", '<button type="button" class="btn err">😅 Не помню</button><button type="button" class="btn ok">✅ Помню</button>');
-        row2.children[0].onclick = function () { row2.remove(); grade(false); feedback(false, "Ничего, запомнится 🌱", "<b>" + esc(c.front) + "</b> = " + esc(c.back), function () { say(c.front, c.lang, 0.9); }); };
+        var row2 = E("div", "v3row2", '<button type="button" class="btn err">Не помню</button><button type="button" class="btn ok">Помню</button>');
+        row2.children[0].onclick = function () { row2.remove(); grade(false); feedback(false, "Ничего, запомнится", "<b>" + esc(c.front) + "</b> = " + esc(c.back), function () { say(c.front, c.lang, 0.9); }); };
         row2.children[1].onclick = function () { row2.remove(); grade(true); feedback(true, pick(PRAISE), "", null); };
         body.appendChild(row2);
       };
@@ -771,13 +787,13 @@
       card.appendChild(E("div", "qtext", esc(c.prompt)));
       var slot = E("div", "v3slot"), pool = E("div", "v3pool"), picked = [];
       body.appendChild(slot); body.appendChild(pool);
-      var chk = E("button", "btn", "Проверить"); chk.type = "button"; chk.style.opacity = ".5"; body.appendChild(chk);
+      var chk = E("button", "btn", "Проверить"); chk.type = "button"; chk.disabled = true; body.appendChild(chk);
       var words = shuffle(c.tokens.concat(c.distractors || []).map(function (w, i) { return { w: w, i: i }; }));
       function redraw() {
         slot.innerHTML = "";
         picked.forEach(function (p, idx) { var ch = E("button", "v3chip in"); ch.type = "button"; ch.textContent = p.w; ch.onclick = function () { haptic("light"); picked.splice(idx, 1); p.el.classList.remove("used"); redraw(); }; slot.appendChild(ch); });
-        if (!picked.length) slot.appendChild(E("span", "v3slot-ph", "Нажимай на слова снизу 👇"));
-        chk.style.opacity = picked.length ? "1" : ".5";
+        if (!picked.length) slot.appendChild(E("span", "v3slot-ph", "Выбирай слова ниже"));
+        chk.disabled = !picked.length;
       }
       words.forEach(function (o) { var ch = E("button", "v3chip"); ch.type = "button"; ch.textContent = o.w; o.el = ch; ch.onclick = function () { if (ch.classList.contains("used")) return; haptic("light"); ch.classList.add("used"); picked.push(o); redraw(); }; pool.appendChild(ch); });
       redraw();
@@ -787,41 +803,43 @@
         chk.remove(); pool.style.pointerEvents = "none"; slot.style.pointerEvents = "none";
         grade(ok);
         var sent = c.tokens.join(" ");
-        feedback(ok, ok ? pick(PRAISE) : "Почти! Правильно: <b>" + esc(sent) + "</b>", c.pattern ? "🧩 Шаблон: <b>" + esc(c.pattern) + "</b>" : "", function () { say(sent, c.lang, 0.95); });
+        feedback(ok, ok ? pick(PRAISE) : "Почти! Правильно: <b>" + esc(sent) + "</b>", c.pattern ? "Шаблон: <b>" + esc(c.pattern) + "</b>" : "", function () { say(sent, c.lang, 0.95); });
         say(sent, c.lang, 0.95);
       };
     } else if (c.type === "speak") {
       card.appendChild(E("div", "v3big", esc(c.text)));
       card.appendChild(E("div", "v3sub", esc(c.tr || "")));
-      var sw = E("div", "v3center"); sw.style.marginTop = "12px"; var lb = E("button", "pill sayb", "🔊 Послушать"); lb.type = "button"; lb.onclick = function () { say(c.text, c.lang, 0.9); }; sw.appendChild(lb); card.appendChild(sw);
+      var sw = E("div", "v3center"); sw.style.marginTop = "12px"; var lb = E("button", "pill sayb", ICO("volume") + "<span>Послушать</span>"); lb.type = "button"; lb.onclick = function () { say(c.text, c.lang, 0.9); }; sw.appendChild(lb); card.appendChild(sw);
       setTimeout(function () { say(c.text, c.lang, 0.9); }, 350);
-      body.appendChild(E("p", "v3sp-hint", "Скажи вслух 2 раза. Никто не слышит — можно смешно 😄"));
-      var done = E("button", "btn ok", "✅ Сказал(а) вслух"); done.type = "button"; done.style.marginTop = "12px"; body.appendChild(done);
-      done.onclick = function () { done.remove(); grade(true, cfgXp("speak", 10)); feedback(true, "🎙 Голос прокачан!", "Каждая фраза вслух — минус один барьер.", null); };
+      body.appendChild(E("p", "v3sp-hint", "Скажи вслух 2 раза — никто не слышит"));
+      var done = E("button", "btn ok", ICO("check") + "<span>Сказал(а) вслух</span>"); done.type = "button"; done.style.marginTop = "12px"; body.appendChild(done);
+      done.onclick = function () { done.remove(); grade(true, cfgXp("speak", 10)); feedback(true, "Голос прокачан!", "Каждая фраза вслух — минус один барьер.", null); };
     } else { nextStep(); }
   }
 
-  // ---------- Сценарии ----------
+  // ---------- Сценарии (ровная вёрстка пузырей без переноса кнопки звука) ----------
   function runScenario(topicId, sid) {
     var t = V.topics[topicId], s = (t.scenarios || []).filter(function (x) { return x.id === sid; })[0]; if (!s) return;
     setTrack(t.track); LAST = { lang: t.track, topic: sid };
     V.lastRun = { key: sid, fn: function () { runScenario(topicId, sid); } };
     V.run = { topicId: topicId, pts: 0, max: 0, steps: 0 };
-    $("v3sTitle").textContent = (s.emoji || "🎭") + " " + s.title; $("v3sPts").textContent = "0";
+    $("v3sTitle").textContent = s.title; $("v3sPts").textContent = "0";
     $("v3chat").innerHTML = ""; $("v3choices").innerHTML = "";
-    $("v3chat").appendChild(E("div", "v3note", "Ты: " + esc(s.userRole || "ты") + " · собеседник: " + esc(s.botRole) + ". Выбирай реплики — ошибаться можно 💛"));
+    $("v3chat").appendChild(E("div", "v3note", "Ты: " + esc(s.userRole || "ты") + " · собеседник: " + esc(s.botRole) + ". Ошибаться можно."));
     show("scen"); haptic("medium");
     setTimeout(function () { node(s, s.start); }, 250);
   }
   function node(s, id) {
     var n = s.nodes[id], chat = $("v3chat"), ch = $("v3choices"), lang = s.voice || DEF_LANG[LAST.lang];
-    var m = E("div", "v3msg bot", '<div class="who"></div><span class="tx"></span><button type="button" class="sp sayb" aria-label="Озвучить">🔊</button>' + (n.tr ? '<div class="tr"></div>' : ""));
+    var m = E("div", "v3msg bot",
+      '<div class="who"></div>' +
+      '<div class="v3msg-row"><div class="v3msg-body"><div class="tx"></div>' + (n.tr ? '<div class="tr"></div>' : "") + '</div><button type="button" class="sp sayb" aria-label="Озвучить">' + ICO("volume") + "</button></div>");
     m.querySelector(".who").textContent = s.botRole; m.querySelector(".tx").textContent = n.say; if (n.tr) m.querySelector(".tr").textContent = n.tr;
     m.querySelector(".sp").onclick = function () { say(n.say, lang, 0.9); };
     chat.appendChild(m); sayAfter(n.say, lang, 0.9);
     ch.innerHTML = "";
     if (n.end || !n.choices || !n.choices.length) {
-      var r = V.run, fin = E("button", "btn ok", "🏁 Итог"); fin.type = "button"; fin.style.marginTop = "8px";
+      var r = V.run, fin = E("button", "btn ok", "Итог диалога"); fin.type = "button"; fin.style.marginTop = "8px";
       fin.onclick = function () { if (window.speechSynthesis) speechSynthesis.cancel(); wSaveCloud(); complete(r.pts, Math.max(1, r.max), r.pts * cfgXp("scenarioChoicePerPoint", 5)); renderFreeze(); };
       ch.appendChild(fin); haptic("success");
       setTimeout(function () { fin.scrollIntoView({ behavior: "smooth", block: "nearest" }); }, 80);
@@ -832,10 +850,11 @@
       var b = E("button", "opt", '<span class="k">' + LETTERS.charAt(i) + "</span><span></span>"); b.type = "button"; b.lastChild.textContent = c.text;
       b.onclick = function () {
         ch.innerHTML = "";
-        var me = E("div", "v3msg me", '<span class="tx"></span> <button type="button" class="sp sayb" aria-label="Озвучить">🔊</button>'); me.querySelector(".tx").textContent = c.text; me.querySelector(".sp").onclick = function () { say(c.text, lang, 0.95); }; chat.appendChild(me);
+        var me = E("div", "v3msg me", '<div class="v3msg-row"><span class="tx"></span><button type="button" class="sp sayb" aria-label="Озвучить">' + ICO("volume") + "</button></div>");
+        me.querySelector(".tx").textContent = c.text; me.querySelector(".sp").onclick = function () { say(c.text, lang, 0.95); }; chat.appendChild(me);
         var sc = c.score || 0; V.run.pts += sc; $("v3sPts").textContent = V.run.pts;
         haptic(sc >= 2 ? "success" : sc === 1 ? "light" : "error");
-        if (c.feedback) chat.appendChild(E("div", "v3note", (sc >= 2 ? "✅ " : sc === 1 ? "👍 " : "💡 ") + esc(c.feedback)));
+        if (c.feedback) chat.appendChild(E("div", "v3note", esc(c.feedback)));
         say(c.text, lang, 0.95);
         setTimeout(function () { node(s, c.next); setTimeout(function () { ch.scrollIntoView({ behavior: "smooth", block: "end" }); }, 60); }, 1100);
       };
@@ -848,7 +867,7 @@
   var LAST_SUR = null;
   function surprise() {
     var box = $("v3box");
-    if (!V.sur || !V.sur.items || !V.sur.items.length) { toast(V.failed ? "Нет связи 😕" : "Секунду, загружаю… 🎁"); return; }
+    if (!V.sur || !V.sur.items || !V.sur.items.length) { toast(V.failed ? "Нет связи" : "Секунду, загружаю…"); return; }
     var activeLang = (window.lbLang && window.lbLang()) || V.track || "es";
     var pool = V.sur.items.filter(function (x) { return x.id !== LAST_SUR; });
     var byLang = pool.filter(function (x) { return x.track === activeLang; });
@@ -857,16 +876,15 @@
     var xp = (V.cfg && V.cfg.surpriseBox && V.cfg.surpriseBox.xp) || 5, today = dayStr();
     var gift = S.surpriseDay !== today;
     if (gift) { S.surpriseDay = today; S.xp += xp; save(); renderHome(); }
-    var head = { fact: "🤯 Факт", meme: "😂 Мем", question: "❓ Мини-квиз", challenge: "🔥 Челлендж" }[it.type] || "🎁 Сюрприз";
+    var head = { fact: "Факт", meme: "Культура", question: "Мини-квиз", challenge: "Челлендж" }[it.type] || "Сюрприз";
     var artSrc = (window.LB_MASCOT && window.LB_MASCOT.surprise) || "assets/brand/surprise-box.webp?v=1";
     box.innerHTML =
-      '<div class="v3gift"><img class="v3gift-img" src="' + artSrc + '" alt="" aria-hidden="true" onerror="this.outerHTML=\'🎁\'"></div>' +
+      '<div class="v3gift"><img class="v3gift-img" src="' + artSrc + '" alt="" aria-hidden="true" onerror="this.remove()"></div>' +
       '<div class="v3sur-tag">' + (it.track === "es" ? "🇪🇸 Испанский" : "🇬🇧 Английский") + (gift ? " · +" + xp + " XP" : "") + "</div>" +
       "<h3></h3><div class=\"tx\"></div><div id=\"v3sq\"></div>" +
-      '<div class="v3row2" style="margin-top:8px"><button type="button" class="btn ghost" style="margin:0">Закрыть</button><button type="button" class="btn">🎲 Ещё</button></div>';
+      '<div class="v3row2" style="margin-top:10px"><button type="button" class="btn ghost" style="margin:0">Закрыть</button><button type="button" class="btn">' + ICO("dice") + "<span>Ещё</span></button></div>";
     box.querySelector("h3").textContent = head;
     box.querySelector(".tx").textContent = it.type === "question" ? it.q : it.text;
-    // Progressive HD swap for Surprise Box artwork
     var gi = box.querySelector(".v3gift-img");
     if (gi && gi.src.indexOf("data:") === 0) {
       var hd = new Image(); hd.onload = function () { gi.src = hd.src; }; hd.src = "assets/brand/surprise-box.webp?v=1";
@@ -875,7 +893,7 @@
       var q = $("v3sq");
       q.appendChild(options({ options: it.options, answer: it.answer }, function (ok) {
         haptic(ok ? "success" : "error");
-        var p = E("p", "v3sur-exp"); p.textContent = (ok ? "✅ Да! " : "💡 Правильно: " + it.options[it.answer] + ". ") + (it.explain || ""); q.appendChild(p);
+        var p = E("p", "v3sur-exp"); p.textContent = (ok ? "Верно! " : "Правильно: " + it.options[it.answer] + ". ") + (it.explain || ""); q.appendChild(p);
       }));
     }
     var bs = box.querySelectorAll(".v3row2 .btn");

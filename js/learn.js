@@ -1,9 +1,10 @@
-/* Lingo Brain v7.0: Hero «Следующая тема», повторение ошибок (SRS), напоминания,
+/* Lingo Brain v8.0: Hero «Следующая тема», повторение ошибок (SRS), напоминания,
    выбор языка/уровня в «Прогрессе», подсказки. */
 (function () {
   "use strict";
   var PK = "lingo_p", RK = "lingo_rv", FK = "lingo_friends";
   var STEPS = [1, 3, 7], HOURS = [9, 13, 19, 21];
+  var ico = function (n, c) { return window.lbIcon ? window.lbIcon(n, c) : ""; };
   function $(id) { return document.getElementById(id); }
   function E(tag, cls, html) { var e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; }
   function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
@@ -120,54 +121,58 @@
   }
   function runReview() {
     var list = dueCards(lang());
-    if (!list.length) { msg("Ошибок для повторения нет 💛"); home(); return; }
+    if (!list.length) { msg("Ошибок для повторения нет"); home(); return; }
     var cards = list.map(function (x) { return V3().prep(x.t, x.c); });
     window.LAST = { lang: list[0].t.track, topic: "review" };
     try { V().lastRun = { key: "review", fn: runReview }; } catch (e) {}
     hap("medium");
-    V3().startRun({ cards: cards, topicId: null, mult: 1, seconds: 0, title: "🔁 Повторение" });
+    V3().startRun({ cards: cards, topicId: null, mult: 1, seconds: 0, title: "Повторение" });
   }
 
-  // ---------- Подсказки при первом входе ----------
+  // ---------- Подсказка на каталоге при первом входе ----------
   var TIPS = {
-    home: "👆 Просто жми большую кнопку — приложение само выберет следующую тему. Второй язык включается кнопкой внизу.",
-    catalog: "📚 Здесь все темы по блокам. ▶ — можно начать, ✅ — пройдено, 🔒 — откроется после 60%."
+    catalog: "Нажми на любую доступную тему, чтобы начать. Следующая открывается после 60% верных ответов."
   };
   function tip(name) {
     var old = $("v5tip"); if (old && old.getAttribute("data-n") !== name) old.parentNode.removeChild(old);
-    if (P.tips[name] || $("lbonb") || $("v5tip")) return;
-    var anchor = name === "home" ? $("v5mini") : $("v3cat"); if (!anchor) return;
-    var t = E("div", "v5tip"); t.id = "v5tip"; t.setAttribute("data-n", name); t.textContent = TIPS[name];
+    if (!TIPS[name] || P.tips[name] || $("lbonb") || $("v5tip")) return;
+    var anchor = $("v3cat"); if (!anchor) return;
+    var t = E("div", "v5tip", "<span>" + esc(TIPS[name]) + "</span>" + ico("close", "tip-x"));
+    t.id = "v5tip"; t.setAttribute("data-n", name);
     t.onclick = function () { P.tips[name] = 1; saveP(); hap("light"); if (t.parentNode) t.parentNode.removeChild(t); };
-    if (name === "home") anchor.parentNode.insertBefore(t, anchor.nextSibling); else anchor.parentNode.insertBefore(t, anchor);
+    anchor.parentNode.insertBefore(t, anchor);
   }
 
-  // ---------- Главная ----------
+  // ---------- Главная (дистиллированная архитектура: 1 экран = 1 задача) ----------
   function buildHome() {
     var hm = $("scr_home"); if (!hm || $("v5hero")) return;
-    var quick = hm.querySelector(".quick"), row = hm.querySelector(".v3row"), anchor = quick || hm.querySelector(".label");
+    var goal = hm.querySelector(".goal"), quick = hm.querySelector(".quick"), row = hm.querySelector(".v3row");
+    var anchor = goal || quick || hm.querySelector(".home-course");
     if (!anchor) return;
     var hero = E("button", "v5hero"); hero.id = "v5hero"; hero.type = "button";
-    var rv = E("button", "v5rev glass"); rv.id = "v5rev"; rv.type = "button"; rv.style.display = "none"; rv.onclick = runReview;
+    var rv = E("button", "v5rev"); rv.id = "v5rev"; rv.type = "button"; rv.style.display = "none"; rv.onclick = runReview;
     var mini = E("div", "v5mini",
-      '<button type="button" id="v5low"><span class="mi">🪫</span><span>Нет сил</span></button>' +
-      '<button type="button" id="v5sur"><span class="mi">🎁</span><span>Сюрприз</span></button>' +
-      '<button type="button" id="v5warm"><span class="mi">⚡</span><span>Разминка</span></button>');
+      '<button type="button" id="v5low"><span class="mi">' + ico("battery") + '</span><span>Нет сил</span></button>' +
+      '<button type="button" id="v5sur"><span class="mi">' + ico("gift") + '</span><span>Сюрприз</span></button>' +
+      '<button type="button" id="v5warm"><span class="mi">' + ico("bolt") + '</span><span>Разминка</span></button>');
     mini.id = "v5mini";
+    // Hero sits above compact Goal strip -> Mistake review -> Quick rail -> Course bar
     anchor.parentNode.insertBefore(hero, anchor);
-    anchor.parentNode.insertBefore(rv, anchor);
-    anchor.parentNode.insertBefore(mini, anchor);
+    var afterGoal = goal ? goal.nextSibling : anchor;
+    anchor.parentNode.insertBefore(rv, afterGoal);
+    anchor.parentNode.insertBefore(mini, afterGoal);
     if (quick) quick.style.display = "none";
     if (row) row.style.display = "none";
     $("v5low").onclick = function () { try { V3().lowEnergy(); } catch (e) {} };
     $("v5sur").onclick = function () { try { V3().surprise(); } catch (e) {} };
     $("v5warm").onclick = function () { try { window.quickRound(); } catch (e) {} };
-    var en = hm.querySelector(".track.en"), sw = E("button", "v5sw"); sw.id = "v5sw"; sw.type = "button"; sw.onclick = switchLang;
-    if (en) en.parentNode.insertBefore(sw, en.nextSibling); else hm.appendChild(sw);
+    var hc = $("homeCourse");
+    var sw = E("button", "v5sw"); sw.id = "v5sw"; sw.type = "button"; sw.onclick = switchLang;
+    if (hc) hc.appendChild(sw); else hm.appendChild(sw);
   }
   function switchLang() {
     var l = lang() === "es" ? "en" : "es"; P.lang = l; saveP(); setTr(l); hap("medium");
-    msg(l === "en" ? "🇬🇧 Теперь учим английский" : "🇪🇸 Теперь учим испанский");
+    msg(l === "en" ? "🇬🇧 Активный язык: английский" : "🇪🇸 Активный язык: испанский");
     if (P.rem.on) setRem(true, P.rem.hour, true);
     window.renderHome();
   }
@@ -175,67 +180,83 @@
     var hero = $("v5hero"); if (!hero) return;
     var l = lang(), v = V();
     ["es", "en"].forEach(function (x) { var c = document.querySelector("#scr_home .track." + x); if (c) c.style.display = !l || l === x ? "" : "none"; });
-    var sw = $("v5sw"); sw.style.display = l ? "" : "none";
-    sw.textContent = l === "es" ? "🇬🇧 Переключиться на английский" : "🇪🇸 Переключиться на испанский";
+    var sw = $("v5sw");
+    if (sw) {
+      sw.style.display = l ? "" : "none";
+      sw.innerHTML = l === "es"
+        ? '<span>🇬🇧 Английский</span>' + ico("swap")
+        : '<span>🇪🇸 Испанский</span>' + ico("swap");
+      sw.setAttribute("aria-label", l === "es" ? "Переключиться на английский" : "Переключиться на испанский");
+    }
     var rv = $("v5rev");
     if (!isReady || !v.cat) {
       hero.className = "v5hero wait";
       hero.innerHTML = isReady
-        ? '<span class="t">😕 Темы не загрузились</span><span class="s">Проверь интернет и нажми, чтобы открыть каталог</span>'
-        : '<span class="t">🧠 Загружаю темы…</span><span class="s">Пара секунд</span>';
+        ? '<span class="t">Темы не загрузились</span><span class="s">Проверь интернет и нажми, чтобы открыть каталог</span>'
+        : '<span class="t">Загружаю темы…</span><span class="s">Пара секунд</span>';
       hero.onclick = isReady ? function () { window.show("catalog"); } : null;
       rv.style.display = "none"; return;
     }
     var nt = nextTopic(l || "es");
     hero.className = "v5hero";
     if (!nt) {
-      hero.innerHTML = '<span class="k">🎉 ГОТОВО</span><span class="t">Весь курс пройден!</span><span class="s">Повторяй ошибки и заглядывай в «Темы»</span>';
+      hero.innerHTML = '<span class="k">ГОТОВО</span><span class="t">Весь курс пройден</span><span class="s">Повторяй ошибки и заглядывай в «Темы»</span>';
       hero.onclick = function () { window.show("catalog"); };
     } else {
       var t = v.topics[nt.tp.id], cheat = !P.seen[nt.tp.id] && t.cheatsheet && t.cheatsheet.length, n = cardsN(t);
-      hero.innerHTML = '<span class="k">' + (anyProgress(l || "es") ? "▶ ПРОДОЛЖИТЬ" : "▶ НАЧАТЬ") + '</span><span class="t">' + esc(nt.tp.emoji) + " " + esc(nt.tp.title) + '</span><span class="s">' + esc(nt.block.emoji) + " " + esc(nt.block.title) + " · тема " + nt.n + " из " + nt.total + " · " + (cheat ? "шпаргалка + " : "") + n + " " + plural(n, "карточка", "карточки", "карточек") + "</span>";
+      hero.innerHTML = '<span class="k">' + (anyProgress(l || "es") ? "ПРОДОЛЖИТЬ" : "НАЧАТЬ") + '</span><span class="t">' + esc(nt.tp.title) + '</span><span class="s">' + esc(nt.block.title) + " · тема " + nt.n + " из " + nt.total + " · " + (cheat ? "шпаргалка + " : "") + n + " " + plural(n, "карточка", "карточки", "карточек") + "</span>";
       hero.onclick = go;
       var b = nt.block, d = b.topics.filter(function (x) { return passed(x.id); }).length, el = $("dots_" + nt.tp.id.split(".")[0]);
       if (el && window.dots) {
         el.innerHTML = window.dots(d, b.topics.length);
         var bl = el.parentNode.querySelector(".v5bl"); if (!bl) { bl = E("small", "v5bl"); el.parentNode.insertBefore(bl, el.nextSibling); }
-        bl.textContent = b.emoji + " " + b.title + ": пройдено " + d + " из " + b.topics.length;
+        bl.textContent = b.title + ": " + d + " из " + b.topics.length;
       }
     }
     var due = dueCards(l).length;
     rv.style.display = due ? "" : "none";
-    rv.innerHTML = '<span class="e">🔁</span><span class="x">Повторить ошибки<small>' + due + " " + plural(due, "карточка ждёт", "карточки ждут", "карточек ждут") + ' повторения</small></span><span class="n">' + due + "</span>";
-    if (P.onb) tip("home");
+    rv.innerHTML =
+      '<span class="rev-ic" aria-hidden="true">' + ico("refresh") + "</span>" +
+      '<span class="x">Повторить ошибки<small>' + due + " " + plural(due, "карточка ждёт", "карточки ждут", "карточек ждут") + " повторения</small></span>" +
+      '<span class="n">' + due + "</span>";
   }
 
-  // ---------- Прогресс: язык и уровень, напоминания, слова, друзья ----------
+  // ---------- Прогресс: группировка в единые блоки ----------
   var LVL_PRESETS = {
     es: [
-      { id: "a0", label: "🌱 С нуля (A0)", lvl: 1, ord: ["es.survive", "es.life"] },
-      { id: "a1", label: "🚀 Знаю базу (A1+)", lvl: 2, ord: ["es.life", "es.social", "es.survive"] }
+      { id: "a0", label: "С нуля (A0)", lvl: 1, ord: ["es.survive", "es.life"] },
+      { id: "a1", label: "Знаю базу (A1+)", lvl: 2, ord: ["es.life", "es.social", "es.survive"] }
     ],
     en: [
-      { id: "a0", label: "🌱 Базовый (B1)", lvl: 0, ord: ["en.barriers", "en.social"] },
-      { id: "a1", label: "🚀 Работа и собесы (B2+)", lvl: 4, ord: ["en.interview", "en.barriers"] }
+      { id: "a0", label: "Базовый (B1)", lvl: 0, ord: ["en.barriers", "en.social"] },
+      { id: "a1", label: "Собесы и IT (B2+)", lvl: 4, ord: ["en.interview", "en.barriers"] }
     ]
   };
   function friendsN() { var f = rd(FK, null); return f && f.list && f.list.length ? f.list.length : 0; }
   function buildProfile() {
     var prof = $("scr_profile"); if (!prof || $("v5prof")) return;
-    var lvlBox = E("div", "pcard glass v5prof",
-      '<div class="v5ph"><span class="e">🌍</span><div><b>Язык и уровень старта</b><p>Выбери активный трек и с каких тем начинать на главной.</p></div></div>' +
-      '<div class="v5chips" id="v5langChips"></div><div class="v5chips" id="v5lvlChips"></div>');
-    lvlBox.id = "v5lvlBox";
-    var box = E("div", "pcard glass v5prof",
-      '<div class="v5ph"><span class="e">🔔</span><div><b>Напоминание в Telegram</b><p>Бот напишет раз в день, только если ещё не было раунда.</p></div></div>' +
-      '<div class="v5chips" id="v5remChips"></div><p class="v5st" id="v5remSt"></p>');
-    box.id = "v5prof";
-    var w = E("button", "pcard glass v5lnk", '<span class="e">📚</span><span class="x">Мои слова<small id="v5pWS">Все слова из карточек</small></span><span class="go">›</span>'); w.id = "v5pWords"; w.type = "button";
-    var f = E("button", "pcard glass v5lnk", '<span class="e">👥</span><span class="x">Друзья<small id="v5pFrS"></small></span><span class="go">›</span>'); f.id = "v5pFr"; f.type = "button";
+    var navGroup = $("profNavGroup") || prof;
+    var setGroup = $("profSettingsGroup") || prof;
+
+    var w = E("button", "v5lnk", '<span class="e">' + ico("book") + '</span><span class="x">Мои слова<small id="v5pWS">Все слова из карточек</small></span><span class="go">' + ico("chevron") + "</span>");
+    w.id = "v5pWords"; w.type = "button";
+    var f = E("button", "v5lnk", '<span class="e">' + ico("users") + '</span><span class="x">Друзья<small id="v5pFrS"></small></span><span class="go">' + ico("chevron") + "</span>");
+    f.id = "v5pFr"; f.type = "button";
     w.onclick = function () { hap("light"); window.show("words"); };
     f.onclick = function () { hap("light"); window.show("friends"); };
-    var tiles = prof.querySelector(".tiles"), at = tiles ? tiles.nextSibling : null;
-    prof.insertBefore(lvlBox, at); prof.insertBefore(box, at); prof.insertBefore(w, at); prof.insertBefore(f, at);
+    navGroup.appendChild(w);
+    navGroup.appendChild(f);
+
+    var lvlBox = E("div", "v5prof-item",
+      '<div class="v5ph"><span class="e">' + ico("globe") + '</span><div><b>Язык и уровень старта</b><p>Активный трек и стартовая точка на главной</p></div></div>' +
+      '<div class="v5seg-grid" id="v5langChips"></div><div class="v5seg-grid" id="v5lvlChips"></div>');
+    lvlBox.id = "v5lvlBox";
+    var box = E("div", "v5prof-item",
+      '<div class="v5ph"><span class="e">' + ico("bell") + '</span><div><b>Напоминание в Telegram</b><p>Раз в день, только если не было раунда</p></div></div>' +
+      '<div class="v5rem-grid" id="v5remChips"></div><p class="v5st" id="v5remSt"></p>');
+    box.id = "v5prof";
+    setGroup.insertBefore(lvlBox, setGroup.firstChild);
+    setGroup.insertBefore(box, lvlBox.nextSibling);
   }
   function renderLvlBox() {
     var lc = $("v5langChips"), vc = $("v5lvlChips");
@@ -261,7 +282,7 @@
         P.lvl = P.lvl || {}; P.lvl[curL] = pr.lvl;
         P.ord = P.ord || {}; P.ord[curL] = pr.ord;
         saveP(); hap("success"); renderLvlBox(); window.renderHome();
-        msg("✅ Уровень обновлён: " + pr.label);
+        msg("Уровень обновлён: " + pr.label);
       };
       vc.appendChild(b);
     });
@@ -270,7 +291,7 @@
     renderLvlBox();
     renderRem();
     var n = friendsN(), s = $("v5pFrS"); if (s) s.textContent = n ? n + " " + plural(n, "друг", "друга", "друзей") + " · рейтинг недели" : "Позови друзей и соревнуйтесь по XP";
-    try { var wc = V3().wCounts(); if (wc && wc.learned != null) $("v5pWS").textContent = "Выучено: " + wc.learned + " · все слова из карточек"; } catch (e) {}
+    try { var wc = V3().wCounts(); if (wc && wc.learned != null) $("v5pWS").textContent = "Учу: " + (wc.learning || 0) + " · выучено: " + wc.learned; } catch (e) {}
   }
   function renderRem() {
     var ch = $("v5remChips"); if (!ch) return; ch.innerHTML = "";
@@ -280,7 +301,7 @@
     });
     var off = E("button", "v5chip" + (P.rem.on ? "" : " on"), "Выкл");
     off.type = "button"; off.onclick = function () { if (P.rem.on) setRem(false, P.rem.hour); }; ch.appendChild(off);
-    $("v5remSt").textContent = P.rem.on ? "✅ Каждый день в " + pad(P.rem.hour) + ":00 по твоему времени" : "Выключено. Выбери время, например 19:00";
+    $("v5remSt").textContent = P.rem.on ? "Включено: каждый день в " + pad(P.rem.hour) + ":00" : "Выключено. Выбери удобное время";
   }
   function syncRemind(rem) {
     if (!rem || typeof rem !== "object") return;
@@ -293,12 +314,12 @@
   function setRem(on, hour, quiet) {
     if (remBusy) return;
     var tg = window.tg, init = tg && tg.initData;
-    if (!init) { if (!quiet) msg("Напоминания работают только внутри Telegram 📱"); return; }
+    if (!init) { if (!quiet) msg("Напоминания работают только внутри Telegram"); return; }
     remBusy = true; if ($("v5remSt")) $("v5remSt").textContent = "Сохраняю…";
     function done(ok, j) {
       remBusy = false;
-      if (ok) { P.rem = { on: !!j.enabled, hour: j.hour }; saveP(); if (!quiet) { hap("success"); msg(j.enabled ? "🔔 Напомню в " + pad(j.hour) + ":00" : "🔕 Напоминание выключено"); } }
-      else if (!quiet) { hap("error"); msg("Не получилось сохранить 😕 Попробуй ещё раз"); }
+      if (ok) { P.rem = { on: !!j.enabled, hour: j.hour }; saveP(); if (!quiet) { hap("success"); msg(j.enabled ? "Напомню в " + pad(j.hour) + ":00" : "Напоминание выключено"); } }
+      else if (!quiet) { hap("error"); msg("Не получилось сохранить, попробуй ещё раз"); }
       renderRem();
     }
     function send() {
@@ -324,11 +345,11 @@
   function buildBack() {
     ["scr_words", "scr_friends"].forEach(function (id) {
       var h = document.querySelector("#" + id + " .header"); if (!h || h.querySelector(".v5bk")) return;
-      var b = E("button", "iconbtn v5bk", "←"); b.type = "button"; b.setAttribute("aria-label", "Назад"); b.onclick = function () { window.goBack(); }; h.insertBefore(b, h.firstChild);
+      var b = E("button", "iconbtn v5bk", ico("back")); b.type = "button"; b.setAttribute("aria-label", "Назад"); b.onclick = function () { window.goBack(); }; h.insertBefore(b, h.firstChild);
     });
   }
 
-  // ---------- Онбординг (делегируется в mascot.js #lbonb без мерцания #v5onb) ----------
+  // ---------- Онбординг (делегируется в mascot.js #lbonb) ----------
   function isFresh() { var s = window.S || {}; return !(s.rounds > 0) && !(s.xp > 0); }
   function onbOpen() {
     if (window.__v52 && window.__v52.openOnb) { window.__v52.openOnb(); return; }

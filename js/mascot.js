@@ -135,8 +135,12 @@
       lg.appendChild(b);
     });
     inner.appendChild(lg);
-    function big(e, t, id) { var b = E("button", "big", '<span class="e" aria-hidden="true">' + e + '</span><span><b></b><small></small></span><span class="go" aria-hidden="true">›</span>'); b.type = "button"; b.querySelector("b").textContent = t; b.setAttribute("data-lv", id); b.onclick = function () { done(id); }; inner.appendChild(b); return b; }
-    var bA0 = big("🌱", "Я с нуля (A0)", "a0"), bA1 = big("🚀", "Уже знаю базу (A1+)", "a1");
+    function big(icName, t, id) {
+      var ico = window.lbIcon || function () { return ""; };
+      var b = E("button", "big", '<span class="e" aria-hidden="true">' + ico(icName) + '</span><span class="big-txt"><b></b><small></small></span><span class="go" aria-hidden="true">' + ico("chevron") + "</span>");
+      b.type = "button"; b.querySelector("b").textContent = t; b.setAttribute("data-lv", id); b.onclick = function () { done(id); }; inner.appendChild(b); return b;
+    }
+    var bA0 = big("seed", "Я с нуля (A0)", "a0"), bA1 = big("rocket", "Уже знаю базу (A1+)", "a1");
     function subs() {
       bA0.querySelector("small").textContent = lang === "es" ? "Hola, числа, супермаркет — по шагам" : "Самые простые фразы, без стресса";
       bA1.querySelector("small").textContent = lang === "es" ? "Документы, аренда, общение — от A1" : "Собеседования и работа — от B1";

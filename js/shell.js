@@ -1,10 +1,11 @@
-/* Lingo Brain v7.0 shell: 4 fixed tabs, touch targets >= 44px, a11y, offline banner,
-   hero variant A, compact header, post-round review CTA. Styles live in css/app.css. */
+/* Lingo Brain v8.0 shell: crisp SVG 4-tab dock, touch targets >= 44px, a11y,
+   offline banner, hero variant A, compact header, strict 1-CTA post-round review. */
 (function () {
   "use strict";
   var $ = function (id) { return document.getElementById(id); };
   var V5 = function () { return window.__v5 || {}; };
   var V3 = function () { return window.__v3 || {}; };
+  var ico = function (n, c) { return window.lbIcon ? window.lbIcon(n, c) : ""; };
   function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
   function plural(n, a, b, c) { n = Math.abs(n) % 100; var m = n % 10; if (n > 10 && n < 20) return c; if (m > 1 && m < 5) return b; if (m === 1) return a; return c; }
   function hap(t) { try { Telegram.WebApp.HapticFeedback.impactOccurred(t || "light"); } catch (e) {} }
@@ -16,12 +17,12 @@
   stEl.textContent = "@media (prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}";
   document.head.appendChild(stEl);
 
-  // ---------- 1. Navigation: always 4 tabs ----------
+  // ---------- 1. Navigation: always 4 tabs with bespoke SVG icons ----------
   var TABS = [
-    ["home", "🏠", "Главная"],
-    ["catalog", "🗂", "Темы"],
-    ["profile", "📊", "Прогресс"],
-    ["friends", "👥", "Друзья"]
+    ["home", "home", "Главная"],
+    ["catalog", "book", "Темы"],
+    ["profile", "chart", "Прогресс"],
+    ["friends", "users", "Друзья"]
   ];
   var PARENT = { words: "profile", ach: "profile", topic: "catalog", track: "catalog", topics: "catalog" };
   function nav(g) {
@@ -30,7 +31,11 @@
     TABS.forEach(function (t) {
       var b = n.querySelector('button[data-go="' + t[0] + '"]');
       if (!b) { b = document.createElement("button"); b.setAttribute("data-go", t[0]); b.onclick = function () { window.show(t[0]); }; }
-      if (b.getAttribute("data-v51") !== "1") { b.innerHTML = '<span class="i" aria-hidden="true">' + t[1] + "</span><span>" + t[2] + "</span>"; b.setAttribute("data-v51", "1"); b.type = "button"; }
+      if (b.getAttribute("data-v80") !== "1") {
+        b.innerHTML = '<span class="i" aria-hidden="true">' + ico(t[1]) + "</span><span>" + t[2] + "</span>";
+        b.setAttribute("data-v80", "1");
+        b.type = "button";
+      }
       b.style.display = "";
       n.appendChild(b);
     });
@@ -55,7 +60,10 @@
     var line = $("v51st");
     if (!line) { line = document.createElement("div"); line.id = "v51st"; sub.parentNode.insertBefore(line, sub.nextSibling); }
     var s = st(), f = s.freezes || 0, xp = s.xp || 0;
-    line.textContent = "❄️ " + f + " " + plural(f, "заморозка", "заморозки", "заморозок") + " · ⚡ " + xp + " XP";
+    line.innerHTML =
+      '<span class="st-it">' + ico("snow") + "<span>" + f + " " + plural(f, "заморозка", "заморозки", "заморозок") + "</span></span>" +
+      '<span class="st-sep" aria-hidden="true">·</span>' +
+      '<span class="st-it">' + ico("bolt") + "<span>" + xp + " XP</span></span>";
   }
 
   // ---------- 3. Hero variant A ----------
@@ -84,7 +92,7 @@
       '<span class="v51m"><span>' + esc(nt.block.title || "") + "</span><b>" + Math.max(i, 1) + " из " + n + "</b></span>" +
       '<span class="v51t">' + esc(nt.tp.title) + "</span>" + seg +
       '<span class="v51f"><span class="v51go">' + label + "<small>≈ 2 минуты</small></span>" +
-      '<span class="v51p"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 7.3v9.4a1.1 1.1 0 0 0 1.66.94l7.5-4.7a1.1 1.1 0 0 0 0-1.88l-7.5-4.7A1.1 1.1 0 0 0 9 7.3z" fill="currentColor" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg></span></span></span>';
+      '<span class="v51p">' + ico("play") + "</span></span></span>";
   }
 
   // ---------- 4. Offline banner ----------
@@ -93,26 +101,26 @@
     if (!b) { b = document.createElement("div"); b.id = "v51net"; b.setAttribute("role", "status"); b.setAttribute("aria-live", "polite"); document.body.appendChild(b); }
     var off = navigator.onLine === false;
     b.className = off ? "on" : "";
-    b.textContent = off ? "📡 Нет сети. Открытые темы работают, прогресс сохранится на телефоне." : "";
-    if (changed && !off && window.toast) toast("✅ Сеть вернулась");
+    b.innerHTML = off ? ico("wifiOff") + "<span>Нет сети. Открытые темы работают, прогресс сохранится на телефоне.</span>" : "";
+    if (changed && !off && window.toast) toast("Сеть вернулась");
   }
   window.addEventListener("offline", function () { net(true); hap("light"); });
   window.addEventListener("online", function () { net(true); });
 
-  // ---------- 5. Review mistakes right after a round ----------
+  // ---------- 5. Review mistakes right after a round (strict 1-primary-CTA hierarchy) ----------
   function resultReview() {
-    var box = document.querySelector("#scr_result .result"); if (!box) return;
+    var acts = $("resActs") || document.querySelector("#scr_result .result"); if (!acts) return;
     var old = $("v51rv"); if (old) old.remove();
+    var againBtn = $("resAgainBtn");
     var due = 0;
     try { due = V5().dueCards ? V5().dueCards((window.LAST && LAST.lang) || undefined).length : 0; } catch (e) { due = 0; }
+    if (againBtn) againBtn.className = due ? "btn ghost" : "btn";
     if (!due) return;
-    var b = document.createElement("button"); b.id = "v51rv"; b.type = "button"; b.className = "btn ok";
-    b.textContent = "🔁 Повторить ошибки сейчас · " + due;
+    var b = document.createElement("button"); b.id = "v51rv"; b.type = "button"; b.className = "btn";
+    b.innerHTML = ico("refresh") + "<span>Повторить ошибки · " + due + "</span>";
     b.setAttribute("aria-label", "Повторить ошибки сейчас: " + due + " " + plural(due, "карточка", "карточки", "карточек"));
     b.onclick = function () { hap("light"); try { V5().runReview(); } catch (e) { window.show("home"); } };
-    var first = $("shareBtn") || box.querySelector("button");
-    var host = (first && first.parentNode) || box;
-    host.insertBefore(b, first);
+    acts.insertBefore(b, acts.firstChild);
   }
 
   // ---------- 6. A11y pass ----------

@@ -122,6 +122,7 @@ function show(name) {
   window.scrollTo(0, 0);
   if (ver("6.1")) { if (name === "home") tg.BackButton.hide(); else tg.BackButton.show(); }
   if (name !== "quiz") hideSheet();
+  if (name !== "result" && typeof stopConfetti === "function") stopConfetti();
   if (name === "home") renderHome();
   if (name === "profile") renderProfile();
   if (name === "words" && window.lbRenderWords) window.lbRenderWords();
@@ -137,8 +138,8 @@ function renderHome() {
   var done = Math.min(todayRounds(), GOAL);
   $("ringFg").style.strokeDashoffset = 163.36 * (1 - done / GOAL);
   $("ringTxt").textContent = done + "/" + GOAL;
-  if (done >= GOAL) { $("goalTitle").textContent = "Цель дня есть 🎉"; $("goalSub").textContent = "Всё сверху — бонус. Можно отдыхать 💛"; }
-  else { $("goalTitle").textContent = "Цель дня: 1 раунд"; $("goalSub").textContent = currentStreak() > 0 ? "Серия " + currentStreak() + " дн. Держим огонь 🔥" : "2 минуты — уже победа"; }
+  if (done >= GOAL) { $("goalTitle").textContent = "Цель дня выполнена"; $("goalSub").textContent = "Всё сверху — бонус"; }
+  else { $("goalTitle").textContent = "Цель дня: 1 раунд"; $("goalSub").textContent = currentStreak() > 0 ? "Серия " + currentStreak() + " дн." : "2 минуты — уже победа"; }
   ["es", "en"].forEach(function (l) { var ks = Object.keys(DATA[l].topics), d = ks.filter(function (k) { return topicDone(l, k); }).length; $("dots_" + l).innerHTML = dots(d, ks.length); });
   LB.emit("home");
 }
@@ -294,7 +295,7 @@ function complete(score, n, xp) {
   $("resSub").textContent = S.todayRounds === GOAL ? "Цель дня есть. Дальше — бонус 💛" : "Даже 2 минуты — уже победа.";
   $("resScore").textContent = score + "/" + n;
   $("resXp").textContent = "+" + xp;
-  $("resStreak").textContent = S.streak + " 🔥";
+  $("resStreak").textContent = S.streak + " дн.";
   show("result"); haptic("success");
   if (score >= n - 1) confetti();
 }
@@ -321,7 +322,7 @@ function renderProfile() {
 // ================= ЗВУК, ТОСТЫ, КОНФЕТТИ =================
 function speakAnswer() { var c = Q.queue[Q.pos]; speak(c.say || c.o[c.a], DATA[Q.lang].tts); }
 function speak(text, lang) {
-  if (!("speechSynthesis" in window)) { toast("Озвучка недоступна тут 😕"); return; }
+  if (!("speechSynthesis" in window)) { toast("Озвучка недоступна"); return; }
   var u = new SpeechSynthesisUtterance(text); u.lang = lang; u.rate = 0.85;
   var v = speechSynthesis.getVoices().filter(function (x) { return x.lang && x.lang.indexOf(lang.slice(0, 2)) === 0; });
   if (v.length) u.voice = v[0];
@@ -329,13 +330,25 @@ function speak(text, lang) {
 }
 var toastT;
 function toast(m) { var t = $("toast"); t.textContent = m; t.classList.add("show"); clearTimeout(toastT); toastT = setTimeout(function () { t.classList.remove("show"); }, 1900); }
+var confettiRaf = 0;
+function stopConfetti() {
+  if (confettiRaf) { cancelAnimationFrame(confettiRaf); confettiRaf = 0; }
+  var cv = $("confetti");
+  if (cv && cv.getContext) cv.getContext("2d").clearRect(0, 0, cv.width, cv.height);
+}
 function confetti() {
   if (window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  stopConfetti();
   var cv = $("confetti"), ctx = cv.getContext("2d"); cv.width = innerWidth; cv.height = innerHeight;
-  var cols = ["#F59E3F", "#9D7CD8", "#10B981", "#F2F4FF", "#7AA2F7"], ps = [];
-  for (var i = 0; i < 110; i++) ps.push({ x: Math.random() * cv.width, y: -20 - Math.random() * cv.height * 0.5, w: 6 + Math.random() * 6, h: 8 + Math.random() * 8, vy: 2 + Math.random() * 3.5, vx: -1.5 + Math.random() * 3, r: Math.random() * 6, vr: -0.15 + Math.random() * 0.3, c: cols[i % cols.length] });
+  var cols = ["#F59E3F", "#8E90F5", "#12B886", "#F4F5F8", "#F4C44E"], ps = [];
+  for (var i = 0; i < 85; i++) ps.push({ x: Math.random() * cv.width, y: -20 - Math.random() * cv.height * 0.45, w: 5 + Math.random() * 5, h: 7 + Math.random() * 6, vy: 2 + Math.random() * 3.2, vx: -1.3 + Math.random() * 2.6, r: Math.random() * 6, vr: -0.14 + Math.random() * 0.28, c: cols[i % cols.length] });
   var t0 = performance.now();
-  (function f(t) { ctx.clearRect(0, 0, cv.width, cv.height); ps.forEach(function (p) { p.x += p.vx; p.y += p.vy; p.r += p.vr; ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.r); ctx.fillStyle = p.c; ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h); ctx.restore(); }); if (t - t0 < 2200) requestAnimationFrame(f); else ctx.clearRect(0, 0, cv.width, cv.height); })(t0);
+  (function f(t) {
+    ctx.clearRect(0, 0, cv.width, cv.height);
+    ps.forEach(function (p) { p.x += p.vx; p.y += p.vy; p.r += p.vr; ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.r); ctx.fillStyle = p.c; ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h); ctx.restore(); });
+    if (t - t0 < 2000 && current === "result") confettiRaf = requestAnimationFrame(f);
+    else { confettiRaf = 0; ctx.clearRect(0, 0, cv.width, cv.height); }
+  })(t0);
 }
 
 // ================= СТАРТ =================
@@ -353,9 +366,9 @@ function applySafeAreas() {
 var user = null;
 if (tg) {
   tg.ready(); tg.expand();
-  if (ver("6.1")) { try { tg.setHeaderColor(ver("6.9") ? "#13151F" : "bg_color"); } catch (e) {} try { tg.setBackgroundColor("#13151F"); } catch (e) {} tg.BackButton.onClick(goBack); }
+  if (ver("6.1")) { try { tg.setHeaderColor(ver("6.9") ? "#0E0F14" : "bg_color"); } catch (e) {} try { tg.setBackgroundColor("#0E0F14"); } catch (e) {} tg.BackButton.onClick(goBack); }
   if (ver("7.7") && tg.disableVerticalSwipes) tg.disableVerticalSwipes();
-  if (ver("7.10") && tg.setBottomBarColor) tg.setBottomBarColor("#0D0F17");
+  if (ver("7.10") && tg.setBottomBarColor) tg.setBottomBarColor("#0B0C11");
   applySafeAreas();
   if (tg.onEvent) {
     try { tg.onEvent("safeAreaChanged", applySafeAreas); tg.onEvent("contentSafeAreaChanged", applySafeAreas); } catch (e) {}
@@ -364,7 +377,7 @@ if (tg) {
 }
 var nm = (user && user.first_name) || "друг";
 $("uname").textContent = nm;
-function setInitial() { var ch = Array.from(nm.trim())[0] || "🙂"; $("avIn").textContent = ch.toUpperCase(); }
+function setInitial() { var ch = Array.from(nm.trim())[0] || "A"; $("avIn").textContent = ch.toUpperCase(); }
 setInitial();
 if (user && (user.photo_url || user.id)) {
   var avaFallback = user.id ? "https://lingo-brain-bot.lingobrain.workers.dev/ava/" + user.id + ".jpg" : "";
@@ -376,10 +389,10 @@ if (user && (user.photo_url || user.id)) {
   };
   im.src = user.photo_url || avaFallback;
 }
-var POKES = ["Ты зашёл — это уже победа 💛", "Привет-привет 👋", "Мозг, мы справимся 🧠", "2 минуты — и день засчитан ⚡", "Горжусь тобой 🔥"];
+var POKES = ["Ты зашёл — это уже победа", "Привет! 2 минуты — и день засчитан", "Одна карточка за раз", "Горжусь твоей серией"];
 function poke() { haptic("soft"); toast(pick(POKES)); }
 var hr = new Date().getHours();
-$("hello").textContent = (hr >= 5 && hr < 12) ? "Доброе утро ☀️" : (hr >= 12 && hr < 18) ? "Привет 👋" : (hr >= 18 && hr < 23) ? "Добрый вечер 🌙" : "Доброй ночи 🌙";
+$("hello").textContent = (hr >= 5 && hr < 12) ? "Доброе утро" : (hr >= 12 && hr < 18) ? "Добрый день" : (hr >= 18 && hr < 23) ? "Добрый вечер" : "Доброй ночи";
 document.addEventListener("keydown", function (e) {
   if (e.key !== "Escape") return;
   var ov = $("cardOv"); if (ov && ov.classList.contains("on")) { ov.classList.remove("on"); return; }

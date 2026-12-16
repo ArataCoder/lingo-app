@@ -31,7 +31,7 @@
     try {
       props = props || {};
       var id = sid();
-      var base = { app_version: "7.0", tg_platform: (tg && tg.platform) || "web", tg_version: (tg && tg.version) || "" };
+      var base = { app_version: "8.0", tg_platform: (tg && tg.platform) || "web", tg_version: (tg && tg.version) || "" };
       for (var k in props) base[k] = props[k];
       if (cfg.posthogKey) {
         var pp = { distinct_id: id, $process_person_profile: false, $lib: "lingo-mini-app" };
