@@ -2,7 +2,7 @@
 
 > Читать ПЕРВЫМ, если ты новый разработчик или другой ИИ-ассистент.
 > Правило: после КАЖДОЙ версии обновлять этот файл (раздел «Журнал версий» + «Статус» + «Что дальше»).
-> Последнее обновление: v9.3 (анти-AI-слоп редизайн «Warm Tactile Studio»: тёплый матовый эспрессо-сланец `#171512`, натуральные пигменты терракота/кобальт/шалфей/мёд без неона и фиолетово-циановых градиентов, тактильные 3D-кнопки, `Rubik` + `Onest`, 4 мягкие палитры Lingo Plus), 16 декабря 2026.
+> Последнее обновление: v9.4 (пакет для публикации в каталогах Telegram Mini Apps: двуязычная `privacy.html` + `/privacy` в боте, EN-локализация профиля бота, favicon/Open Graph в `index.html`, ассеты и превью `9:16` в палитре Warm Tactile Studio + Store Kit для `@BotFather`), 16 декабря 2026.
 
 ---
 
@@ -494,3 +494,10 @@ LB.handle("share", function () { ... return true; });
   - Физическая тактильность вместо свечения: кнопки с объёмным 3D-бортиком (`box-shadow: 0 3px 0 var(--acc-lip)`), который плавно утапливается на `2px` при нажатии, тонкий верхний хайлайт на матовых карточках и естественная кривая `cubic-bezier(.22, 1, .36, 1)`.
   - Шрифтовая пара: выразительный **`Rubik`** для заголовков + читаемый **`Onest`** для интерфейса и текстов (полная кириллица и испанские диакритики).
   - 4 цветовые палитры Lingo Plus переименованы и пересобраны без неона: **«Терракота»**, **«Океан»**, **«Матча»**, **«Мёд»** (с автоматической миграцией сохранённых v9.2 значений `sunset/neon/emerald/gold`); рамка и 4-й стиль карточки также переведены из «Неона» в спокойные **«Кобальт»** и **«Сапфир»** с сохранением совместимости ID на сервере.
+
+## v9.4 — Store & Catalog Publication Pack (16 декабря 2026)
+
+- **Политика конфиденциальности и маршруты:** добавлена двуязычная RU/EN страница `privacy.html` в палитре Warm Tactile Studio (`#171512` / `#211E1A` / `#EE8B3B`), описывающая работу с D1, кэш `/ava/`, локальную обработку микрофона, `CloudStorage` / `localStorage`, PostHog EU, `/api/event`, `/api/client-log`, Telegram Stars (`/paysupport`) и удаление данных через `/feedback`; в `tools/deploy-cf.cjs` добавлен инлайн-маршрут `/privacy.html`, ремап `/privacy` → `/privacy.html`, `/favicon.ico` → `/assets/brand/icon-512.png`, и `APP_VERSION = "v9.4"`.
+- **Бот и EN-локализация (`bot/worker.js` `v9.4`):** добавлена команда `/privacy` с прямой кнопкой на `privacy.html`, добавлены `descriptionEn` / `shortDescriptionEn`, при вызове `/setup` описания бота дополнительно устанавливаются для `language_code: "en"`. Расширены тесты `tests/worker-social.test.mjs`.
+- **SEO / Open Graph и интерфейс:** в `index.html` добавлены `favicon`, `apple-touch-icon`, `canonical`, Open Graph и Twitter-теги со ссылкой на `assets/brand/og-cover.png?v=1`, все стили и скрипты переведены на `?v=94`, в `#scr_profile .prof-note` добавлена ссылка `Конфиденциальность` (`.prof-priv` в `css/app.css`), `BUILD = "v9.4"` в `js/core.js`.
+- **Store Kit в палитре Warm Tactile Studio:** сгенерированы и проверены `assets/brand/icon-512.png` (512×512), `assets/brand/bot-avatar.png` (640×640), `assets/brand/og-cover.png` (1280×720), `assets/brand/bot-desc-640x360.png` (640×360), плюс 5 портретных превью 9:16 (1080×1920) и `STORE_TEXTS_RU_EN.txt` (упакованы в `lingo-v9.4-store-kit.zip`).

@@ -7,7 +7,7 @@
 // Binding D1 (имя DB): база lingo-brain-db
 // Настройка одним кликом: открой https://<твой-воркер>.workers.dev/setup?key=<SETUP_KEY>
 
-const WORKER_VERSION = "v9.3";
+const WORKER_VERSION = "v9.4";
 const APP_URL = "https://lingo-brain-app.lingobrain.workers.dev/";
 const APP_URL_FALLBACK = "https://aratacoder.github.io/lingo-app/";
 const BOT_USERNAME = "LingoBrainBOT";
@@ -110,7 +110,8 @@ const BOT = {
     { command: "remind", description: "⏰ Напоминания" },
     { command: "help", description: "❓ Как это работает" },
     { command: "feedback", description: "📝 Написать отзыв" },
-    { command: "paysupport", description: "⭐ Вопросы по оплате" }
+    { command: "paysupport", description: "⭐ Вопросы по оплате" },
+    { command: "privacy", description: "🔒 Конфиденциальность" }
   ],
   description: [
     "🧠 Lingo Brain: языки для СДВГ-мозга · 94 темы.",
@@ -125,7 +126,20 @@ const BOT = {
     "Все 94 темы бесплатны по порядку. Lingo Plus открывает все темы сразу, бесплатные заморозки и косметику Nano Banana ⭐",
     "Жми «Начать» 👇"
   ].join(NL),
-  shortDescription: "Испанский и английский для СДВГ-мозга: раунды по 2 минуты, говоришь вслух, без зубрёжки 🧠"
+  shortDescription: "Испанский и английский для СДВГ-мозга: раунды по 2 минуты, говоришь вслух, без зубрёжки 🧠",
+  descriptionEn: [
+    "🧠 Lingo Brain: ADHD-friendly Spanish & English trainer · 94 topics.",
+    "",
+    "🇪🇸 Spanish from scratch (A0 → B1)",
+    "🇬🇧 Spoken & IT English (B1 → C1): work, interviews, AI & relocation",
+    "",
+    "⏱ 2-minute micro-rounds (or 45s Low-Energy mode)",
+    "🔊 3,192 phrases voiced by natural neural speech + live dialogues",
+    "🧊 Zero-guilt streak freezes",
+    "",
+    "All 94 topics are free step-by-step. Optional Lingo Plus unlocks everything at once in Telegram Stars ⭐"
+  ].join(NL),
+  shortDescriptionEn: "ADHD-friendly Spanish & English trainer: 2-min rounds, 94 topics, native audio & real dialogues 🧠"
 };
 
 const TEXT = {
@@ -158,6 +172,14 @@ const TEXT = {
   app: "Поехали! Одна кнопка, и ты в деле 👇",
   feedbackAsk: FEEDBACK_MARK + ": что улучшить или что сломалось? Ответь на это сообщение 👇",
   feedbackThanks: "Спасибо! 💛 Прочитаю лично. Ты делаешь Lingo Brain лучше.",
+  privacy: [
+    "<b>Конфиденциальность Lingo Brain</b> 🔒",
+    "",
+    "• <b>Cloudflare D1:</b> храним Telegram ID, имя, аватар профиля (кэш 24 ч), прогресс (XP, серия, темы, слова), расписание напоминаний, друзей и метаданные платежей Telegram Stars (без карточных данных).",
+    "• <b>Микрофон:</b> запись речи в «Повтори вслух» остаётся строго локально на твоём устройстве и никуда не загружается.",
+    "• <b>Аналитика:</b> PostHog (EU) + события /api/event и логи ошибок /api/client-log — без рекламы и передачи данных третьим лицам.",
+    "• <b>Удаление данных:</b> напиши /feedback с запросом удалить аккаунт, и мы сотрём все записи из D1."
+  ].join(NL),
   paysupport: [
     "<b>Вопросы по оплате</b> ⭐",
     "",
@@ -1279,6 +1301,13 @@ async function onUpdate(update, env) {
   if (cmd === "help") return send(env, chatId, TEXT.help, { reply_markup: appKeyboard() });
   if (cmd === "remind") return onRemindCmd(m, env);
   if (cmd === "paysupport") return send(env, chatId, TEXT.paysupport);
+  if (cmd === "privacy") {
+    return send(env, chatId, TEXT.privacy, {
+      reply_markup: {
+        inline_keyboard: [[{ text: "🔒 Политика конфиденциальности", url: APP_URL + "privacy.html" }]]
+      }
+    });
+  }
   if (cmd === "feedback") {
     return send(env, chatId, TEXT.feedbackAsk, {
       reply_markup: { force_reply: true, input_field_placeholder: "Мне бы хотелось…" }
@@ -1318,6 +1347,8 @@ async function setup(request, url, env) {
   out.setMyCommands = await tg(env, "setMyCommands", { commands: BOT.commands });
   out.setMyDescription = await tg(env, "setMyDescription", { description: BOT.description });
   out.setMyShortDescription = await tg(env, "setMyShortDescription", { short_description: BOT.shortDescription });
+  out.setMyDescriptionEn = await tg(env, "setMyDescription", { description: BOT.descriptionEn, language_code: "en" });
+  out.setMyShortDescriptionEn = await tg(env, "setMyShortDescription", { short_description: BOT.shortDescriptionEn, language_code: "en" });
   out.setChatMenuButton = await tg(env, "setChatMenuButton", {
     menu_button: { type: "web_app", text: BOT.menuButtonText, web_app: { url: APP_URL } }
   });

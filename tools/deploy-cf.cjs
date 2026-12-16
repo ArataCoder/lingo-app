@@ -9,7 +9,7 @@ const ACC = "6744b480c4663e86edadcfff8ecbeed3";
 const D1_ID = "a6acc254-9562-4724-b94b-f9a8f448a521";
 const TOKEN = (process.env.CF_API_TOKEN || "").trim();
 const API = "https://api.cloudflare.com/client/v4/accounts/" + ACC + "/workers/scripts";
-const APP_VERSION = "v9.3";
+const APP_VERSION = "v9.4";
 
 if (!TOKEN) {
   console.log("CF_API_TOKEN is not set — skipping Cloudflare deploy.");
@@ -50,6 +50,7 @@ async function deployApp() {
     }
   };
   F["/index.html"] = fs.readFileSync("index.html", "utf8");
+  F["/privacy.html"] = fs.readFileSync("privacy.html", "utf8");
   walk("css");
   walk("js");
   walk("content");
@@ -69,6 +70,8 @@ async function deployApp() {
     "    const u = new URL(req.url);",
     "    let p = u.pathname;",
     '    if (p === "/" || p === "") p = "/index.html";',
+    '    if (p === "/privacy") p = "/privacy.html";',
+    '    if (p === "/favicon.ico") p = "/assets/brand/icon-512.png";',
     '    if (p === "/__build") {',
     '      return new Response(JSON.stringify({ build: BUILD, etag: ETAG, files: Object.keys(F).length, mode: "inline" }), {',
     '        headers: { ...SEC, "content-type": "application/json; charset=utf-8", "cache-control": "no-store", "access-control-allow-origin": "*" }',

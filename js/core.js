@@ -10,7 +10,7 @@
   "use strict";
   var hooks = {}, handlers = {}, seen = {}, sent = 0;
   var LOG_URL = "https://lingo-brain-bot.lingobrain.workers.dev/api/client-log";
-  var BUILD = "v9.3";
+  var BUILD = "v9.4";
 
   var ICONS = {
     home: '<path d="M3.5 10.5 12 3.5l8.5 7"/><path d="M5.5 9.5v9.5a1.5 1.5 0 0 0 1.5 1.5h10a1.5 1.5 0 0 0 1.5-1.5V9.5"/><path d="M9.5 20.5v-5.5a1 1 0 0 1 1-1h3a1 1 0 0 1 1 1v5.5"/>',

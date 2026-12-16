@@ -267,7 +267,7 @@ ok("missing tz keeps the stored one", db.prepare("SELECT tz FROM remind WHERE us
   ok("non-admin /logs hidden", sent.length === 1 && !/Последние ошибки/.test(sent[0].text));
   // /api/health?key=K includes last_remind and version
   const h = await (await W.fetch(new Request("https://x.dev/api/health?key=K"), env)).json();
-  ok("admin health includes version, last_remind, logs24h", h.version === "v9.3" && !!h.last_remind && typeof h.logs24h === "number");
+  ok("admin health includes version, last_remind, logs24h", h.version === "v9.4" && !!h.last_remind && typeof h.logs24h === "number");
   // Empty client log rejected
   ok("empty client log -> 400", (await post("/api/client-log", { message: "   " })).status === 400);
   // Multi-payment refund preserves lifetime support donation
@@ -412,7 +412,25 @@ ok("missing tz keeps the stored one", db.prepare("SELECT tz FROM remind WHERE us
   const badBtn = sent[0] && sent[0].reply_markup && sent[0].reply_markup.inline_keyboard[0][0];
   ok("v9.0 invalid topic_ param falls back to standard /start without ?topic=",
     sent.length === 1 && !!badBtn && !!badBtn.web_app && !badBtn.web_app.url.includes("?topic="));
+
+  // 7) v9.4 /privacy command & /setup EN descriptions
+  sent = []; await hook("/privacy", uid, "Leo");
+  const privMsg = sent[0] || {};
+  const privBtn = privMsg.reply_markup && privMsg.reply_markup.inline_keyboard && privMsg.reply_markup.inline_keyboard[0] && privMsg.reply_markup.inline_keyboard[0][0];
+  ok("v9.4 /privacy replies with policy summary and privacy.html URL button",
+    sent.length === 1 && /Cloudflare D1/.test(privMsg.text) && /PostHog/.test(privMsg.text) &&
+    !!privBtn && privBtn.url === "https://lingo-brain-app.lingobrain.workers.dev/privacy.html");
+
+  sent = [];
+  globalThis.tgReply = (url) => url.endsWith("/getMe") ? { ok: true, result: { username: "LingoBrainBOT" } } : null;
+  const setupRes = await W.fetch(new Request("https://x.dev/setup?key=K"), env);
+  const setupJson = await setupRes.json().catch(() => ({}));
+  globalThis.tgReply = null;
+  ok("v9.4 /setup configures default RU + EN localized bot descriptions and privacy command",
+    setupRes.status === 200 && setupJson.version === "v9.4" && setupJson.allOk === true &&
+    sent.some((m) => Array.isArray(m.commands) && m.commands.some((c) => c.command === "privacy")) &&
+    sent.some((m) => typeof m.description === "string" && m.language_code === "en") &&
+    sent.some((m) => typeof m.short_description === "string" && m.language_code === "en"));
 }
 console.log(fails ? "WORKER TESTS FAILED: " + fails : "WORKER TESTS ALL PASSED");
 process.exit(fails ? 1 : 0);
-

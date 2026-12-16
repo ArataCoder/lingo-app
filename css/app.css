@@ -1674,6 +1674,8 @@ body.focus .screen { padding-bottom: calc(28px + var(--safe-bottom)); }
 .lbsup-preview .lb-ic { width: 16px; height: 16px; }
 
 .prof-note { color: var(--dim); font-size: 12.5px; text-align: center; line-height: 1.45; padding: 4px 8px 8px; }
+.prof-priv { color: var(--muted); text-decoration: underline; text-underline-offset: 2px; }
+.prof-priv:hover { color: var(--text); }
 
 /* ==========================================================================
    WORDS SCREEN
