@@ -9,7 +9,7 @@ const ACC = "6744b480c4663e86edadcfff8ecbeed3";
 const D1_ID = "a6acc254-9562-4724-b94b-f9a8f448a521";
 const TOKEN = (process.env.CF_API_TOKEN || "").trim();
 const API = "https://api.cloudflare.com/client/v4/accounts/" + ACC + "/workers/scripts";
-const APP_VERSION = "v9.4";
+const APP_VERSION = "v10.0";
 
 if (!TOKEN) {
   console.log("CF_API_TOKEN is not set — skipping Cloudflare deploy.");

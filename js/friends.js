@@ -165,7 +165,7 @@
     tier: "free",
     perks: { unlockAll: false, freeFreezes: false, xpBoost: false, customMoods: false, allCosmetics: false, founder: false }
   };
-  var COS = { theme: "classic", frame: "", title: "", mood: "auto", badge: true, demo: false };
+  var COS = { theme: "classic", frame: "", title: "", mood: "auto", badge: true };
   try {
     var savedPrem = JSON.parse(localStorage.getItem(PKEY) || "null");
     if (savedPrem && typeof savedPrem === "object") {
@@ -200,6 +200,7 @@
   try { COS = Object.assign(COS, JSON.parse(localStorage.getItem(CKEY) || "null") || {}); } catch (e) {}
   if (COS.mood && LEGACY_MOOD_MAP[COS.mood]) COS.mood = LEGACY_MOOD_MAP[COS.mood];
   function saveCos() { try { localStorage.setItem(CKEY, JSON.stringify(COS)); } catch (e) {} }
+  if ("demo" in COS) { delete COS.demo; saveCos(); }
   function applyMood() {
     var has = LB.hasPerk && LB.hasPerk("customMoods");
     var m = (has && VALID_MOODS.indexOf(COS.mood) >= 0) ? COS.mood : "auto";
@@ -209,8 +210,7 @@
 
   LB.premium = function () {
     var real = !!(PREM.active && PREM.until * 1000 > Date.now());
-    var active = real || !!COS.demo;
-    var tier = real ? (PREM.tier && PREM.tier !== "free" ? PREM.tier : "plus") : (COS.demo ? "founder" : "free");
+    var tier = real ? (PREM.tier && PREM.tier !== "free" ? PREM.tier : "plus") : "free";
     var perks;
     if (real) {
       var hasPlus = tier === "plus" || tier === "founder";
@@ -226,16 +226,13 @@
       } else {
         perks = { unlockAll: hasPlus, freeFreezes: hasPlus, xpBoost: hasPlus, customMoods: hasPlus, allCosmetics: true, founder: tier === "founder" };
       }
-    } else if (COS.demo) {
-      perks = { unlockAll: true, freeFreezes: true, xpBoost: true, customMoods: true, allCosmetics: true, founder: true };
     } else {
       perks = { unlockAll: false, freeFreezes: false, xpBoost: false, customMoods: false, allCosmetics: false, founder: false };
     }
     return {
       enabled: !!PREM.enabled,
-      active: active,
+      active: real,
       real: real,
-      demo: !!COS.demo,
       until: Number(PREM.until) || 0,
       stars: Number(PREM.stars) || 150,
       tiers: Array.isArray(PREM.tiers) && PREM.tiers.length ? PREM.tiers.slice() : [75, 150, 350],
@@ -353,28 +350,25 @@
     if (now !== was || nowTier !== wasTier) LB.emit("premium", now);
   }
 
-  window.lbToggleDemo = function () {
-    COS.demo = !COS.demo;
-    if (COS.demo) {
-      if (COS.theme === "classic") COS.theme = "aurora";
-      if (!COS.frame || COS.frame === "default") COS.frame = "founder";
-      if (!COS.title || COS.title === "newbie") COS.title = "founder";
-    }
-    saveCos(); hap("medium");
-    closePlusModal();
-    applyCosmetics();
-    if (window.current === "friends") render();
-    if (window.current === "ach") renderAchScreen();
-    LB.emit("premium", LB.isPremium());
-    note(COS.demo
-      ? "🎁 Тест Lingo Plus включён! 94 темы сразу, щит 0 XP, +25% XP, 4 темы UI и 3D-рамки"
-      : "🔕 Тест-режим Lingo Plus выключен");
-  };
+  var TIER_ORDER = { free: 0, coffee: 1, plus: 2, founder: 3 };
+  function pollPaidSync(expectedRank, attempt) {
+    var delays = [350, 1100, 2400, 4200, 6500];
+    if (attempt >= delays.length) return;
+    setTimeout(function () {
+      var cur = LB.premium();
+      if (cur.real && (TIER_ORDER[cur.tier] || 0) >= expectedRank) return;
+      if (BUSY) { pollPaidSync(expectedRank, attempt + 1); return; }
+      sync(true).then(function () {
+        var next = LB.premium();
+        if (!next.real || (TIER_ORDER[next.tier] || 0) < expectedRank) pollPaidSync(expectedRank, attempt + 1);
+      });
+    }, delays[attempt]);
+  }
 
   LB.buyPremium = function (tier) {
     var stars = [75, 150, 350].indexOf(Number(tier)) >= 0 ? Number(tier) : 150;
     if (!tg || !tg.openInvoice || !ver("6.1")) {
-      note("⭐ Оплата звёздами работает в Telegram. Попробуй «Примерить бесплатно» 🎁");
+      note("⭐ Оплата звёздами работает внутри Telegram через @" + BOT);
       return Promise.resolve(false);
     }
     trk("premium_checkout", { tier: stars });
@@ -388,7 +382,7 @@
           trk("premium_" + status, { tier: stars });
           if (status === "paid") {
             hap("medium");
-            COS.demo = false;
+            var expectedRank = stars >= 350 ? 3 : (stars >= 150 ? 2 : 1);
             COS.frame = stars >= 350 ? "founder" : (stars >= 150 ? "aurora" : "gold");
             COS.title = stars >= 350 ? "founder" : "vip";
             COS.theme = stars >= 350 ? "cyber" : (stars >= 150 ? "aurora" : "gold");
@@ -400,7 +394,8 @@
                 ? "⭐ Lingo Plus активирован навсегда! Все 94 темы, щит 0 XP, +25% XP, 4 темы интерфейса и рамка «Аврора» твои!"
                 : "☕ Спасибо за кофе! Золотая 3D-рамка, титул «Меценат» и 4 стиля карточки открыты навсегда 💛"));
             sync(true).then(function () {
-              if (!LB.premium().real) setTimeout(function () { sync(true); }, 1200);
+              var cur = LB.premium();
+              if (!cur.real || (TIER_ORDER[cur.tier] || 0) < expectedRank) pollPaidSync(expectedRank, 0);
             });
           }
           res(status === "paid");
@@ -629,7 +624,7 @@
         if (!f) return;
         if (!f.check(st)) {
           hap("light");
-          if (f.vip) window.lbOpenPlus("Открой коллекционную рамку и все 94 темы сразу");
+          if (f.vip) window.lbOpenPlus("Открой коллекционную рамку и все 94 темы сразу", f.reqTier === "founder" ? 350 : (f.reqTier === "plus" ? 150 : 75));
           else note("Чтобы открыть рамку «" + f.name + "»: " + f.desc);
           return;
         }
@@ -644,7 +639,7 @@
         if (!md) return;
         if (!LB.hasPerk("customMoods")) {
           hap("light");
-          window.lbOpenPlus("Открой 4 сочные цветовые темы интерфейса с Lingo Plus");
+          window.lbOpenPlus("Открой 4 цветовые темы интерфейса с Lingo Plus", 150);
           return;
         }
         COS.mood = (COS.mood === md.id) ? "auto" : md.id;
@@ -661,7 +656,7 @@
         if (!t) return;
         if (!t.check(st)) {
           hap("light");
-          if (t.vip) window.lbOpenPlus("Открой коллекционную рамку и все 94 темы сразу");
+          if (t.vip) window.lbOpenPlus("Открой коллекционный титул и все 94 темы сразу", t.reqTier === "founder" ? 350 : 75);
           else note("Чтобы открыть титул «" + t.label + "»: " + t.desc);
           return;
         }
@@ -774,12 +769,8 @@
     var pr = LB.premium(), active = pr.active;
     box.classList.toggle("on", active);
     if (active) {
-      var badge = pr.demo
-        ? "Тест-режим"
-        : (pr.tier === "founder" ? "Основатель" : (pr.tier === "plus" ? "Lingo Plus" : "Кофе · Меценат"));
-      var headline = pr.demo
-        ? "Тест-режим Lingo Plus активен"
-        : (pr.tier === "founder" ? "Клуб Основателей Lingo Brain" : (pr.tier === "plus" ? "Lingo Plus активен навсегда!" : "Спасибо за поддержку Lingo Brain!"));
+      var badge = pr.tier === "founder" ? "Основатель" : (pr.tier === "plus" ? "Lingo Plus" : "Кофе · Меценат");
+      var headline = pr.tier === "founder" ? "Клуб Основателей Lingo Brain" : (pr.tier === "plus" ? "Lingo Plus активен навсегда!" : "Спасибо за поддержку Lingo Brain!");
       var summary = pr.perks.founder
         ? "Все 94 темы сразу, щит серии 0 XP, +25% XP, 4 цветовые темы UI, легендарная 3D-рамка и титул «Основатель»."
         : (pr.perks.unlockAll
@@ -791,9 +782,7 @@
         '<div class="lbsup-act"><span class="lbsup-badge">' + esc(badge) + "</span>" +
         '<div class="lbsup-btns"><button type="button" class="lbsup-preview" onclick="show(\'ach\')">Стиль</button>' +
         '<button type="button" class="lbsup-preview" onclick="lbCard()">Карточка</button>' +
-        (pr.demo
-          ? '<button type="button" class="lbsup-preview" onclick="lbToggleDemo()">Выкл тест</button>'
-          : '<button type="button" class="lbsup-preview" onclick="lbOpenPlus()">Плюсы</button>') +
+        '<button type="button" class="lbsup-preview" onclick="lbOpenPlus()">Плюсы</button>' +
         "</div></div>";
     } else {
       box.innerHTML =
@@ -809,9 +798,8 @@
           '<button type="button" class="lbsup-tier hit" id="lbSupBtn" data-tier="150"><strong>150 ★</strong><small>Plus · Хит</small></button>' +
           '<button type="button" class="lbsup-tier" data-tier="350"><strong>350 ★</strong><small>Основатель</small></button>' +
         "</div>" +
-        '<div class="lbsup-subrow">' +
+        '<div class="lbsup-subrow single">' +
           '<button type="button" style="white-space:normal;line-height:1.2" onclick="lbOpenPlus()">Подробнее о Lingo Plus</button>' +
-          '<button type="button" style="white-space:normal;line-height:1.2" onclick="lbToggleDemo()">Примерить бесплатно</button>' +
         "</div>";
       Array.prototype.forEach.call(box.querySelectorAll(".lbsup-tier"), function (b) {
         b.onclick = function () { hap("light"); LB.buyPremium(Number(b.getAttribute("data-tier")) || 150); };
@@ -851,16 +839,6 @@
   }
   function syncPlusModalState() {
     var m = $("lbPlusModal"); if (!m) return;
-    var demoBtn = $("plusDemoBtn");
-    if (demoBtn) {
-      var pr = LB.premium();
-      if (pr.real) {
-        demoBtn.style.display = "none";
-      } else {
-        demoBtn.style.display = "";
-        demoBtn.textContent = pr.demo ? "Выключить тест-режим" : "Примерить все функции бесплатно";
-      }
-    }
     applyPlusSelection(selectedTier);
   }
   function ensurePlusModal() {
@@ -896,7 +874,6 @@
           '<div class="plus-perk dimmed" data-min="350"><span class="plus-perk-ic">' + plusIco("star") + '</span><div class="plus-perk-bd"><b>Легендарный статус «Основатель»</b><small>3D-рамка с короной и особый титул в рейтинге</small></div></div>' +
         "</div>" +
         '<button type="button" class="plus-cta" id="plusBuyBtn">Открыть Lingo Plus навсегда · 150 ★</button>' +
-        '<button type="button" class="plus-demo" id="plusDemoBtn" onclick="lbToggleDemo()">Примерить все функции бесплатно</button>' +
         '<p class="plus-trust">Разовый платёж навсегда · Без скрытых подписок · Базовый курс всегда бесплатен</p>' +
       "</div>";
     document.body.appendChild(m);

@@ -152,10 +152,22 @@ const SKIP_ONB = `try { if (!localStorage.getItem('lingo_p')) localStorage.setIt
     await r.ctx.close();
   }
 
-  // 3. v9.0: 94 topics, strict ADHD sequential unlock, Lingo Plus modal, VIP perks & ?topic= deep link
+  // 3. v10.0: 94 topics, strict ADHD sequential unlock, no free demo bypass, paid Lingo Plus perks & ?topic= deep link
   {
-    const DONE_ONB = `try { if (!localStorage.getItem('lingo_p')) localStorage.setItem('lingo_p', JSON.stringify({ onb: 1, lang: 'es', lvl: { es: 1 }, seen: {}, rem: { on: false, hour: 19 } })); } catch (e) {}`;
+    const DONE_ONB = `try { if (!localStorage.getItem('lingo_p')) localStorage.setItem('lingo_p', JSON.stringify({ onb: 1, lang: 'es', lvl: { es: 1 }, seen: {}, rem: { on: false, hour: 19 } })); localStorage.setItem('lingo_cosmetic', JSON.stringify({ theme: 'aurora', frame: 'founder', title: 'founder', mood: 'ocean', badge: true, demo: true })); } catch (e) {}`;
     const r = await open(br, { seed: DONE_ONB });
+    const noBypass = await r.p.evaluate(() => {
+      show('profile');
+      const cos = JSON.parse(localStorage.getItem('lingo_cosmetic') || '{}');
+      const supText = document.getElementById('lbSupBox')?.textContent || '';
+      return {
+        hasToggle: typeof window.lbToggleDemo !== 'undefined',
+        hasDemoKey: 'demo' in cos,
+        isPrem: !!(window.LB && LB.isPremium && LB.isPremium()),
+        hasTryFree: /Примерить бесплатно/i.test(supText)
+      };
+    });
+    ok(!noBypass.hasToggle && !noBypass.hasDemoKey && !noBypass.isPrem && !noBypass.hasTryFree, 'v10.0: free demo bypass removed & legacy demo:true purged', JSON.stringify(noBypass));
     const adhd = await r.p.evaluate(() => {
       const cat = window.__v3 && window.__v3.V && window.__v3.V.cat;
       if (!cat) return { total: 0, blocks: 0, bad: ['no cat'] };
@@ -173,29 +185,45 @@ const SKIP_ONB = `try { if (!localStorage.getItem('lingo_p')) localStorage.setIt
     });
     ok(adhd.total === 94 && adhd.blocks === 12 && adhd.bad.length === 0, 'v9.0: 94 topics across 12 blocks with strict sequential ADHD unlock', JSON.stringify(adhd));
     await r.p.evaluate(() => window.lbOpenPlus('test')); await r.p.waitForTimeout(250);
-    ok(await r.p.isVisible('#lbPlusModal') && await r.p.isVisible('#plusClose') && await r.p.isVisible('#plusBuyBtn'), 'v9.2: Lingo Plus showcase modal & buy CTA open cleanly');
+    const modalClean = await r.p.evaluate(() => ({
+      open: !!document.querySelector('#lbPlusModal.on'),
+      close: !!document.getElementById('plusClose'),
+      buy: !!document.getElementById('plusBuyBtn'),
+      demoBtn: !!document.getElementById('plusDemoBtn')
+    }));
+    ok(modalClean.open && modalClean.close && modalClean.buy && !modalClean.demoBtn, 'v10.0: Lingo Plus modal opens cleanly with buy CTA and zero demo button', JSON.stringify(modalClean));
     await r.p.click('#lbPlusModal .plus-tier[data-tier="75"]'); await r.p.waitForTimeout(150);
     const tier75 = await r.p.evaluate(() => ({ dimmed: document.querySelectorAll('#lbPlusModal .plus-perk.dimmed').length, cta: document.getElementById('plusBuyBtn')?.textContent || '' }));
     ok(tier75.dimmed >= 4 && /75/.test(tier75.cta), 'v9.2: selecting 75★ highlights coffee perks & updates CTA', JSON.stringify(tier75));
     await r.p.click('#plusClose'); await r.p.waitForTimeout(150);
-    await r.p.evaluate(() => window.lbToggleDemo()); await r.p.waitForTimeout(250);
-    await r.p.evaluate(() => show('ach')); await r.p.waitForTimeout(250);
-    const moodsN = await r.p.evaluate(() => document.querySelectorAll('.ach-moods button').length);
-    ok(moodsN === 4, 'v9.2: 4 selectable Plus interface moods shown on style screen', 'moods=' + moodsN);
     await r.p.evaluate(() => window.lbPeek && window.lbPeek('Тест пик!', 'peek')); await r.p.waitForTimeout(200);
     ok(await r.p.isVisible('#lbPeek.show .lb-peek-btn'), 'v9.2: Peek-a-boo mascot pops in cleanly');
-    const vip = await r.p.evaluate(() => {
+    await r.ctx.close();
+
+    // Paid server-verified Lingo Plus state unlocks all 94 topics, 0 XP shield & 4 UI moods
+    const PAID_SEED = `try {
+      localStorage.setItem('lingo_p', JSON.stringify({ onb: 1, lang: 'es', lvl: { es: 1 }, seen: {}, rem: { on: false, hour: 19 } }));
+      localStorage.setItem('lingo_premium', JSON.stringify({
+        enabled: false, active: true, until: Math.floor(Date.now() / 1000) + 86400 * 365, stars: 150, tiers: [75, 150, 350], tier: 'plus',
+        perks: { unlockAll: true, freeFreezes: true, xpBoost: true, customMoods: true, allCosmetics: true, founder: false }
+      }));
+    } catch (e) {}`;
+    const rp = await open(br, { seed: PAID_SEED });
+    await rp.p.evaluate(() => show('ach')); await rp.p.waitForTimeout(250);
+    const moodsN = await rp.p.evaluate(() => document.querySelectorAll('.ach-moods button:not(.lk)').length);
+    ok(moodsN === 4, 'v10.0: paid Lingo Plus unlocks all 4 selectable interface moods', 'moods=' + moodsN);
+    const vip = await rp.p.evaluate(() => {
       const cat = window.__v3.V.cat;
       let openN = 0;
       for (const tr of cat.tracks) for (const b of tr.blocks) for (const tp of b.topics) if (window.__v3.isOpen(tp.id)) openN++;
       show('profile');
       return { openN, fz: document.getElementById('v3fzBuy')?.textContent || '' };
     });
-    ok(vip.openN === 94 && /0 XP/.test(vip.fz), 'v9.0: Lingo Plus unlocks all 94 topics & 0 XP streak shield', JSON.stringify(vip));
-    await r.p.goto(BASE + '/index.html?topic=en.modern.ai'); await r.p.waitForTimeout(2200);
-    const dl = await r.p.evaluate(() => ({ cur: window.current, title: document.getElementById('v3tTitle')?.textContent || '' }));
-    ok(dl.cur === 'topic' && /AI/.test(dl.title) && r.errs.length === 0, 'v9.0: ?topic= deep link opens target topic directly', JSON.stringify(dl));
-    await r.ctx.close();
+    ok(vip.openN === 94 && /0 XP/.test(vip.fz), 'v10.0: paid Lingo Plus unlocks all 94 topics & 0 XP streak shield', JSON.stringify(vip));
+    await rp.p.goto(BASE + '/index.html?topic=en.modern.ai'); await rp.p.waitForTimeout(2200);
+    const dl = await rp.p.evaluate(() => ({ cur: window.current, title: document.getElementById('v3tTitle')?.textContent || '' }));
+    ok(dl.cur === 'topic' && /AI/.test(dl.title) && rp.errs.length === 0, 'v9.0: ?topic= deep link opens target topic directly', JSON.stringify(dl));
+    await rp.ctx.close();
   }
 
   // 4. Reduced motion is respected

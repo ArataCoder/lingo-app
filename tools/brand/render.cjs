@@ -9,24 +9,73 @@ const here = __dirname, out = path.join(here, '..', '..', 'assets', 'brand');
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'lb-desc-'));
 
 (async () => {
-  const b = await chromium.launch();
-  const p = await b.newPage({ viewport: { width: W, height: H }, deviceScaleFactor: 2 });
-  const errs = []; p.on('pageerror', e => errs.push(e.message));
-  await p.goto('file://' + path.join(here, 'description.html'));
-  await p.evaluate(() => document.fonts.ready);
-  await p.waitForFunction(() => document.querySelector('#girl img').complete);
-  const n = FPS * SECONDS;
-  for (let f = 0; f < n; f++) {
-    await p.evaluate(t => document.getAnimations().forEach(a => { a.pause(); a.currentTime = t; }), f * 1000 / FPS);
-    await p.screenshot({ path: path.join(tmp, String(f).padStart(4, '0') + '.png') });
+  const launchOpts = {};
+  if (process.env.CHROMIUM) launchOpts.executablePath = process.env.CHROMIUM;
+  const b = await chromium.launch(launchOpts);
+  try {
+    const p = await b.newPage({ viewport: { width: W, height: H }, deviceScaleFactor: 2 });
+    const errs = [];
+    p.on('pageerror', e => errs.push(e.message));
+    await p.goto('file://' + path.join(here, 'description.html'));
+    await p.evaluate(() => document.fonts.ready);
+    await p.waitForFunction(() => {
+      const imgs = Array.from(document.querySelectorAll('img'));
+      return imgs.length > 0 && imgs.every(im => im.complete && im.naturalWidth > 0);
+    });
+
+    const n = FPS * SECONDS;
+    for (let f = 0; f < n; f++) {
+      const tMs = (f * 1000) / FPS;
+      await p.evaluate(t => window.setTime(t), tMs);
+      await p.screenshot({ path: path.join(tmp, String(f).padStart(4, '0') + '.png') });
+    }
+    if (errs.length) throw new Error(errs.join('; '));
+
+    const inp = ['-y', '-loglevel', 'error', '-framerate', String(FPS), '-i', path.join(tmp, '%04d.png')];
+    const mp4Path = path.join(out, 'description-960x540.mp4');
+    const gifPath = path.join(out, 'description-640x360.gif');
+
+    execFileSync('ffmpeg', [
+      ...inp,
+      '-vf', `scale=${W}:${H}:flags=lanczos`,
+      '-c:v', 'libx264',
+      '-pix_fmt', 'yuv420p',
+      '-crf', '18',
+      '-preset', 'slow',
+      '-movflags', '+faststart',
+      '-an',
+      mp4Path
+    ]);
+
+    execFileSync('ffmpeg', [
+      ...inp,
+      '-vf', 'fps=16,scale=640:360:flags=lanczos,split[a][b];[a]palettegen=max_colors=224:stats_mode=diff[p];[b][p]paletteuse=dither=bayer:bayer_scale=2:diff_mode=rectangle',
+      '-loop', '0',
+      gifPath
+    ]);
+
+    const gifBytes = fs.statSync(gifPath).size;
+    if (gifBytes > 3.5 * 1024 * 1024) {
+      execFileSync('ffmpeg', [
+        ...inp,
+        '-vf', 'fps=12,scale=640:360:flags=lanczos,split[a][b];[a]palettegen=max_colors=128:stats_mode=diff[p];[b][p]paletteuse=dither=bayer:bayer_scale=4:diff_mode=rectangle',
+        '-loop', '0',
+        gifPath
+      ]);
+    }
+
+    console.log(JSON.stringify({
+      frames: n,
+      files: ['description-960x540.mp4', 'description-640x360.gif'].map(f => ({
+        name: f,
+        bytes: fs.statSync(path.join(out, f)).size
+      }))
+    }));
+  } finally {
+    await b.close();
+    fs.rmSync(tmp, { recursive: true, force: true });
   }
-  await b.close();
-  if (errs.length) throw new Error(errs.join('; '));
-  const inp = ['-y', '-loglevel', 'error', '-framerate', String(FPS), '-i', path.join(tmp, '%04d.png')];
-  execFileSync('ffmpeg', [...inp, '-vf', `scale=${W}:${H}:flags=lanczos`, '-c:v', 'libx264', '-pix_fmt', 'yuv420p', '-crf', '18', '-preset', 'slow', '-movflags', '+faststart', '-an', path.join(out, 'description-960x540.mp4')]);
-  for (const [w, h] of [[640, 360]]) {
-    execFileSync('ffmpeg', [...inp, '-vf', `fps=15,scale=${w}:${h}:flags=lanczos,split[a][b];[a]palettegen=max_colors=192:stats_mode=diff[p];[b][p]paletteuse=dither=bayer:bayer_scale=4:diff_mode=rectangle`, '-loop', '0', path.join(out, `description-${w}x${h}.gif`)]);
-  }
-  fs.copyFileSync(path.join(tmp, '0080.png'), path.join(tmp, 'still.png'));
-  console.log(JSON.stringify({ frames: n, tmp, files: fs.readdirSync(out).filter(f => f.startsWith('description')).map(f => f + ' ' + fs.statSync(path.join(out, f)).size) }));
-})().catch(e => { console.error(e); process.exit(1); });
+})().catch(e => {
+  console.error(e);
+  process.exit(1);
+});

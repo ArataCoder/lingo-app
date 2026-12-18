@@ -7,7 +7,7 @@
 // Binding D1 (имя DB): база lingo-brain-db
 // Настройка одним кликом: открой https://<твой-воркер>.workers.dev/setup?key=<SETUP_KEY>
 
-const WORKER_VERSION = "v9.4";
+const WORKER_VERSION = "v10.0";
 const APP_URL = "https://lingo-brain-app.lingobrain.workers.dev/";
 const APP_URL_FALLBACK = "https://aratacoder.github.io/lingo-app/";
 const BOT_USERNAME = "LingoBrainBOT";
@@ -1030,7 +1030,7 @@ async function onPlusCmd(m, env) {
     inline_keyboard: [
       [{ text: "⭐ Lingo Plus · 150 ⭐ (Хит)", callback_data: "plus:150" }],
       [{ text: "☕ Кофе · 75 ⭐", callback_data: "plus:75" }, { text: "👑 Основатель · 350 ⭐", callback_data: "plus:350" }],
-      [{ text: "📱 Примерить в приложении", web_app: { url: APP_URL } }]
+      [{ text: "📱 Открыть в приложении", web_app: { url: APP_URL } }]
     ]
   };
   return send(env, m.chat.id, lines.join(NL), { reply_markup: kb });

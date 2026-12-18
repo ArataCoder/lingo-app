@@ -1,103 +1,806 @@
 <!DOCTYPE html>
-<!-- "What can this bot do?" animation for @BotFather (/setdescriptionpic). 960x540, 6 s loop.
-     Rendered frame by frame by tools/brand/render.cjs; all motion is CSS keyframes on one 6 s timeline. -->
+<!-- "What can this bot do?" welcome animation for @BotFather (/setdescriptionpic).
+     960x540 @ 25fps, 6.0 s deterministic seamless loop driven via window.setTime(ms). -->
 <html lang="ru">
 <head>
 <meta charset="utf-8">
-<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700;800&display=block" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@500;600;700;800&family=Rubik:wght@700;800&display=block" rel="stylesheet">
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
-  html, body { width: 960px; height: 540px; overflow: hidden; background: #12131C; }
-  body { font-family: "Plus Jakarta Sans", sans-serif; color: #EEEEFF; -webkit-font-smoothing: antialiased; }
-  #stage { position: relative; width: 960px; height: 540px; overflow: hidden;
-    background: radial-gradient(120% 90% at 30% 20%, #262844 0%, #1A1B26 55%, #12131C 100%); }
-  /* every animation uses the same 6 s duration, so one currentTime drives the whole scene */
-  .a { animation-duration: 6s; animation-timing-function: linear; animation-fill-mode: both; animation-iteration-count: infinite; }
-
-  .orb { position: absolute; border-radius: 50%; filter: blur(60px); }
-  .o1 { width: 420px; height: 420px; left: -60px; top: 40px; background: #F7A046; opacity: .30; }
-  .o2 { width: 380px; height: 380px; right: -80px; bottom: -120px; background: #9D7CD8; opacity: .32; }
-
-  #girl { position: absolute; left: 8px; bottom: -30px; width: 470px; transform-origin: 50% 100%; animation-name: girlIn; }
-  #girl img { width: 100%; display: block; filter: drop-shadow(0 0 3px rgba(247,160,70,.9)) drop-shadow(0 0 22px rgba(247,160,70,.45)); }
-  @keyframes girlIn {
-    0%    { transform: translateY(90px) scale(.86); opacity: 0; }
-    9%    { transform: translateY(-14px) scale(1.03); opacity: 1; }
-    13%   { transform: translateY(4px) scale(.99); }
-    16%   { transform: translateY(0) scale(1) rotate(0); }
-    20%   { transform: rotate(-3deg); }
-    24%   { transform: rotate(2deg); }
-    28%   { transform: rotate(0); }
-    50%   { transform: translateY(-6px); }
-    72%   { transform: translateY(0); }
-    86%   { transform: translateY(-4px); opacity: 1; }
-    95%,100% { transform: translateY(20px) scale(.97); opacity: 0; }
+  html, body {
+    width: 960px;
+    height: 540px;
+    overflow: hidden;
+    background: #171512;
   }
-  .spark { position: absolute; color: #FFE2A8; font-size: 34px; line-height: 1; text-shadow: 0 0 10px #FFB84D, 0 0 22px rgba(255,170,60,.9); opacity: 0; }
-  #s1 { left: 57%; top: 26%; animation-name: spark1; }
-  #s2 { left: 66%; top: 18%; font-size: 20px; animation-name: spark2; }
-  @keyframes spark1 { 0%,15% { opacity: 0; transform: scale(.2) rotate(0); } 19% { opacity: 1; transform: scale(1.2) rotate(70deg); } 25% { opacity: 0; transform: scale(.3) rotate(150deg); }
-                      52% { opacity: 0; transform: scale(.2) rotate(0); } 56% { opacity: 1; transform: scale(1.1) rotate(70deg); } 62%,100% { opacity: 0; transform: scale(.3) rotate(150deg); } }
-  @keyframes spark2 { 0%,18% { opacity: 0; transform: scale(.2); } 22% { opacity: 1; transform: scale(1); } 28%,100% { opacity: 0; transform: scale(.3) rotate(90deg); } }
+  body {
+    font-family: "Onest", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    color: #F6F1E8;
+    -webkit-font-smoothing: antialiased;
+  }
 
-  #copy { position: absolute; left: 470px; top: 92px; width: 470px; }
-  #title { font-size: 84px; font-weight: 800; letter-spacing: -.03em; line-height: 1; white-space: nowrap; }
-  #title span { display: inline-block; animation-name: letter; }
-  #title .br { background: linear-gradient(100deg, #FFB45E, #F7A046 40%, #FF7A59); -webkit-background-clip: text; background-clip: text; color: transparent; }
-  @keyframes letter { 0% { opacity: 0; transform: translateY(36px) scale(.9); filter: blur(6px); }
-                      8% { opacity: 1; transform: translateY(-4px) scale(1.02); filter: blur(0); } 10% { transform: none; }
-                      88% { opacity: 1; transform: none; } 94%,100% { opacity: 0; transform: translateY(-14px); } }
-  #title .sp { width: .28em; }
+  #stage {
+    position: relative;
+    width: 960px;
+    height: 540px;
+    overflow: hidden;
+    background: #171512;
+  }
 
-  .rise { opacity: 0; animation-name: rise; }
-  @keyframes rise { 0% { opacity: 0; transform: translateY(18px); } 7% { opacity: 1; transform: none; }
-                    88% { opacity: 1; transform: none; } 94%,100% { opacity: 0; transform: translateY(-10px); } }
-  #pill { display: inline-block; margin-top: 18px; padding: 6px 14px; border-radius: 999px; font-size: 18px; font-weight: 800; letter-spacing: .06em;
-    color: #12131C; background: #9D7CD8; box-shadow: 0 6px 18px -6px #9D7CD8; }
-  #tag { margin-top: 16px; font-size: 32px; font-weight: 700; line-height: 1.2; color: #EEEEFF; }
-  #chips { display: flex; gap: 10px; margin-top: 22px; }
-  .chip { display: flex; align-items: center; gap: 10px; padding: 9px 14px 9px 9px; border-radius: 16px; background: rgba(36,40,59,.9); border: 1px solid rgba(255,255,255,.08); font-size: 18px; font-weight: 700; color: #C9CFEA; }
-  .chip b { display: grid; place-items: center; width: 36px; height: 30px; border-radius: 9px; font-size: 15px; font-weight: 800; color: #12131C; }
-  .es b { background: #F7A046; } .en b { background: #9D7CD8; }
-  #foot { display: flex; align-items: center; gap: 14px; margin-top: 26px; font-size: 20px; font-weight: 700; color: #A9B1D6; }
-  .dots { display: flex; gap: 7px; }
-  .dot { width: 13px; height: 13px; border-radius: 50%; background: rgba(255,255,255,.12); animation-name: dotOn; }
-  @keyframes dotOn { 0% { background: rgba(255,255,255,.12); box-shadow: none; transform: scale(1); }
-                     3% { background: #10B981; box-shadow: 0 0 10px rgba(16,185,129,.7); transform: scale(1.35); }
-                     6% { transform: scale(1); background: #10B981; box-shadow: 0 0 10px rgba(16,185,129,.55); }
-                     88% { background: #10B981; opacity: 1; } 94%,100% { background: #10B981; opacity: 0; } }
+  /* Studio interior backdrop + editorial warm scrim */
+  #bg-img {
+    position: absolute;
+    inset: 0;
+    width: 960px;
+    height: 540px;
+    object-fit: cover;
+    transform-origin: 35% 55%;
+    will-change: transform;
+  }
+  #scrim {
+    position: absolute;
+    inset: 0;
+    background:
+      linear-gradient(96deg,
+        rgba(23, 21, 18, 0.14) 0%,
+        rgba(23, 21, 18, 0.42) 34%,
+        rgba(23, 21, 18, 0.87) 54%,
+        rgba(23, 21, 18, 0.94) 100%),
+      radial-gradient(60% 70% at 24% 60%, rgba(238, 139, 59, 0.14) 0%, transparent 72%),
+      linear-gradient(180deg, rgba(23, 21, 18, 0.42) 0%, transparent 18%, transparent 82%, rgba(23, 21, 18, 0.62) 100%);
+  }
+
+  /* Subtle floating warm dust motes */
+  #dust {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+  }
+  .mote {
+    position: absolute;
+    border-radius: 50%;
+    background: radial-gradient(circle, #FFF1C9 0%, #EE8B3B 55%, transparent 100%);
+    will-change: transform, opacity;
+  }
+
+  /* Left mascot studio stage */
+  #stage-disc {
+    position: absolute;
+    left: 58px;
+    top: 112px;
+    width: 340px;
+    height: 340px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 50% 45%, rgba(238, 139, 59, 0.28) 0%, rgba(238, 139, 59, 0.08) 54%, rgba(238, 139, 59, 0) 74%);
+    transform-origin: 50% 50%;
+    will-change: transform, opacity;
+  }
+  #stage-orbit {
+    position: absolute;
+    left: 46px;
+    top: 100px;
+    width: 364px;
+    height: 364px;
+    pointer-events: none;
+    will-change: transform, opacity;
+  }
+  #impact-ring {
+    position: absolute;
+    left: 48px;
+    top: 102px;
+    width: 360px;
+    height: 360px;
+    border-radius: 50%;
+    border: 3px solid #EAB84E;
+    box-shadow: 0 0 22px rgba(238, 139, 59, 0.45), inset 0 0 18px rgba(234, 184, 78, 0.25);
+    pointer-events: none;
+    opacity: 0;
+    will-change: transform, opacity;
+  }
+
+  #sound-arcs {
+    position: absolute;
+    left: 368px;
+    top: 140px;
+    width: 56px;
+    height: 92px;
+    z-index: 4;
+    pointer-events: none;
+  }
+
+  #mascot-wrap {
+    position: absolute;
+    left: 20px;
+    bottom: -4px;
+    width: 416px;
+    height: 416px;
+    transform-origin: 50% 94%;
+    will-change: transform, opacity;
+  }
+  #mascot-wrap img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    filter: drop-shadow(0 16px 26px rgba(0, 0, 0, 0.55));
+  }
+  #img-hype { opacity: 0; }
+
+  #fx-layer {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 480px;
+    height: 540px;
+    pointer-events: none;
+  }
+
+  /* Right editorial + interactive micro-lesson UI */
+  #right {
+    position: absolute;
+    left: 446px;
+    top: 38px;
+    width: 480px;
+    will-change: transform, opacity;
+  }
+
+  #head-block {
+    will-change: transform, opacity;
+  }
+  .top-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 6px;
+  }
+  .eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 5px 11px;
+    border-radius: 999px;
+    background: #2B2722;
+    border: 1px solid rgba(238, 139, 59, 0.34);
+    box-shadow: inset 0 1px 0 rgba(255, 248, 236, 0.06);
+    font-size: 11.5px;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    color: #F6F1E8;
+    white-space: nowrap;
+  }
+  .eyebrow i {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #EE8B3B;
+    box-shadow: 0 0 8px rgba(238, 139, 59, 0.75);
+    display: block;
+  }
+  .bot-tag {
+    font-size: 12px;
+    font-weight: 700;
+    color: #9D9488;
+    letter-spacing: 0.02em;
+  }
+
+  h1#brand-title {
+    font-family: "Rubik", "Onest", sans-serif;
+    font-size: 52px;
+    font-weight: 800;
+    line-height: 1.02;
+    letter-spacing: -0.03em;
+    color: #F6F1E8;
+    margin-bottom: 6px;
+  }
+  h1#brand-title .acc {
+    color: #EE8B3B;
+  }
+  .lead {
+    font-size: 16.5px;
+    font-weight: 600;
+    line-height: 1.32;
+    color: #C5BCAF;
+  }
+
+  /* Tactile lesson card */
+  #lesson-card {
+    position: relative;
+    margin-top: 18px;
+    padding: 18px 20px 20px;
+    border-radius: 20px;
+    background: #211E1A;
+    border: 1px solid rgba(242, 232, 215, 0.14);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 248, 236, 0.07),
+      0 6px 0 #110F0C,
+      0 18px 34px rgba(0, 0, 0, 0.55);
+    will-change: transform, opacity;
+  }
+  .card-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .round-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: rgba(238, 139, 59, 0.16);
+    border: 1px solid rgba(238, 139, 59, 0.30);
+    color: #EE8B3B;
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: 0.03em;
+    white-space: nowrap;
+  }
+  .eq-wrap {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: #2B2722;
+    border: 1px solid rgba(242, 232, 215, 0.08);
+  }
+  .eq-bars {
+    display: flex;
+    align-items: center;
+    gap: 2.5px;
+    height: 14px;
+  }
+  .eq-bar {
+    width: 3px;
+    height: 4px;
+    border-radius: 2px;
+    background: #EE8B3B;
+    transform-origin: 50% 50%;
+  }
+  .eq-lbl {
+    font-size: 11.5px;
+    font-weight: 700;
+    color: #C5BCAF;
+  }
+
+  .seg-row {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 5px;
+    margin-top: 12px;
+  }
+  .seg {
+    height: 5px;
+    border-radius: 999px;
+    background: rgba(242, 232, 215, 0.11);
+  }
+  .seg.done { background: #EE8B3B; }
+  .seg.live { background: rgba(242, 232, 215, 0.11); }
+
+  .prompt-box {
+    position: relative;
+    margin: 14px 0 15px;
+  }
+  .phrase {
+    font-family: "Rubik", "Onest", sans-serif;
+    font-size: 36px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    line-height: 1.1;
+    color: #F6F1E8;
+  }
+  .hint {
+    margin-top: 4px;
+    font-size: 13px;
+    font-weight: 500;
+    color: #9D9488;
+  }
+
+  .btns-grid {
+    position: relative;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 11px;
+  }
+  .t-btn {
+    position: relative;
+    height: 50px;
+    border-radius: 14px;
+    background: #2B2722;
+    border: 1px solid rgba(242, 232, 215, 0.13);
+    box-shadow: inset 0 1px 0 rgba(255, 248, 236, 0.08), 0 4px 0 #14110E;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    font-size: 15.5px;
+    font-weight: 700;
+    color: #F6F1E8;
+    white-space: nowrap;
+    will-change: transform, opacity, background-color;
+  }
+  #btn-ok .check-ic {
+    display: none;
+    font-weight: 800;
+  }
+
+  #xp-pop {
+    position: absolute;
+    right: 0;
+    top: 8px;
+    padding: 6px 13px;
+    border-radius: 999px;
+    background: #EAB84E;
+    color: #1C1208;
+    font-family: "Rubik", "Onest", sans-serif;
+    font-size: 14px;
+    font-weight: 800;
+    box-shadow: 0 3px 0 #9D711A, 0 8px 18px rgba(0, 0, 0, 0.45);
+    opacity: 0;
+    white-space: nowrap;
+    z-index: 5;
+    will-change: transform, opacity;
+  }
+
+  /* Bottom track & value pills */
+  #tracks-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 18px;
+    will-change: transform, opacity;
+  }
+  .track-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 7px 11px 7px 7px;
+    border-radius: 13px;
+    background: #211E1A;
+    border: 1px solid rgba(242, 232, 215, 0.11);
+    box-shadow: inset 0 1px 0 rgba(255, 248, 236, 0.05);
+    font-size: 13px;
+    font-weight: 700;
+    color: #F6F1E8;
+    white-space: nowrap;
+  }
+  .track-pill .code {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 22px;
+    border-radius: 7px;
+    font-size: 11.5px;
+    font-weight: 800;
+    color: #1C1208;
+  }
+  .tp-es .code { background: #EE8B3B; }
+  .tp-en .code { background: #5893D4; color: #0B1626; }
+  .tp-count {
+    padding: 7px 12px;
+    margin-left: auto;
+  }
+  .tp-count .dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #EAB84E;
+  }
 </style>
 </head>
 <body>
 <div id="stage">
-  <div class="orb o1"></div><div class="orb o2"></div>
-  <div id="girl" class="a"><img src="mascot-start.png" alt=""><i id="s1" class="spark a">✦</i><i id="s2" class="spark a">✦</i></div>
-  <div id="copy">
-    <div id="title"></div>
-    <div id="pill" class="rise a">ADHD-FRIENDLY</div>
-    <div id="tag" class="rise a">Языки для мозга,<br>которому быстро скучно</div>
-    <div id="chips"><div class="chip es rise a"><b>ES</b>Испанский с нуля</div><div class="chip en rise a"><b>EN</b>Английский B1+</div></div>
-    <div id="foot" class="rise a"><div class="dots"><i class="dot a"></i><i class="dot a"></i><i class="dot a"></i><i class="dot a"></i><i class="dot a"></i></div>2 минуты в день</div>
+  <img id="bg-img" src="bg-studio.jpg" alt="">
+  <div id="scrim"></div>
+  <div id="dust"></div>
+
+  <div id="stage-disc"></div>
+  <svg id="stage-orbit" viewBox="0 0 364 364" fill="none">
+    <circle cx="182" cy="182" r="168" stroke="#EAB84E" stroke-opacity="0.30" stroke-width="1.5" stroke-dasharray="10 12" stroke-linecap="round"/>
+    <circle cx="182" cy="182" r="154" stroke="#EE8B3B" stroke-opacity="0.18" stroke-width="1"/>
+  </svg>
+  <div id="impact-ring"></div>
+
+  <svg id="sound-arcs" viewBox="0 0 56 92" fill="none">
+    <path id="arc1" d="M12 24 C24 34, 24 58, 12 68" stroke="#EE8B3B" stroke-width="3.5" stroke-linecap="round" opacity="0"/>
+    <path id="arc2" d="M24 14 C42 29, 42 63, 24 78" stroke="#EAB84E" stroke-width="3.2" stroke-linecap="round" opacity="0"/>
+  </svg>
+
+  <div id="mascot-wrap">
+    <img id="img-wave" src="mascot-wave.png" alt="">
+    <img id="img-hype" src="mascot-hype.png" alt="">
+  </div>
+
+  <svg id="fx-layer" viewBox="0 0 480 540" fill="none"></svg>
+
+  <div id="right">
+    <div id="head-block">
+      <div class="top-row">
+        <div class="eyebrow"><i></i>СДВГ-ТРЕНАЖЁР · 2 МИН</div>
+        <div class="bot-tag">@LingoBrainBOT</div>
+      </div>
+      <h1 id="brand-title">Lingo <span class="acc">Brain</span></h1>
+      <p class="lead">Живые фразы, нейро-озвучка и диалоги — без зубрёжки</p>
+    </div>
+
+    <div id="lesson-card">
+      <div class="card-head">
+        <div class="round-pill">ES · Живой раунд</div>
+        <div class="eq-wrap">
+          <div class="eq-bars" id="eq-bars">
+            <span class="eq-bar"></span>
+            <span class="eq-bar"></span>
+            <span class="eq-bar"></span>
+            <span class="eq-bar"></span>
+            <span class="eq-bar"></span>
+            <span class="eq-bar"></span>
+            <span class="eq-bar"></span>
+          </div>
+          <span class="eq-lbl" id="eq-lbl">Нейро-голос</span>
+        </div>
+      </div>
+
+      <div class="seg-row">
+        <div class="seg done"></div>
+        <div class="seg done"></div>
+        <div class="seg done"></div>
+        <div class="seg live" id="seg4"></div>
+        <div class="seg"></div>
+      </div>
+
+      <div class="prompt-box">
+        <div id="xp-pop">+15 XP 🔥</div>
+        <div class="phrase">«¿Qué tal?»</div>
+        <div class="hint" id="hint-text">Послушай фразу и выбери перевод</div>
+      </div>
+
+      <div class="btns-grid">
+        <div class="t-btn" id="btn-ok"><span class="check-ic" id="ok-ic">✓</span><span>Как дела?</span></div>
+        <div class="t-btn" id="btn-bad">Где выход?</div>
+      </div>
+    </div>
+
+    <div id="tracks-row">
+      <div class="track-pill tp-es"><span class="code">ES</span>Испанский A0→B1</div>
+      <div class="track-pill tp-en"><span class="code">EN</span>Английский B1→C1</div>
+      <div class="track-pill tp-count"><span class="dot"></span>94 темы</div>
+    </div>
   </div>
 </div>
+
 <script>
-  // Letters and staggered delays. Negative delay = start that far into the 6 s timeline.
-  var t = document.getElementById("title"), words = [["Lingo", ""], ["Brain", "br"]], i = 0;
-  words.forEach(function (w, wi) {
-    if (wi) { var s = document.createElement("span"); s.className = "sp a"; s.innerHTML = "&nbsp;"; t.appendChild(s); }
-    w[0].split("").forEach(function (ch) {
-      var s = document.createElement("span"); s.className = "a " + w[1]; s.textContent = ch;
-      s.style.animationDelay = (0.55 + i * 0.07) + "s"; t.appendChild(s); i++;
+(function () {
+  var TOTAL = 6000;
+  var PI = Math.PI;
+
+  function clamp(v, a, b) { return v < a ? a : (v > b ? b : v); }
+  function lerp(a, b, t) { return a + (b - a) * t; }
+  function norm(t, a, b) { return clamp((t - a) / (b - a), 0, 1); }
+  function easeOutCubic(x) { x = clamp(x, 0, 1); return 1 - Math.pow(1 - x, 3); }
+  function easeInCubic(x) { x = clamp(x, 0, 1); return x * x * x; }
+  function easeOutBack(x, s) {
+    x = clamp(x, 0, 1);
+    s = s == null ? 1.65 : s;
+    var t = x - 1;
+    return 1 + (s + 1) * t * t * t + s * t * t;
+  }
+
+  // Generate 10 floating amber bokeh particles localized in warm lamp beam (pixel-minimal GIF diff)
+  var dustLayer = document.getElementById("dust");
+  var motes = [];
+  for (var m = 0; m < 10; m++) {
+    var el = document.createElement("div");
+    el.className = "mote";
+    var sz = 3 + (m % 3) * 1.8;
+    var x0 = 56 + ((m * 47) % 210);
+    var y0 = 135 + ((m * 73) % 230);
+    el.style.width = sz + "px";
+    el.style.height = sz + "px";
+    dustLayer.appendChild(el);
+    motes.push({ el: el, x0: x0, y0: y0, phase: (m * 0.23) % 1, drift: 38 + (m % 3) * 12, sway: 4 + (m % 2) * 2.5 });
+  }
+
+  // Build 16 burst particles (confetti & 4-point stars) anchored around mascot stage
+  var fxLayer = document.getElementById("fx-layer");
+  var NS = "http://www.w3.org/2000/svg";
+  var colors = ["#EE8B3B", "#EAB84E", "#34BE82", "#5893D4", "#F6F1E8"];
+  var sparks = [];
+  for (var s = 0; s < 16; s++) {
+    var angle = (-PI * 0.92) + (s / 15) * (PI * 1.15);
+    var dist = 135 + (s % 4) * 34;
+    var shape = document.createElementNS(NS, "path");
+    var c = colors[s % colors.length];
+    if (s % 2 === 0) {
+      shape.setAttribute("d", "M0 -9 L2.6 -2.6 L9 0 L2.6 2.6 L0 9 L-2.6 2.6 L-9 0 L-2.6 -2.6 Z");
+    } else {
+      shape.setAttribute("d", "M0 -6 L5 0 L0 6 L-5 0 Z");
+    }
+    shape.setAttribute("fill", c);
+    shape.setAttribute("opacity", "0");
+    fxLayer.appendChild(shape);
+    sparks.push({
+      el: shape,
+      sx: 228 + Math.cos(angle) * 44,
+      sy: 255 + Math.sin(angle) * 44,
+      vx: Math.cos(angle) * dist,
+      vy: Math.sin(angle) * dist - 28,
+      rot0: (s * 35) % 360,
+      rotV: (s % 2 === 0 ? 180 : -160),
+      sc: 0.72 + (s % 3) * 0.28,
+      delay: (s % 3) * 35
     });
+  }
+
+  // 4 gentle twinkling idle 4-point stars around mascot in celebration phase
+  var twinkles = [
+    { x: 64, y: 146, size: 1.15, phase: 0.0, col: "#EAB84E" },
+    { x: 378, y: 128, size: 1.0, phase: 0.35, col: "#34BE82" },
+    { x: 394, y: 274, size: 0.85, phase: 0.65, col: "#EE8B3B" },
+    { x: 54, y: 312, size: 0.9, phase: 0.18, col: "#F6F1E8" }
+  ];
+  twinkles.forEach(function (tw) {
+    var p = document.createElementNS(NS, "path");
+    p.setAttribute("d", "M0 -11 L3 -3 L11 0 L3 3 L0 11 L-3 3 L-11 0 L-3 -3 Z");
+    p.setAttribute("fill", tw.col);
+    p.setAttribute("opacity", "0");
+    fxLayer.appendChild(p);
+    tw.el = p;
   });
-  // the "fade out" keyframes of delayed elements must still land at ~5.4 s: shorten their run by the delay
-  function lane(el, start) { el.style.animationDelay = start + "s"; el.style.animationDuration = (6 - start) + "s"; el.style.animationIterationCount = "1"; }
-  [].forEach.call(t.children, function (s) { var d = parseFloat(s.style.animationDelay) || 0.55; lane(s, d); });
-  lane(document.getElementById("pill"), 1.35);
-  lane(document.getElementById("tag"), 1.55);
-  var ch = document.querySelectorAll(".chip"); lane(ch[0], 1.95); lane(ch[1], 2.12);
-  lane(document.getElementById("foot"), 2.4);
-  [].forEach.call(document.querySelectorAll(".dot"), function (d, k) { lane(d, 2.75 + k * 0.16); });
+
+  var bgImg = document.getElementById("bg-img");
+  var disc = document.getElementById("stage-disc");
+  var orbit = document.getElementById("stage-orbit");
+  var impactRing = document.getElementById("impact-ring");
+  var arc1 = document.getElementById("arc1");
+  var arc2 = document.getElementById("arc2");
+  var mascotWrap = document.getElementById("mascot-wrap");
+  var imgWave = document.getElementById("img-wave");
+  var imgHype = document.getElementById("img-hype");
+
+  var right = document.getElementById("right");
+  var headBlock = document.getElementById("head-block");
+  var lessonCard = document.getElementById("lesson-card");
+  var tracksRow = document.getElementById("tracks-row");
+  var eqBars = document.querySelectorAll(".eq-bar");
+  var eqLbl = document.getElementById("eq-lbl");
+  var seg4 = document.getElementById("seg4");
+  var hintText = document.getElementById("hint-text");
+  var btnOk = document.getElementById("btn-ok");
+  var okIc = document.getElementById("ok-ic");
+  var btnBad = document.getElementById("btn-bad");
+  var xpPop = document.getElementById("xp-pop");
+
+  window.setTime = function (tMs) {
+    var t = ((tMs % TOTAL) + TOTAL) % TOTAL;
+    var loopP = t / TOTAL;
+
+    // 1. Static cozy studio backdrop (pixel-locked for ultra-clean GIF compression) + periodic lamp motes
+    bgImg.style.transform = "scale(1.02)";
+
+    for (var m = 0; m < motes.length; m++) {
+      var mt = motes[m];
+      var mp = (mt.phase + loopP) % 1;
+      var my = mt.y0 - mt.drift * mp;
+      var mx = mt.x0 + Math.sin(2 * PI * mp) * mt.sway;
+      var ma = Math.sin(PI * mp) * 0.42;
+      mt.el.style.transform = "translate(" + mx.toFixed(1) + "px, " + my.toFixed(1) + "px)";
+      mt.el.style.opacity = ma.toFixed(3);
+    }
+
+    // Global seamless loop exit envelope (5260..5880 ms)
+    var exitP = norm(t, 5260, 5880);
+    var exitSmooth = exitP * exitP * (3 - 2 * exitP);
+    var exitAlpha = clamp(1 - exitSmooth, 0, 1);
+
+    // 2. Stage disc & orbit ring
+    var discIn = easeOutBack(norm(t, 60, 520), 1.35);
+    var discScale = discIn * lerp(1, 0.88, exitSmooth);
+    disc.style.transform = "scale(" + discScale.toFixed(4) + ")";
+    disc.style.opacity = (clamp(norm(t, 60, 260), 0, 1) * exitAlpha).toFixed(3);
+
+    var rotDeg = loopP * 360;
+    orbit.style.transform = "scale(" + discScale.toFixed(4) + ") rotate(" + rotDeg.toFixed(2) + "deg)";
+    orbit.style.opacity = (clamp(norm(t, 120, 360), 0, 1) * exitAlpha).toFixed(3);
+
+    // 3. Mascot pose switch + squash & stretch
+    var isHype = t >= 2500;
+    imgWave.style.opacity = isHype ? "0" : "1";
+    imgHype.style.opacity = isHype ? "1" : "0";
+
+    var mY = 0, mX = 0, mSX = 1, mSY = 1, mRot = 0, mOp = 1;
+    if (t < 640) {
+      var e = easeOutCubic(norm(t, 40, 620));
+      var b = easeOutBack(norm(t, 40, 620), 1.5);
+      mY = lerp(120, 0, b);
+      mSX = lerp(0.86, 1.0, e);
+      mSY = lerp(1.10, 1.0, e);
+      mOp = norm(t, 40, 240);
+    } else if (t < 2500) {
+      var wPhase = (t - 640) / 1860;
+      mY = Math.sin(wPhase * 3 * PI) * -4.5;
+      mRot = Math.sin(wPhase * 2 * PI) * -1.4;
+      mOp = 1;
+    } else if (t < 2840) {
+      // Impact squash & rebound
+      if (t < 2590) {
+        var sq = easeOutCubic(norm(t, 2500, 2590));
+        mSX = lerp(1.0, 1.085, sq);
+        mSY = lerp(1.0, 0.915, sq);
+        mY = lerp(0, 7, sq);
+      } else if (t < 2720) {
+        var rb = easeOutCubic(norm(t, 2590, 2720));
+        mSX = lerp(1.085, 0.96, rb);
+        mSY = lerp(0.915, 1.055, rb);
+        mY = lerp(7, -14, rb);
+      } else {
+        var st = easeOutCubic(norm(t, 2720, 2840));
+        mSX = lerp(0.96, 1.0, st);
+        mSY = lerp(1.055, 1.0, st);
+        mY = lerp(-14, 0, st);
+      }
+      mOp = 1;
+    } else if (t < 5260) {
+      var hPhase = (t - 2840) / 2420;
+      mY = -Math.abs(Math.sin(hPhase * 4 * PI)) * 7;
+      mRot = Math.sin(hPhase * 2 * PI) * 1.3;
+      mOp = 1;
+    } else {
+      mY = lerp(0, 48, exitSmooth);
+      mSX = lerp(1.0, 0.92, exitSmooth);
+      mSY = lerp(1.0, 0.92, exitSmooth);
+      mOp = exitAlpha;
+    }
+    mascotWrap.style.transform =
+      "translate(" + mX.toFixed(1) + "px, " + mY.toFixed(1) + "px) scale(" + mSX.toFixed(4) + ", " + mSY.toFixed(4) + ") rotate(" + mRot.toFixed(2) + "deg)";
+    mascotWrap.style.opacity = clamp(mOp, 0, 1).toFixed(3);
+
+    // Acoustic headphone arcs during listening phase (780..2350 ms)
+    var arcEnv = clamp(norm(t, 780, 960), 0, 1) * (1 - clamp(norm(t, 2150, 2380), 0, 1));
+    var pulse1 = 0.45 + 0.55 * Math.sin((t - 780) * 0.014);
+    var pulse2 = 0.45 + 0.55 * Math.sin((t - 960) * 0.014);
+    arc1.setAttribute("opacity", (arcEnv * pulse1 * 0.85).toFixed(3));
+    arc2.setAttribute("opacity", (arcEnv * pulse2 * 0.65).toFixed(3));
+
+    // Impact shockwave ring at 2500..3050 ms
+    if (t >= 2500 && t <= 3060) {
+      var rp = easeOutCubic(norm(t, 2500, 3060));
+      impactRing.style.transform = "scale(" + lerp(0.45, 1.32, rp).toFixed(3) + ")";
+      impactRing.style.opacity = ((1 - rp) * 0.82).toFixed(3);
+    } else {
+      impactRing.style.opacity = "0";
+    }
+
+    // Celebration burst confetti at 2500..3650 ms
+    for (var s = 0; s < sparks.length; s++) {
+      var sp = sparks[s];
+      var st0 = 2500 + sp.delay;
+      if (t >= st0 && t <= st0 + 980) {
+        var fp = (t - st0) / 980;
+        var fe = easeOutCubic(fp);
+        var px = sp.sx + sp.vx * fe;
+        var py = sp.sy + sp.vy * fe + 90 * fp * fp;
+        var rot = sp.rot0 + sp.rotV * fp;
+        var fOp = fp < 0.15 ? fp / 0.15 : (1 - norm(fp, 0.55, 1.0));
+        var fSc = sp.sc * (1 - 0.35 * fp);
+        sp.el.setAttribute("transform", "translate(" + px.toFixed(1) + "," + py.toFixed(1) + ") rotate(" + rot.toFixed(1) + ") scale(" + fSc.toFixed(2) + ")");
+        sp.el.setAttribute("opacity", (fOp * exitAlpha).toFixed(3));
+      } else {
+        sp.el.setAttribute("opacity", "0");
+      }
+    }
+
+    // Idle happy twinkling stars (2780..5450 ms)
+    var twEnv = clamp(norm(t, 2780, 3150), 0, 1) * exitAlpha;
+    for (var k = 0; k < twinkles.length; k++) {
+      var tw = twinkles[k];
+      if (twEnv > 0.01) {
+        var tp = ((t - 2780) / 1400 + tw.phase) % 1;
+        var sc = tw.size * (0.55 + 0.55 * Math.sin(tp * PI));
+        var ang = tp * 60;
+        var op = twEnv * (0.35 + 0.65 * Math.sin(tp * PI));
+        tw.el.setAttribute("transform", "translate(" + tw.x + "," + tw.y + ") rotate(" + ang.toFixed(1) + ") scale(" + sc.toFixed(2) + ")");
+        tw.el.setAttribute("opacity", op.toFixed(3));
+      } else {
+        tw.el.setAttribute("opacity", "0");
+      }
+    }
+
+    // 4. Right UI Blocks: staggered spring entrances & coordinated loop exit
+    var headIn = easeOutCubic(norm(t, 160, 560));
+    headBlock.style.transform = "translateY(" + lerp(22, 0, headIn).toFixed(1) + "px)";
+    headBlock.style.opacity = clamp(headIn * exitAlpha, 0, 1).toFixed(3);
+
+    var cardIn = easeOutBack(norm(t, 520, 960), 1.1);
+    lessonCard.style.transform = "translateY(" + lerp(28, 0, cardIn).toFixed(1) + "px) scale(" + lerp(0.96, 1, clamp(norm(t, 520, 960), 0, 1)).toFixed(4) + ")";
+    lessonCard.style.opacity = (clamp(norm(t, 520, 780), 0, 1) * exitAlpha).toFixed(3);
+
+    var tracksIn = easeOutCubic(norm(t, 1050, 1450));
+    tracksRow.style.transform = "translateY(" + lerp(18, 0, tracksIn).toFixed(1) + "px)";
+    tracksRow.style.opacity = clamp(tracksIn * exitAlpha, 0, 1).toFixed(3);
+
+    // Subtle lift of entire right stack on exit
+    right.style.transform = "translateY(" + lerp(0, -10, exitSmooth).toFixed(1) + "px)";
+
+    // Equalizer bars activity (820..2360 ms)
+    var eqActive = t >= 800 && t <= 2400;
+    for (var b = 0; b < eqBars.length; b++) {
+      var bar = eqBars[b];
+      if (eqActive) {
+        var wave = 0.5 + 0.5 * Math.sin(t * 0.022 + b * 0.85);
+        var env = clamp(norm(t, 800, 940), 0, 1) * (1 - clamp(norm(t, 2240, 2400), 0, 1));
+        var hPx = lerp(4, 14, wave * env);
+        bar.style.height = hPx.toFixed(1) + "px";
+        bar.style.backgroundColor = "#EE8B3B";
+      } else {
+        bar.style.height = "4px";
+        bar.style.backgroundColor = t >= 2500 ? "#34BE82" : "rgba(238,139,59,0.5)";
+      }
+    }
+    eqLbl.textContent = t >= 2500 ? "Верно!" : "Нейро-голос";
+    eqLbl.style.color = t >= 2500 ? "#34BE82" : "#C5BCAF";
+
+    // Segment 4 & tactile button state transitions
+    if (t < 2360) {
+      seg4.style.backgroundColor = "rgba(242, 232, 215, 0.11)";
+      btnOk.style.transform = "translateY(0)";
+      btnOk.style.backgroundColor = "#2B2722";
+      btnOk.style.borderColor = "rgba(242, 232, 215, 0.13)";
+      btnOk.style.boxShadow = "inset 0 1px 0 rgba(255, 248, 236, 0.08), 0 4px 0 #14110E";
+      btnOk.style.color = "#F6F1E8";
+      okIc.style.display = "none";
+      btnBad.style.opacity = "1";
+      hintText.textContent = "Послушай фразу и выбери перевод";
+      hintText.style.color = "#9D9488";
+    } else if (t < 2500) {
+      // Tactile button press depression!
+      var pressP = easeOutCubic(norm(t, 2360, 2480));
+      var dy = lerp(0, 3.5, pressP);
+      var lip = lerp(4, 0.5, pressP);
+      btnOk.style.transform = "translateY(" + dy.toFixed(2) + "px)";
+      btnOk.style.boxShadow = "inset 0 1px 0 rgba(255, 248, 236, 0.08), 0 " + lip.toFixed(2) + "px 0 #14110E";
+      btnOk.style.backgroundColor = "#353029";
+      btnOk.style.color = "#F6F1E8";
+      okIc.style.display = "none";
+      btnBad.style.opacity = "1";
+      seg4.style.backgroundColor = "rgba(242, 232, 215, 0.11)";
+      hintText.textContent = "Послушай фразу и выбери перевод";
+      hintText.style.color = "#9D9488";
+    } else {
+      // Solved -> Sage Emerald snap!
+      var rel = norm(t, 2500, 2630);
+      var dy2 = lerp(3.5, 0, easeOutBack(rel, 1.5));
+      btnOk.style.transform = "translateY(" + dy2.toFixed(2) + "px)";
+      btnOk.style.backgroundColor = "#34BE82";
+      btnOk.style.borderColor = "rgba(52, 190, 130, 0.7)";
+      btnOk.style.boxShadow = "inset 0 1px 0 rgba(255, 255, 255, 0.28), 0 4px 0 #1F8256";
+      btnOk.style.color = "#0D1F16";
+      okIc.style.display = "inline";
+      btnBad.style.opacity = lerp(1, 0.36, easeOutCubic(norm(t, 2500, 2700))).toFixed(3);
+      seg4.style.backgroundColor = "#34BE82";
+      hintText.textContent = "Отлично · серия не сгорит";
+      hintText.style.color = "#34BE82";
+    }
+
+    // Floating +15 XP badge beside phrase (zero overlap with hint text)
+    if (t >= 2520) {
+      var xpIn = easeOutBack(norm(t, 2520, 2940), 1.7);
+      var xpY = lerp(10, 0, easeOutCubic(norm(t, 2520, 3050)));
+      var xpOp = clamp(norm(t, 2520, 2660), 0, 1) * exitAlpha;
+      xpPop.style.transform = "translateY(" + xpY.toFixed(1) + "px) scale(" + lerp(0.55, 1, clamp(xpIn, 0, 1.15)).toFixed(3) + ")";
+      xpPop.style.opacity = xpOp.toFixed(3);
+    } else {
+      xpPop.style.opacity = "0";
+    }
+  };
+
+  window.setTime(0);
+})();
 </script>
 </body>
 </html>

@@ -267,7 +267,7 @@ ok("missing tz keeps the stored one", db.prepare("SELECT tz FROM remind WHERE us
   ok("non-admin /logs hidden", sent.length === 1 && !/Последние ошибки/.test(sent[0].text));
   // /api/health?key=K includes last_remind and version
   const h = await (await W.fetch(new Request("https://x.dev/api/health?key=K"), env)).json();
-  ok("admin health includes version, last_remind, logs24h", h.version === "v9.4" && !!h.last_remind && typeof h.logs24h === "number");
+  ok("admin health includes version, last_remind, logs24h", h.version === "v10.0" && !!h.last_remind && typeof h.logs24h === "number");
   // Empty client log rejected
   ok("empty client log -> 400", (await post("/api/client-log", { message: "   " })).status === 400);
   // Multi-payment refund preserves lifetime support donation
@@ -426,8 +426,8 @@ ok("missing tz keeps the stored one", db.prepare("SELECT tz FROM remind WHERE us
   const setupRes = await W.fetch(new Request("https://x.dev/setup?key=K"), env);
   const setupJson = await setupRes.json().catch(() => ({}));
   globalThis.tgReply = null;
-  ok("v9.4 /setup configures default RU + EN localized bot descriptions and privacy command",
-    setupRes.status === 200 && setupJson.version === "v9.4" && setupJson.allOk === true &&
+  ok("v10.0 /setup configures default RU + EN localized bot descriptions and privacy command",
+    setupRes.status === 200 && setupJson.version === "v10.0" && setupJson.allOk === true &&
     sent.some((m) => Array.isArray(m.commands) && m.commands.some((c) => c.command === "privacy")) &&
     sent.some((m) => typeof m.description === "string" && m.language_code === "en") &&
     sent.some((m) => typeof m.short_description === "string" && m.language_code === "en"));

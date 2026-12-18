@@ -2,7 +2,7 @@
 
 > Читать ПЕРВЫМ, если ты новый разработчик или другой ИИ-ассистент.
 > Правило: после КАЖДОЙ версии обновлять этот файл (раздел «Журнал версий» + «Статус» + «Что дальше»).
-> Последнее обновление: v9.4 (пакет для публикации в каталогах Telegram Mini Apps: двуязычная `privacy.html` + `/privacy` в боте, EN-локализация профиля бота, favicon/Open Graph в `index.html`, ассеты и превью `9:16` в палитре Warm Tactile Studio + Store Kit для `@BotFather`), 16 декабря 2026.
+> Последнее обновление: v10.0 (финальный продакшн-релиз: убран клиентский бесплатный тест-режим Lingo Plus + очистка legacy `COS.demo`, усилен ретрай-синк после оплаты Telegram Stars, велком-анимация Nano Banana 3 в стиле Warm Tactile Studio, анти-байпас E2E), 18 декабря 2026.
 
 ---
 
@@ -501,3 +501,12 @@ LB.handle("share", function () { ... return true; });
 - **Бот и EN-локализация (`bot/worker.js` `v9.4`):** добавлена команда `/privacy` с прямой кнопкой на `privacy.html`, добавлены `descriptionEn` / `shortDescriptionEn`, при вызове `/setup` описания бота дополнительно устанавливаются для `language_code: "en"`. Расширены тесты `tests/worker-social.test.mjs`.
 - **SEO / Open Graph и интерфейс:** в `index.html` добавлены `favicon`, `apple-touch-icon`, `canonical`, Open Graph и Twitter-теги со ссылкой на `assets/brand/og-cover.png?v=1`, все стили и скрипты переведены на `?v=94`, в `#scr_profile .prof-note` добавлена ссылка `Конфиденциальность` (`.prof-priv` в `css/app.css`), `BUILD = "v9.4"` в `js/core.js`.
 - **Store Kit в палитре Warm Tactile Studio:** сгенерированы и проверены `assets/brand/icon-512.png` (512×512), `assets/brand/bot-avatar.png` (640×640), `assets/brand/og-cover.png` (1280×720), `assets/brand/bot-desc-640x360.png` (640×360), плюс 5 портретных превью 9:16 (1080×1920) и `STORE_TEXTS_RU_EN.txt` (упакованы в `lingo-v9.4-store-kit.zip`).
+
+## v10.0 — Final Production Release (18 декабря 2026)
+
+- **Закрыт бесплатный обход Lingo Plus (`js/friends.js`, `css/app.css`, `bot/worker.js`):**
+  - Полностью удалён клиентский тест-режим (`lbToggleDemo()`, `COS.demo`, кнопки «Примерить бесплатно» в `#lbSupBox` и `#lbPlusModal`, а также устаревшие стили `.lbsup-demo` / `.plus-demo`). При загрузке старый флаг `COS.demo` из `localStorage` автоматически удаляется — статус Plus теперь определяется строго серверным ответом (`/api/sync` → D1 `subs`, реальная оплата Telegram Stars или админский `/gift` только для `ADMIN_CHAT_ID`).
+  - Усилена синхронизация после оплаты Telegram Stars (`pollPaidSync` в `LB.buyPremium` с 5 ступенями ретраев до подтверждения оплаченного тира сервером); в `/plus` кнопка бота переименована в «📱 Открыть в приложении»; тап по закрытым VIP-рамкам/титулам открывает витрину с предвыбором нужного тира (`75★`/`150★`/`350★`).
+- **Велком-анимация Nano Banana 3 (`tools/brand/`, `assets/brand/description-*`):**
+  - Перерендерены `assets/brand/description-960x540.mp4` (`960×540`, 25 fps, H.264) и `assets/brand/description-640x360.gif` (`640×360`, 12 fps) в палитре Warm Tactile Studio на базе новых артов Nano Banana 3 (`bg-studio.jpg`, `mascot-wave.png`, `mascot-hype.png`) с интерактивным микро-раундом `«¿Qué tal?»`.
+- **Версионирование и тесты:** все версии и кэш-бастеры подняты до `v10.0` / `?v=100`; в `tests/e2e.cjs` добавлены проверки отсутствия демо-кнопок, очистки legacy `demo:true` и корректной работы реального оплаченного состояния `lingo_premium`.
